@@ -1,0 +1,87 @@
+#!/bin/sh
+# One-tap launcher for the Robot Battles Evolution & Matchup Report.
+#
+# Termux:  copy or symlink this into ~/.shortcuts/ and add the Termux:Widget
+#          to the home screen -- tapping it starts the server and opens the
+#          browser at http://127.0.0.1:8003/.
+# Desktop: sh report.sh
+#
+# Deliberately POSIX sh with no shebang dependencies beyond /bin/sh.
+set -eu
+
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PORT="${REPORT_PORT:-8003}"
+URL="http://127.0.0.1:${PORT}/robot_evolution_report.html"
+
+PY=$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)
+if [ -z "$PY" ]; then
+    echo "No python found. On Termux: pkg install python" >&2
+    exit 1
+fi
+
+REPORT_FILE="$HERE/scripts/output/robot_evolution_report.html"
+if [ ! -f "$REPORT_FILE" ]; then
+    echo "Report file not found at $REPORT_FILE" >&2
+    echo "Run python3 scripts/optimize_robots.py first to generate the report." >&2
+    exit 1
+fi
+
+# Android suspends background processes aggressively; a wake lock keeps the
+# server alive while you are browsing the report. Harmless if not installed.
+if command -v termux-wake-lock >/dev/null 2>&1; then
+    termux-wake-lock || true
+    trap 'termux-wake-unlock 2>/dev/null || true' EXIT INT TERM
+fi
+
+# Print network endpoints so user can open from phone when served from desktop/LAN
+"$PY" - "$PORT" "$URL" <<'INFO' 2>/dev/null || true
+import socket, sys
+port = sys.argv[1]
+url = sys.argv[2]
+print("\n==========================================")
+print(" Robot Battles Evolution Report")
+print(f" Local URL:   {url}")
+try:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect(("8.8.8.8", 80))
+    ip = s.getsockname()[0]
+    s.close()
+    print(f" Network URL: http://{ip}:{port}/robot_evolution_report.html")
+except Exception:
+    pass
+print("==========================================\n")
+INFO
+
+# Open the browser as soon as the port answers, then hand the terminal to the
+# server so Ctrl-C (or closing the Termux session) stops it.
+(
+    tries=0
+    while [ "$tries" -lt 40 ]; do
+        if "$PY" - "$PORT" <<'PROBE' 2>/dev/null
+import socket, sys
+probe = socket.socket()
+probe.settimeout(0.4)
+sys.exit(0 if probe.connect_ex(("127.0.0.1", int(sys.argv[1]))) == 0 else 1)
+PROBE
+        then
+            if command -v termux-open-url >/dev/null 2>&1; then
+                termux-open-url "$URL"
+            elif command -v termux-open >/dev/null 2>&1; then
+                termux-open "$URL"
+            elif command -v xdg-open >/dev/null 2>&1; then
+                xdg-open "$URL" >/dev/null 2>&1
+            elif command -v am >/dev/null 2>&1; then
+                am start -a android.intent.action.VIEW -d "$URL" >/dev/null 2>&1
+            else
+                echo "Open $URL in your browser."
+            fi
+            exit 0
+        fi
+        tries=$((tries + 1))
+        sleep 0.5
+    done
+    echo "Server did not come up on port $PORT; open $URL by hand." >&2
+) &
+
+cd "$HERE/scripts/output"
+exec "$PY" -m http.server "$PORT"
