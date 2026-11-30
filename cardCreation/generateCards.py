@@ -136,9 +136,19 @@ def format_keywords(keywords_str: str) -> tuple[str, list[tuple[str, tuple[int, 
 
 
 def find_component_image(picture_field: str = "") -> str:
-    """Finds image file path from the CSV picture field."""
+    """Finds image file path from the CSV picture field, preferring .png if available."""
     if picture_field and picture_field.strip():
         pf = picture_field.strip()
+        pf_path = Path(pf)
+        # Prioritize .png version with transparent background if it exists
+        if pf_path.suffix.lower() in (".jpg", ".jpeg", ".webp"):
+            png_cand = pf_path.with_suffix(".png")
+            if (WORKSPACE / png_cand).is_file():
+                return str(png_cand)
+            for candidate in [COMPONENTS_DIR / png_cand, PICTURES_DIR / png_cand]:
+                if candidate.is_file():
+                    return str(candidate.relative_to(WORKSPACE))
+
         if (WORKSPACE / pf).is_file():
             return pf
         for candidate in [COMPONENTS_DIR / pf, PICTURES_DIR / pf]:
