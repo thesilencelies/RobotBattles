@@ -72,10 +72,117 @@ ARCHETYPE_TABLES: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
             {"roll_min": 6, "roll_max": 6, "action": "Rush"},
         ],
     },
+    "Fast Rammer": {
+        "default": [
+            {"roll_min": 1, "roll_max": 1, "action": "Face"},
+            {"roll_min": 2, "roll_max": 3, "action": "Evade"},
+            {"roll_min": 4, "roll_max": 6, "action": "Rush"},
+        ],
+    },
+    "Fast Flanker": {
+        "target_not_facing": [
+            {"roll_min": 1, "roll_max": 1, "action": "Face"},
+            {"roll_min": 2, "roll_max": 2, "action": "Evade"},
+            {"roll_min": 3, "roll_max": 6, "action": "Rush"},
+        ],
+        "target_facing": [
+            {"roll_min": 1, "roll_max": 1, "action": "Retreat"},
+            {"roll_min": 2, "roll_max": 4, "action": "Evade"},
+            {"roll_min": 5, "roll_max": 5, "action": "Face"},
+            {"roll_min": 6, "roll_max": 6, "action": "Rush"},
+        ],
+    },
+    "Spin Strike": {
+        "charged": [
+            {"roll_min": 1, "roll_max": 1, "action": "Face"},
+            {"roll_min": 2, "roll_max": 2, "action": "Evade"},
+            {"roll_min": 3, "roll_max": 6, "action": "Rush"},
+        ],
+        "uncharged": [
+            {"roll_min": 1, "roll_max": 2, "action": "Retreat"},
+            {"roll_min": 3, "roll_max": 4, "action": "Evade"},
+            {"roll_min": 5, "roll_max": 5, "action": "Face"},
+            {"roll_min": 6, "roll_max": 6, "action": "Rush"},
+        ],
+    },
+    "Kinetic Dominator": {
+        "charged": [
+            {"roll_min": 1, "roll_max": 1, "action": "Evade"},
+            {"roll_min": 2, "roll_max": 6, "action": "Rush"},
+        ],
+        "uncharged": [
+            {"roll_min": 1, "roll_max": 3, "action": "Retreat"},
+            {"roll_min": 4, "roll_max": 5, "action": "Evade"},
+            {"roll_min": 6, "roll_max": 6, "action": "Face"},
+        ],
+    },
+    "Iron Wall": {
+        "target_facing": [
+            {"roll_min": 1, "roll_max": 2, "action": "Face"},
+            {"roll_min": 3, "roll_max": 5, "action": "Rush"},
+            {"roll_min": 6, "roll_max": 6, "action": "Evade"},
+        ],
+        "target_not_facing": [
+            {"roll_min": 1, "roll_max": 1, "action": "Face"},
+            {"roll_min": 2, "roll_max": 6, "action": "Rush"},
+        ],
+    },
+    "Defensive Counter": {
+        "target_facing": [
+            {"roll_min": 1, "roll_max": 1, "action": "Retreat"},
+            {"roll_min": 2, "roll_max": 3, "action": "Face"},
+            {"roll_min": 4, "roll_max": 6, "action": "Rush"},
+        ],
+        "target_not_facing": [
+            {"roll_min": 1, "roll_max": 1, "action": "Evade"},
+            {"roll_min": 2, "roll_max": 6, "action": "Rush"},
+        ],
+    },
+    "Adaptive Balanced": {
+        "full_spin": [
+            {"roll_min": 1, "roll_max": 1, "action": "Retreat"},
+            {"roll_min": 2, "roll_max": 2, "action": "Face"},
+            {"roll_min": 3, "roll_max": 3, "action": "Evade"},
+            {"roll_min": 4, "roll_max": 6, "action": "Rush"},
+        ],
+        "sub_spin": [
+            {"roll_min": 1, "roll_max": 2, "action": "Retreat"},
+            {"roll_min": 3, "roll_max": 4, "action": "Evade"},
+            {"roll_min": 5, "roll_max": 5, "action": "Face"},
+            {"roll_min": 6, "roll_max": 6, "action": "Rush"},
+        ],
+    },
+    "Wide Sweep": {
+        "full_spin": [
+            {"roll_min": 1, "roll_max": 1, "action": "Face"},
+            {"roll_min": 2, "roll_max": 3, "action": "Evade"},
+            {"roll_min": 4, "roll_max": 6, "action": "Rush"},
+        ],
+        "sub_spin": [
+            {"roll_min": 1, "roll_max": 2, "action": "Retreat"},
+            {"roll_min": 3, "roll_max": 4, "action": "Evade"},
+            {"roll_min": 5, "roll_max": 6, "action": "Face"},
+        ],
+    },
+    "Grapple & Grind": {
+        "default": [
+            {"roll_min": 1, "roll_max": 1, "action": "Face"},
+            {"roll_min": 2, "roll_max": 2, "action": "Evade"},
+            {"roll_min": 3, "roll_max": 6, "action": "Rush"},
+        ],
+    },
+    "Flipper Pin": {
+        "default": [
+            {"roll_min": 1, "roll_max": 1, "action": "Retreat"},
+            {"roll_min": 2, "roll_max": 2, "action": "Face"},
+            {"roll_min": 3, "roll_max": 6, "action": "Rush"},
+        ],
+    },
 }
 
 # Per automata allocation mapping from Action_tables.md
 AUTOMATA_ARCHETYPES: Dict[str, str] = {
+    # Baseline user automata
     "vyper_flipper": "Full Rush",
     "vyper_spinner": "Spin Up",
     "beater_wide": "Balanced",
@@ -83,6 +190,28 @@ AUTOMATA_ARCHETYPES: Dict[str, str] = {
     "chonk": "Spin Up",
     "billet_hammersaw": "Flank",
     "sparrow_crusher": "Flank",
+    # Generated 45-weight robots
+    "velocity_45": "Fast Flanker",
+    "razor_45": "Fast Flanker",
+    "oblivion_45": "Spin Strike",
+    "maelstrom_45": "Kinetic Dominator",
+    "bastion_45": "Iron Wall",
+    "aegis_45": "Defensive Counter",
+    "vanguard_45": "Adaptive Balanced",
+    "eclipse_45": "Adaptive Balanced",
+    "pincer_45": "Grapple & Grind",
+    "trebuchet_45": "Flipper Pin",
+    # Generated 50-weight robots
+    "thunderbolt_50": "Fast Flanker",
+    "tempest_50": "Fast Flanker",
+    "devastator_50": "Spin Strike",
+    "cataclysm_50": "Kinetic Dominator",
+    "colossus_50": "Iron Wall",
+    "juggernaut_50": "Defensive Counter",
+    "centurion_50": "Adaptive Balanced",
+    "chimera_50": "Adaptive Balanced",
+    "kraken_50": "Grapple & Grind",
+    "catapult_50": "Flipper Pin",
 }
 
 # Backward compatibility alias
@@ -169,28 +298,19 @@ def get_automaton_action(
     total_spin = sum(automaton.weapon_spin_counters.values())
     at_full = is_automaton_at_full_spin(automaton) if automaton.components else (total_spin >= 3)
 
-    if archetype == "Full Rush":
-        table = ARCHETYPE_TABLES["Full Rush"]["default"]
-    elif archetype == "Spin Up":
+    if archetype in ("Full Rush", "Fast Rammer", "Grapple & Grind", "Flipper Pin"):
+        table = ARCHETYPE_TABLES.get(archetype, ARCHETYPE_TABLES["Full Rush"])["default"]
+    elif archetype in ("Spin Up", "Spin Strike", "Kinetic Dominator"):
         is_charged = (is_automaton_at_full_spin(automaton) if automaton.components else (total_spin >= 2)) or (total_spin >= 2)
-        table = (
-            ARCHETYPE_TABLES["Spin Up"]["charged"]
-            if is_charged
-            else ARCHETYPE_TABLES["Spin Up"]["uncharged"]
-        )
-    elif archetype == "Balanced":
-        table = (
-            ARCHETYPE_TABLES["Balanced"]["full_spin"]
-            if at_full
-            else ARCHETYPE_TABLES["Balanced"]["sub_spin"]
-        )
-    elif archetype == "Flank":
+        arch_dict = ARCHETYPE_TABLES.get(archetype, ARCHETYPE_TABLES["Spin Up"])
+        table = arch_dict["charged"] if is_charged else arch_dict["uncharged"]
+    elif archetype in ("Balanced", "Adaptive Balanced", "Wide Sweep"):
+        arch_dict = ARCHETYPE_TABLES.get(archetype, ARCHETYPE_TABLES["Balanced"])
+        table = arch_dict["full_spin"] if at_full else arch_dict["sub_spin"]
+    elif archetype in ("Flank", "Fast Flanker", "Iron Wall", "Defensive Counter"):
         is_facing = is_robot_facing_target(opponent.pose, automaton.pose, 45.0) if opponent is not None else True
-        table = (
-            ARCHETYPE_TABLES["Flank"]["target_facing"]
-            if is_facing
-            else ARCHETYPE_TABLES["Flank"]["target_not_facing"]
-        )
+        arch_dict = ARCHETYPE_TABLES.get(archetype, ARCHETYPE_TABLES["Flank"])
+        table = arch_dict["target_facing"] if is_facing else arch_dict["target_not_facing"]
     else:
         table = ARCHETYPE_TABLES["Full Rush"]["default"]
 

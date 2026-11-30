@@ -1,0 +1,6506 @@
+[
+  {
+    "name": "Velocity_45",
+    "chassis": "Nautiloid Drum Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "Fast",
+    "objectives": "High-speed interceptor designed to outmaneuver opponents, exploit open flanks, and deliver rapid vertical strikes.",
+    "automata_style": "Fast Flanker",
+    "action_table": {
+      "target_not_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "target_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 4,
+    "right_drive_max": 4,
+    "active_weapons": [
+      "Vertical Spinner"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Vertical Spinner",
+        "card_type": "weapon",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "2XW",
+        "keywords": "Spin up (2)",
+        "x": 180.0,
+        "y": 20.0,
+        "rotation": 0,
+        "box": [
+          180.0,
+          20.0,
+          224.0,
+          84.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 170.0,
+        "y": 80.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          80.0,
+          234.0,
+          124.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 170.0,
+        "y": 120.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          120.0,
+          234.0,
+          164.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 170.0,
+        "y": 160.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          160.0,
+          234.0,
+          204.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 110.0,
+        "y": 140.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          140.0,
+          174.0,
+          184.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 230.0,
+        "y": 140.0,
+        "rotation": 90,
+        "box": [
+          230.0,
+          140.0,
+          294.0,
+          184.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 100.0,
+        "y": 80.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          80.0,
+          144.0,
+          144.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 100.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          170.0,
+          144.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 260.0,
+        "y": 80.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          80.0,
+          304.0,
+          144.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 260.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          170.0,
+          304.0,
+          234.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 30.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          30.0,
+          144.0,
+          94.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 30.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          30.0,
+          304.0,
+          94.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Titanium Horns",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "forks",
+        "x": 50.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          50.0,
+          40.0,
+          94.0,
+          104.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Titanium Horns",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "forks",
+        "x": 320.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          320.0,
+          40.0,
+          364.0,
+          104.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 130.0,
+        "rotation": 180,
+        "box": [
+          20.0,
+          130.0,
+          64.0,
+          194.0
+        ]
+      },
+      {
+        "id": "17",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 340.0,
+        "y": 130.0,
+        "rotation": 180,
+        "box": [
+          340.0,
+          130.0,
+          384.0,
+          194.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Velocity_45.csv"
+  },
+  {
+    "name": "Razor_45",
+    "chassis": "SSP 2.0 Billet Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "Fast",
+    "objectives": "Swift agile flanker equipped with an invertible titanium blade to punish exposed wheels and side armor.",
+    "automata_style": "Fast Flanker",
+    "action_table": {
+      "target_not_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "target_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Titanium Spinner Blade"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Titanium Spinner Blade",
+        "card_type": "weapon",
+        "durability": 7,
+        "absorption": 1,
+        "requirements": "SSSS",
+        "outputs": "2XWW",
+        "keywords": "Spin up (3);Invertible",
+        "x": 190.0,
+        "y": 10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          10.0,
+          234.0,
+          74.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "D2830 Weapon Motor",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
+        "keywords": "",
+        "x": 190.0,
+        "y": 70.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          70.0,
+          234.0,
+          134.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 140.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          140.0,
+          130.0,
+          204.0,
+          174.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 220.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          220.0,
+          130.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 100.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          150.0,
+          144.0,
+          214.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 270.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          150.0,
+          314.0,
+          214.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 60.0,
+        "y": 120.0,
+        "rotation": 0,
+        "box": [
+          60.0,
+          120.0,
+          104.0,
+          184.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 70.0,
+        "y": 210.0,
+        "rotation": 0,
+        "box": [
+          70.0,
+          210.0,
+          114.0,
+          274.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 310.0,
+        "y": 120.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          120.0,
+          354.0,
+          184.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 310.0,
+        "y": 210.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          210.0,
+          354.0,
+          274.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 110.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          110.0,
+          40.0,
+          154.0,
+          104.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 270.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          40.0,
+          314.0,
+          104.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          20.0,
+          160.0,
+          64.0,
+          224.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 340.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          340.0,
+          160.0,
+          384.0,
+          224.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 130.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          130.0,
+          240.0,
+          194.0,
+          284.0
+        ]
+      },
+      {
+        "id": "17",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 230.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          230.0,
+          240.0,
+          294.0,
+          284.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Razor_45.csv"
+  },
+  {
+    "name": "Oblivion_45",
+    "chassis": "SSP 2.0 Billet Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "All Offense",
+    "objectives": "Maximum kinetic energy destruction. Spins up the heavy Bloodsport Bar and executes devastating charge attacks.",
+    "automata_style": "Spin Strike",
+    "action_table": {
+      "charged": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "uncharged": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 4,
+    "right_drive_max": 4,
+    "active_weapons": [
+      "Bloodsport Bar"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Bloodsport Bar",
+        "card_type": "weapon",
+        "durability": 6,
+        "absorption": 1,
+        "requirements": "SSSSSS",
+        "outputs": "3XW",
+        "keywords": "Spin up (4)",
+        "x": 190.0,
+        "y": 10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          10.0,
+          234.0,
+          74.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "D2830 Weapon Motor",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
+        "keywords": "",
+        "x": 190.0,
+        "y": 70.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          70.0,
+          234.0,
+          134.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 140.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          140.0,
+          130.0,
+          204.0,
+          174.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 220.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          220.0,
+          130.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 100.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          150.0,
+          144.0,
+          214.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 270.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          150.0,
+          314.0,
+          214.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 60.0,
+        "y": 120.0,
+        "rotation": 0,
+        "box": [
+          60.0,
+          120.0,
+          104.0,
+          184.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 70.0,
+        "y": 210.0,
+        "rotation": 0,
+        "box": [
+          70.0,
+          210.0,
+          114.0,
+          274.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 310.0,
+        "y": 120.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          120.0,
+          354.0,
+          184.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 310.0,
+        "y": 210.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          210.0,
+          354.0,
+          274.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 110.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          110.0,
+          40.0,
+          154.0,
+          104.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 270.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          40.0,
+          314.0,
+          104.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          20.0,
+          160.0,
+          64.0,
+          224.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 340.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          340.0,
+          160.0,
+          384.0,
+          224.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Oblivion_45.csv"
+  },
+  {
+    "name": "Maelstrom_45",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "All Offense",
+    "objectives": "Overwhelming forward horizontal spinner delivering continuous high-impact spin hits to tear apart opposing armor.",
+    "automata_style": "Kinetic Dominator",
+    "action_table": {
+      "charged": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "uncharged": [
+        {
+          "roll_min": 1,
+          "roll_max": 3,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 5,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Face"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Horizontal Spinner"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Horizontal Spinner",
+        "card_type": "weapon",
+        "durability": 6,
+        "absorption": 1,
+        "requirements": "SSSSS",
+        "outputs": "2XW",
+        "keywords": "Spin up (4);Invertible",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "D2830 Weapon Motor",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Aluminum Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 180.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          180.0,
+          244.0,
+          224.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Maelstrom_45.csv"
+  },
+  {
+    "name": "Bastion_45",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "Heavy Defence",
+    "objectives": "Impervious frontal bunker clad in dual AR500 wedges to absorb weapons, deflect kinetic energy, and pin opponents.",
+    "automata_style": "Iron Wall",
+    "action_table": {
+      "target_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 5,
+          "action": "Rush"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Evade"
+        }
+      ],
+      "target_not_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Single Tooth Disc"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Single Tooth Disc",
+        "card_type": "weapon",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "SSSS",
+        "outputs": "WWW",
+        "keywords": "Self-right;Reset",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "AR500 Wedge",
+        "card_type": "component",
+        "durability": 8,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "AR500 Wedge",
+        "card_type": "component",
+        "durability": 8,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Aluminum Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 180.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          180.0,
+          244.0,
+          224.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Bastion_45.csv"
+  },
+  {
+    "name": "Aegis_45",
+    "chassis": "SSP 2.0 Billet Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "Heavy Defence",
+    "objectives": "Armored triangular wedge designed to blunt incoming assaults and retaliate with an overhead beater counter.",
+    "automata_style": "Defensive Counter",
+    "action_table": {
+      "target_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 3,
+          "action": "Face"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "target_not_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Beater Bar"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Beater Bar",
+        "card_type": "weapon",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "SSSS",
+        "outputs": "XWW",
+        "keywords": "Spin up (3);Self-right",
+        "x": 190.0,
+        "y": 10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          10.0,
+          234.0,
+          74.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 190.0,
+        "y": 70.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          70.0,
+          234.0,
+          134.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 140.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          140.0,
+          130.0,
+          204.0,
+          174.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 220.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          220.0,
+          130.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 100.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          150.0,
+          144.0,
+          214.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 270.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          150.0,
+          314.0,
+          214.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 70.0,
+        "y": 200.0,
+        "rotation": 0,
+        "box": [
+          70.0,
+          200.0,
+          114.0,
+          264.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 310.0,
+        "y": 200.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          200.0,
+          354.0,
+          264.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Steel Wedge",
+        "card_type": "component",
+        "durability": 6,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 110.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          110.0,
+          40.0,
+          154.0,
+          104.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Steel Wedge",
+        "card_type": "component",
+        "durability": 6,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 270.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          40.0,
+          314.0,
+          104.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Top Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 210.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          210.0,
+          244.0,
+          254.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          20.0,
+          160.0,
+          64.0,
+          224.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 340.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          340.0,
+          160.0,
+          384.0,
+          224.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Aegis_45.csv"
+  },
+  {
+    "name": "Vanguard_45",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "Mixed",
+    "objectives": "Balanced all-around combatant capable of aggressive spin combat, wedge defense, and consistent mobility.",
+    "automata_style": "Adaptive Balanced",
+    "action_table": {
+      "full_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 4,
+    "right_drive_max": 4,
+    "active_weapons": [
+      "Beater Bar"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Beater Bar",
+        "card_type": "weapon",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "SSSS",
+        "outputs": "XWW",
+        "keywords": "Spin up (3);Self-right",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 110.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          70.0,
+          174.0,
+          114.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 250.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          250.0,
+          70.0,
+          314.0,
+          114.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 90.0,
+        "y": 140.0,
+        "rotation": 0,
+        "box": [
+          90.0,
+          140.0,
+          134.0,
+          204.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 270.0,
+        "y": 140.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          140.0,
+          314.0,
+          204.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Vanguard_45.csv"
+  },
+  {
+    "name": "Eclipse_45",
+    "chassis": "Nautiloid Drum Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "Mixed",
+    "objectives": "Wide-profile invertible drum spinner sweeping opponents into its high-speed drum with titanium guide horns.",
+    "automata_style": "Adaptive Balanced",
+    "action_table": {
+      "full_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Scarab Drum"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Scarab Drum",
+        "card_type": "weapon",
+        "durability": 6,
+        "absorption": 3,
+        "requirements": "SSSSS",
+        "outputs": "WWW",
+        "keywords": "Invertible",
+        "x": 180.0,
+        "y": 20.0,
+        "rotation": 0,
+        "box": [
+          180.0,
+          20.0,
+          224.0,
+          84.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "Repeat 2207 Hubmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
+        "keywords": "",
+        "x": 170.0,
+        "y": 80.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          80.0,
+          234.0,
+          124.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 170.0,
+        "y": 120.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          120.0,
+          234.0,
+          164.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 170.0,
+        "y": 160.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          160.0,
+          234.0,
+          204.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 110.0,
+        "y": 140.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          140.0,
+          174.0,
+          184.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 230.0,
+        "y": 140.0,
+        "rotation": 90,
+        "box": [
+          230.0,
+          140.0,
+          294.0,
+          184.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 100.0,
+        "y": 80.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          80.0,
+          144.0,
+          144.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 100.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          170.0,
+          144.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 260.0,
+        "y": 80.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          80.0,
+          304.0,
+          144.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 260.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          170.0,
+          304.0,
+          234.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Horns",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "forks",
+        "x": 50.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          50.0,
+          40.0,
+          94.0,
+          104.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Horns",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "forks",
+        "x": 320.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          320.0,
+          40.0,
+          364.0,
+          104.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Titanium Top Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 170.0,
+        "y": 200.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          200.0,
+          234.0,
+          244.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 130.0,
+        "rotation": 180,
+        "box": [
+          20.0,
+          130.0,
+          64.0,
+          194.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 340.0,
+        "y": 130.0,
+        "rotation": 180,
+        "box": [
+          340.0,
+          130.0,
+          384.0,
+          194.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Eclipse_45.csv"
+  },
+  {
+    "name": "Pincer_45",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "Control/Grappler",
+    "objectives": "Grapples opposing robots with a crushing claw, seizing control of movement, and dragging them into hazards.",
+    "automata_style": "Grapple & Grind",
+    "action_table": {
+      "default": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 5,
+    "right_drive_max": 5,
+    "active_weapons": [
+      "Crushing Claw"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Crushing Claw",
+        "card_type": "weapon",
+        "durability": 5,
+        "absorption": 1,
+        "requirements": "PPPPPP",
+        "outputs": "WWWWWW",
+        "keywords": "Trigger;Overhead",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "25kg High Voltage Servo",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "PPPPPP",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 110.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          70.0,
+          174.0,
+          114.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 250.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          250.0,
+          70.0,
+          314.0,
+          114.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Aluminum Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 180.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          180.0,
+          244.0,
+          224.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Pincer_45.csv"
+  },
+  {
+    "name": "Trebuchet_45",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 45,
+    "actual_weight": 45,
+    "style": "Control/Grappler",
+    "objectives": "High-power wedge flipper that wedges under rivals, flips them over, and pins them against perimeter barriers.",
+    "automata_style": "Flipper Pin",
+    "action_table": {
+      "default": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 5,
+    "right_drive_max": 5,
+    "active_weapons": [
+      "Four-Bar Lifter"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Four-Bar Lifter",
+        "card_type": "weapon",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "PPPPP",
+        "outputs": "WWWWWW",
+        "keywords": "Trigger;Self-right;Reset;Wedge",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "25kg High Voltage Servo",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "PPPPPP",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 110.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          70.0,
+          174.0,
+          114.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 250.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          250.0,
+          70.0,
+          314.0,
+          114.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 180.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          180.0,
+          244.0,
+          224.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Trebuchet_45.csv"
+  },
+  {
+    "name": "Thunderbolt_50",
+    "chassis": "Nautiloid Drum Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "Fast",
+    "objectives": "Supersonic wide interceptor carrying 7 drive points per side to dictate arena positioning and out-turn adversaries.",
+    "automata_style": "Fast Flanker",
+    "action_table": {
+      "target_not_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "target_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 4,
+    "right_drive_max": 4,
+    "active_weapons": [
+      "Vertical Spinner"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Vertical Spinner",
+        "card_type": "weapon",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "2XW",
+        "keywords": "Spin up (2)",
+        "x": 180.0,
+        "y": 20.0,
+        "rotation": 0,
+        "box": [
+          180.0,
+          20.0,
+          224.0,
+          84.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 170.0,
+        "y": 80.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          80.0,
+          234.0,
+          124.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 170.0,
+        "y": 120.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          120.0,
+          234.0,
+          164.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 170.0,
+        "y": 160.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          160.0,
+          234.0,
+          204.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 110.0,
+        "y": 140.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          140.0,
+          174.0,
+          184.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 230.0,
+        "y": 140.0,
+        "rotation": 90,
+        "box": [
+          230.0,
+          140.0,
+          294.0,
+          184.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 100.0,
+        "y": 80.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          80.0,
+          144.0,
+          144.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 100.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          170.0,
+          144.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 260.0,
+        "y": 80.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          80.0,
+          304.0,
+          144.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 260.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          170.0,
+          304.0,
+          234.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 30.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          30.0,
+          144.0,
+          94.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 30.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          30.0,
+          304.0,
+          94.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Titanium Horns",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "forks",
+        "x": 50.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          50.0,
+          40.0,
+          94.0,
+          104.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Titanium Horns",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "forks",
+        "x": 320.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          320.0,
+          40.0,
+          364.0,
+          104.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "Titanium Top Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 170.0,
+        "y": 200.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          200.0,
+          234.0,
+          244.0
+        ]
+      },
+      {
+        "id": "17",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 130.0,
+        "rotation": 180,
+        "box": [
+          20.0,
+          130.0,
+          64.0,
+          194.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Thunderbolt_50.csv"
+  },
+  {
+    "name": "Tempest_50",
+    "chassis": "SSP 2.0 Billet Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "Fast",
+    "objectives": "High-speed triangular blitz fighter armed with spinning titanium blades and heavy traction tires for relentless flanking.",
+    "automata_style": "Fast Flanker",
+    "action_table": {
+      "target_not_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "target_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 4,
+    "right_drive_max": 4,
+    "active_weapons": [
+      "Titanium Spinner Blade"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Titanium Spinner Blade",
+        "card_type": "weapon",
+        "durability": 7,
+        "absorption": 1,
+        "requirements": "SSSS",
+        "outputs": "2XWW",
+        "keywords": "Spin up (3);Invertible",
+        "x": 190.0,
+        "y": 10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          10.0,
+          234.0,
+          74.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "D2830 Weapon Motor",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
+        "keywords": "",
+        "x": 190.0,
+        "y": 70.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          70.0,
+          234.0,
+          134.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 140.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          140.0,
+          130.0,
+          204.0,
+          174.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 220.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          220.0,
+          130.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 100.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          150.0,
+          144.0,
+          214.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 270.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          150.0,
+          314.0,
+          214.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 60.0,
+        "y": 120.0,
+        "rotation": 0,
+        "box": [
+          60.0,
+          120.0,
+          104.0,
+          184.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 70.0,
+        "y": 210.0,
+        "rotation": 0,
+        "box": [
+          70.0,
+          210.0,
+          114.0,
+          274.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 310.0,
+        "y": 120.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          120.0,
+          354.0,
+          184.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 310.0,
+        "y": 210.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          210.0,
+          354.0,
+          274.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 110.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          110.0,
+          40.0,
+          154.0,
+          104.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 270.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          40.0,
+          314.0,
+          104.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Titanium Top Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 210.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          210.0,
+          244.0,
+          254.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          20.0,
+          160.0,
+          64.0,
+          224.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 340.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          340.0,
+          160.0,
+          384.0,
+          224.0
+        ]
+      },
+      {
+        "id": "17",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 250.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          250.0,
+          244.0,
+          294.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Tempest_50.csv"
+  },
+  {
+    "name": "Devastator_50",
+    "chassis": "SSP 2.0 Billet Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "All Offense",
+    "objectives": "Monolithic heavy spinner utilizing the Chonk Key Blade (X^2 scaling) backed by high-capacity LiPo packs for catastrophic hits.",
+    "automata_style": "Spin Strike",
+    "action_table": {
+      "charged": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "uncharged": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 5,
+    "right_drive_max": 5,
+    "active_weapons": [
+      "Chonk Key Blade"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Chonk Key Blade",
+        "card_type": "weapon",
+        "durability": 8,
+        "absorption": 1,
+        "requirements": "SSSSSS",
+        "outputs": "XXW",
+        "keywords": "Spin up (4)",
+        "x": 190.0,
+        "y": 10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          10.0,
+          234.0,
+          74.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "D2830 Weapon Motor",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
+        "keywords": "",
+        "x": 190.0,
+        "y": 70.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          70.0,
+          234.0,
+          134.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 140.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          140.0,
+          130.0,
+          204.0,
+          174.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 220.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          220.0,
+          130.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "Repeat 2207 Hubmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
+        "keywords": "",
+        "x": 100.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          160.0,
+          144.0,
+          224.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "Repeat 2207 Hubmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
+        "keywords": "",
+        "x": 270.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          170.0,
+          314.0,
+          234.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 60.0,
+        "y": 120.0,
+        "rotation": 0,
+        "box": [
+          60.0,
+          120.0,
+          104.0,
+          184.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 70.0,
+        "y": 220.0,
+        "rotation": 0,
+        "box": [
+          70.0,
+          220.0,
+          114.0,
+          284.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 310.0,
+        "y": 130.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          130.0,
+          354.0,
+          194.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 310.0,
+        "y": 220.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          220.0,
+          354.0,
+          284.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 110.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          110.0,
+          40.0,
+          154.0,
+          104.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 270.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          40.0,
+          314.0,
+          104.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 250.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          250.0,
+          244.0,
+          294.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          20.0,
+          160.0,
+          64.0,
+          224.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 340.0,
+        "y": 160.0,
+        "rotation": 0,
+        "box": [
+          340.0,
+          160.0,
+          384.0,
+          224.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Devastator_50.csv"
+  },
+  {
+    "name": "Cataclysm_50",
+    "chassis": "SSP 2.0 Billet Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "All Offense",
+    "objectives": "Long-reach Bloodsport Bar spinning weapon with reinforced steel wedges to shrug off head-on impacts.",
+    "automata_style": "Kinetic Dominator",
+    "action_table": {
+      "charged": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "uncharged": [
+        {
+          "roll_min": 1,
+          "roll_max": 3,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 5,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Face"
+        }
+      ]
+    },
+    "left_drive_max": 2,
+    "right_drive_max": 2,
+    "active_weapons": [
+      "Bloodsport Bar"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Bloodsport Bar",
+        "card_type": "weapon",
+        "durability": 6,
+        "absorption": 1,
+        "requirements": "SSSSSS",
+        "outputs": "3XW",
+        "keywords": "Spin up (4)",
+        "x": 190.0,
+        "y": 10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          10.0,
+          234.0,
+          74.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "D2830 Weapon Motor",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
+        "keywords": "",
+        "x": 190.0,
+        "y": 70.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          70.0,
+          234.0,
+          134.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 140.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          140.0,
+          130.0,
+          204.0,
+          174.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Tattu 450 4S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "8E",
+        "keywords": "fragile",
+        "x": 220.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          220.0,
+          130.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 100.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          150.0,
+          144.0,
+          214.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 270.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          150.0,
+          314.0,
+          214.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 60.0,
+        "y": 120.0,
+        "rotation": 0,
+        "box": [
+          60.0,
+          120.0,
+          104.0,
+          184.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 70.0,
+        "y": 220.0,
+        "rotation": 0,
+        "box": [
+          70.0,
+          220.0,
+          114.0,
+          284.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots Compliant Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
+        "x": 310.0,
+        "y": 130.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          130.0,
+          354.0,
+          194.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 310.0,
+        "y": 220.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          220.0,
+          354.0,
+          284.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Steel Wedge",
+        "card_type": "component",
+        "durability": 6,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 110.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          110.0,
+          40.0,
+          154.0,
+          104.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Steel Wedge",
+        "card_type": "component",
+        "durability": 6,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 270.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          40.0,
+          314.0,
+          104.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 250.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          250.0,
+          244.0,
+          294.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Cataclysm_50.csv"
+  },
+  {
+    "name": "Colossus_50",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "Heavy Defence",
+    "objectives": "Impenetrable heavyweight fortress lined with dual AR500 wedges and rear steel reinforcements to absorb any weapon hit.",
+    "automata_style": "Iron Wall",
+    "action_table": {
+      "target_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 5,
+          "action": "Rush"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Evade"
+        }
+      ],
+      "target_not_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Single Tooth Disc"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Single Tooth Disc",
+        "card_type": "weapon",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "SSSS",
+        "outputs": "WWW",
+        "keywords": "Self-right;Reset",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "AR500 Wedge",
+        "card_type": "component",
+        "durability": 8,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "AR500 Wedge",
+        "card_type": "component",
+        "durability": 8,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Steel Wedge",
+        "card_type": "component",
+        "durability": 6,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 180.0,
+        "y": 180.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          180.0,
+          244.0,
+          224.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Aluminum Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 90.0,
+        "y": 140.0,
+        "rotation": 0,
+        "box": [
+          90.0,
+          140.0,
+          134.0,
+          204.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Colossus_50.csv"
+  },
+  {
+    "name": "Juggernaut_50",
+    "chassis": "SSP 2.0 Billet Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "Heavy Defence",
+    "objectives": "Armored juggernaut combining AR500 frontal armor, titanium lid, self-righting capability, and a punishing beater bar.",
+    "automata_style": "Defensive Counter",
+    "action_table": {
+      "target_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 3,
+          "action": "Face"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "target_not_facing": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Beater Bar"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Beater Bar",
+        "card_type": "weapon",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "SSSS",
+        "outputs": "XWW",
+        "keywords": "Spin up (3);Self-right",
+        "x": 190.0,
+        "y": 10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          10.0,
+          234.0,
+          74.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 190.0,
+        "y": 70.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          70.0,
+          234.0,
+          134.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 140.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          140.0,
+          130.0,
+          204.0,
+          174.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 220.0,
+        "y": 130.0,
+        "rotation": 270,
+        "box": [
+          220.0,
+          130.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 100.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          150.0,
+          144.0,
+          214.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 270.0,
+        "y": 150.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          150.0,
+          314.0,
+          214.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 70.0,
+        "y": 210.0,
+        "rotation": 0,
+        "box": [
+          70.0,
+          210.0,
+          114.0,
+          274.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 310.0,
+        "y": 210.0,
+        "rotation": 0,
+        "box": [
+          310.0,
+          210.0,
+          354.0,
+          274.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "AR500 Wedge",
+        "card_type": "component",
+        "durability": 8,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 110.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          110.0,
+          40.0,
+          154.0,
+          104.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "AR500 Wedge",
+        "card_type": "component",
+        "durability": 8,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 270.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          270.0,
+          40.0,
+          314.0,
+          104.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Top Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 210.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          210.0,
+          244.0,
+          254.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 250.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          250.0,
+          244.0,
+          294.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Self righting arm",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "P",
+        "outputs": "",
+        "keywords": "Self-right",
+        "x": 180.0,
+        "y": 170.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          170.0,
+          244.0,
+          214.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Juggernaut_50.csv"
+  },
+  {
+    "name": "Centurion_50",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "Mixed",
+    "objectives": "Veteran hybrid war machine blending high horizontal kinetic impact with titanium deflection wedges and solid 4-wheel drive.",
+    "automata_style": "Adaptive Balanced",
+    "action_table": {
+      "full_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 4,
+    "right_drive_max": 4,
+    "active_weapons": [
+      "Horizontal Spinner"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Horizontal Spinner",
+        "card_type": "weapon",
+        "durability": 6,
+        "absorption": 1,
+        "requirements": "SSSSS",
+        "outputs": "2XW",
+        "keywords": "Spin up (4);Invertible",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "D2830 Weapon Motor",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 110.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          70.0,
+          174.0,
+          114.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Snap Wheels",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
+        "x": 250.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          250.0,
+          70.0,
+          314.0,
+          114.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Titanium Top Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 180.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          180.0,
+          244.0,
+          224.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 90.0,
+        "y": 140.0,
+        "rotation": 0,
+        "box": [
+          90.0,
+          140.0,
+          134.0,
+          204.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Centurion_50.csv"
+  },
+  {
+    "name": "Chimera_50",
+    "chassis": "Nautiloid Drum Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "Mixed",
+    "objectives": "Wide-format combatant with the NightWing AR500 disc bypassing perimeter armor and shredding unarmored drive systems.",
+    "automata_style": "Adaptive Balanced",
+    "action_table": {
+      "full_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 4,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 4,
+    "right_drive_max": 4,
+    "active_weapons": [
+      "NightWing AR500 Disc"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "NightWing AR500 Disc",
+        "card_type": "weapon",
+        "durability": 4,
+        "absorption": 1,
+        "requirements": "SSSSS",
+        "outputs": "2XW",
+        "keywords": "Spin up (3);Invertible",
+        "x": 180.0,
+        "y": 20.0,
+        "rotation": 0,
+        "box": [
+          180.0,
+          20.0,
+          224.0,
+          84.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "Repeat 2207 Hubmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
+        "keywords": "",
+        "x": 170.0,
+        "y": 80.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          80.0,
+          234.0,
+          124.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 170.0,
+        "y": 120.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          120.0,
+          234.0,
+          164.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 170.0,
+        "y": 160.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          160.0,
+          234.0,
+          204.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 110.0,
+        "y": 140.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          140.0,
+          174.0,
+          184.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 230.0,
+        "y": 140.0,
+        "rotation": 90,
+        "box": [
+          230.0,
+          140.0,
+          294.0,
+          184.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 100.0,
+        "y": 80.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          80.0,
+          144.0,
+          144.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 100.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          100.0,
+          170.0,
+          144.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 260.0,
+        "y": 80.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          80.0,
+          304.0,
+          144.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 260.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          260.0,
+          170.0,
+          304.0,
+          234.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Horns",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "forks",
+        "x": 50.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          50.0,
+          40.0,
+          94.0,
+          104.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Horns",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "forks",
+        "x": 320.0,
+        "y": 40.0,
+        "rotation": 0,
+        "box": [
+          320.0,
+          40.0,
+          364.0,
+          104.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 170.0,
+        "y": 200.0,
+        "rotation": 90,
+        "box": [
+          170.0,
+          200.0,
+          234.0,
+          244.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Titanium Top Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 20.0,
+        "y": 130.0,
+        "rotation": 180,
+        "box": [
+          20.0,
+          130.0,
+          64.0,
+          194.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 340.0,
+        "y": 130.0,
+        "rotation": 180,
+        "box": [
+          340.0,
+          130.0,
+          384.0,
+          194.0
+        ]
+      },
+      {
+        "id": "17",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 30.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          30.0,
+          244.0,
+          74.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Chimera_50.csv"
+  },
+  {
+    "name": "Kraken_50",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "Control/Grappler",
+    "objectives": "Dominant hydraulic crusher clamping opponents in an inescapable grip, neutralizing enemy drive, and ramming walls.",
+    "automata_style": "Grapple & Grind",
+    "action_table": {
+      "default": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Face"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Crushing Claw"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Crushing Claw",
+        "card_type": "weapon",
+        "durability": 5,
+        "absorption": 1,
+        "requirements": "PPPPPP",
+        "outputs": "WWWWWW",
+        "keywords": "Trigger;Overhead",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "25kg High Voltage Servo",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "PPPPPP",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 110.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          70.0,
+          174.0,
+          114.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 250.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          250.0,
+          70.0,
+          314.0,
+          114.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Titanium Wedge",
+        "card_type": "component",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Titanium Top Plate",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 180.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          180.0,
+          244.0,
+          224.0
+        ]
+      },
+      {
+        "id": "16",
+        "name": "TPU Plate",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 90.0,
+        "y": 140.0,
+        "rotation": 0,
+        "box": [
+          90.0,
+          140.0,
+          134.0,
+          204.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Kraken_50.csv"
+  },
+  {
+    "name": "Catapult_50",
+    "chassis": "Viper Wedge Chassis",
+    "weight_limit": 50,
+    "actual_weight": 50,
+    "style": "Control/Grappler",
+    "objectives": "Relentless heavyweight flipper sporting steel deflection wedges, high-torque lifter arm, and self-righting backup.",
+    "automata_style": "Flipper Pin",
+    "action_table": {
+      "default": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ]
+    },
+    "left_drive_max": 3,
+    "right_drive_max": 3,
+    "active_weapons": [
+      "Four-Bar Lifter"
+    ],
+    "parts": [
+      {
+        "id": "2",
+        "name": "Four-Bar Lifter",
+        "card_type": "weapon",
+        "durability": 5,
+        "absorption": 2,
+        "requirements": "PPPPP",
+        "outputs": "WWWWWW",
+        "keywords": "Trigger;Self-right;Reset;Wedge",
+        "x": 190.0,
+        "y": -10.0,
+        "rotation": 0,
+        "box": [
+          190.0,
+          -10.0,
+          234.0,
+          54.0
+        ]
+      },
+      {
+        "id": "3",
+        "name": "25kg High Voltage Servo",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "PPPPPP",
+        "keywords": "",
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          50.0,
+          244.0,
+          94.0
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Galaxy 1000 3S",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "10E",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 90.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          90.0,
+          244.0,
+          134.0
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Galaxy 300 3S",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 0,
+        "requirements": "",
+        "outputs": "EEEEEE",
+        "keywords": "fragile",
+        "x": 180.0,
+        "y": 130.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          130.0,
+          244.0,
+          174.0
+        ]
+      },
+      {
+        "id": "6",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 140.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          110.0,
+          184.0,
+          174.0
+        ]
+      },
+      {
+        "id": "7",
+        "name": "22mm Beetle Gearmotor",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "EEE",
+        "outputs": "SSSS",
+        "keywords": "",
+        "x": 240.0,
+        "y": 110.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          110.0,
+          284.0,
+          174.0
+        ]
+      },
+      {
+        "id": "8",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 140.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          140.0,
+          170.0,
+          184.0,
+          234.0
+        ]
+      },
+      {
+        "id": "9",
+        "name": "High Grip Tires",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
+        "x": 240.0,
+        "y": 170.0,
+        "rotation": 0,
+        "box": [
+          240.0,
+          170.0,
+          284.0,
+          234.0
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 110.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          110.0,
+          70.0,
+          174.0,
+          114.0
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Banebots T81 Heavy Wheels",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 2,
+        "requirements": "SSS",
+        "outputs": "DDD",
+        "keywords": "invertible",
+        "x": 250.0,
+        "y": 70.0,
+        "rotation": 90,
+        "box": [
+          250.0,
+          70.0,
+          314.0,
+          114.0
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Steel Wedge",
+        "card_type": "component",
+        "durability": 6,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 100.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          100.0,
+          20.0,
+          164.0,
+          64.0
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Steel Wedge",
+        "card_type": "component",
+        "durability": 6,
+        "absorption": 3,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "wedge",
+        "x": 260.0,
+        "y": 20.0,
+        "rotation": 90,
+        "box": [
+          260.0,
+          20.0,
+          324.0,
+          64.0
+        ]
+      },
+      {
+        "id": "14",
+        "name": "UHMW Wraparound Armor",
+        "card_type": "component",
+        "durability": 4,
+        "absorption": 2,
+        "requirements": "",
+        "outputs": "",
+        "keywords": "",
+        "x": 180.0,
+        "y": 240.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          240.0,
+          244.0,
+          284.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Self righting arm",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "P",
+        "outputs": "",
+        "keywords": "Self-right",
+        "x": 180.0,
+        "y": 180.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          180.0,
+          244.0,
+          224.0
+        ]
+      }
+    ],
+    "csv_path": "automata/Catapult_50.csv"
+  }
+]

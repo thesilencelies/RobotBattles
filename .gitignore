@@ -76,4 +76,6 @@ Thumbs.db
 components/*
 
 # scripts output
-scripts/output/
+scripts/output/*
+!scripts/output/robot_evolution_report.html
+!scripts/output/tournament_results.json
