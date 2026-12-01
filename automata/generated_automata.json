@@ -2,13 +2,14 @@
   {
     "name": "Velocity_45",
     "chassis": "Nautiloid Drum Chassis",
+    "chassis_template": "Wide",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "Fast",
     "objectives": "High-speed interceptor designed to outmaneuver opponents, exploit open flanks, and deliver rapid vertical strikes.",
-    "automata_style": "Fast Flanker",
+    "automata_style": "Fast Rammer",
     "action_table": {
-      "target_not_facing": [
+      "default": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -16,33 +17,11 @@
         },
         {
           "roll_min": 2,
-          "roll_max": 2,
+          "roll_max": 3,
           "action": "Evade"
         },
         {
-          "roll_min": 3,
-          "roll_max": 6,
-          "action": "Rush"
-        }
-      ],
-      "target_facing": [
-        {
-          "roll_min": 1,
-          "roll_max": 1,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 4,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 5,
-          "roll_max": 5,
-          "action": "Face"
-        },
-        {
-          "roll_min": 6,
+          "roll_min": 4,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -364,30 +343,14 @@
   {
     "name": "Razor_45",
     "chassis": "SSP 2.0 Billet Chassis",
+    "chassis_template": "Triangle",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "Fast",
     "objectives": "Swift agile flanker equipped with an invertible titanium blade to punish exposed wheels and side armor.",
-    "automata_style": "Fast Flanker",
+    "automata_style": "Adaptive Balanced",
     "action_table": {
-      "target_not_facing": [
-        {
-          "roll_min": 1,
-          "roll_max": 1,
-          "action": "Face"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 6,
-          "action": "Rush"
-        }
-      ],
-      "target_facing": [
+      "full_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -395,6 +358,28 @@
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 4,
           "action": "Evade"
         },
@@ -410,8 +395,8 @@
         }
       ]
     },
-    "left_drive_max": 3,
-    "right_drive_max": 3,
+    "left_drive_max": 5,
+    "right_drive_max": 5,
     "active_weapons": [
       "Titanium Spinner Blade"
     ],
@@ -494,12 +479,12 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
         "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 100.0,
         "y": 150.0,
@@ -513,12 +498,12 @@
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
         "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 270.0,
         "y": 150.0,
@@ -726,25 +711,21 @@
   {
     "name": "Oblivion_45",
     "chassis": "SSP 2.0 Billet Chassis",
+    "chassis_template": "Triangle",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "All Offense",
-    "objectives": "Maximum kinetic energy destruction. Spins up the heavy Bloodsport Bar and executes devastating charge attacks.",
-    "automata_style": "Spin Strike",
+    "objectives": "Maximum kinetic energy destruction. Spins up the heavy Bloodsport Bar and executes devastating charge attacks with servo-powered self-righting backup.",
+    "automata_style": "Kinetic Dominator",
     "action_table": {
       "charged": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
           "action": "Evade"
         },
         {
-          "roll_min": 3,
+          "roll_min": 2,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -752,23 +733,18 @@
       "uncharged": [
         {
           "roll_min": 1,
-          "roll_max": 2,
+          "roll_max": 3,
           "action": "Retreat"
         },
         {
-          "roll_min": 3,
-          "roll_max": 4,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 5,
+          "roll_min": 4,
           "roll_max": 5,
-          "action": "Face"
+          "action": "Evade"
         },
         {
           "roll_min": 6,
           "roll_max": 6,
-          "action": "Rush"
+          "action": "Face"
         }
       ]
     },
@@ -1008,59 +984,40 @@
       },
       {
         "id": "14",
-        "name": "TPU Plate",
+        "name": "Micro Servo",
         "card_type": "component",
         "durability": 2,
         "absorption": 2,
-        "requirements": "",
-        "outputs": "",
+        "requirements": "E",
+        "outputs": "P",
         "keywords": "",
-        "x": 20.0,
-        "y": 160.0,
-        "rotation": 0,
+        "x": 180.0,
+        "y": 170.0,
+        "rotation": 90,
         "box": [
-          20.0,
-          160.0,
-          64.0,
-          224.0
+          180.0,
+          170.0,
+          244.0,
+          214.0
         ]
       },
       {
         "id": "15",
-        "name": "TPU Plate",
+        "name": "Self righting arm",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "P",
         "outputs": "",
-        "keywords": "",
-        "x": 340.0,
-        "y": 160.0,
-        "rotation": 0,
-        "box": [
-          340.0,
-          160.0,
-          384.0,
-          224.0
-        ]
-      },
-      {
-        "id": "16",
-        "name": "TPU Plate",
-        "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "",
-        "outputs": "",
-        "keywords": "",
+        "keywords": "Self-right",
         "x": 180.0,
-        "y": 240.0,
+        "y": 210.0,
         "rotation": 90,
         "box": [
           180.0,
-          240.0,
+          210.0,
           244.0,
-          284.0
+          254.0
         ]
       }
     ],
@@ -1069,20 +1026,26 @@
   {
     "name": "Maelstrom_45",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "All Offense",
     "objectives": "Overwhelming forward horizontal spinner delivering continuous high-impact spin hits to tear apart opposing armor.",
-    "automata_style": "Kinetic Dominator",
+    "automata_style": "Spin Strike",
     "action_table": {
       "charged": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -1090,18 +1053,23 @@
       "uncharged": [
         {
           "roll_min": 1,
-          "roll_max": 3,
+          "roll_max": 2,
           "action": "Retreat"
         },
         {
-          "roll_min": 4,
-          "roll_max": 5,
+          "roll_min": 3,
+          "roll_max": 4,
           "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
         },
         {
           "roll_min": 6,
           "roll_max": 6,
-          "action": "Face"
+          "action": "Rush"
         }
       ]
     },
@@ -1345,6 +1313,7 @@
   {
     "name": "Bastion_45",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "Heavy Defence",
@@ -1621,6 +1590,7 @@
   {
     "name": "Aegis_45",
     "chassis": "SSP 2.0 Billet Chassis",
+    "chassis_template": "Triangle",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "Heavy Defence",
@@ -1916,13 +1886,14 @@
   {
     "name": "Vanguard_45",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "Mixed",
     "objectives": "Balanced all-around combatant capable of aggressive spin combat, wedge defense, and consistent mobility.",
-    "automata_style": "Adaptive Balanced",
+    "automata_style": "Defensive Counter",
     "action_table": {
-      "full_spin": [
+      "target_facing": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -1930,13 +1901,8 @@
         },
         {
           "roll_min": 2,
-          "roll_max": 2,
-          "action": "Face"
-        },
-        {
-          "roll_min": 3,
           "roll_max": 3,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 4,
@@ -1944,24 +1910,14 @@
           "action": "Rush"
         }
       ],
-      "sub_spin": [
+      "target_not_facing": [
         {
           "roll_min": 1,
-          "roll_max": 2,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 4,
+          "roll_max": 1,
           "action": "Evade"
         },
         {
-          "roll_min": 5,
-          "roll_max": 5,
-          "action": "Face"
-        },
-        {
-          "roll_min": 6,
+          "roll_min": 2,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -2264,6 +2220,7 @@
   {
     "name": "Eclipse_45",
     "chassis": "Nautiloid Drum Chassis",
+    "chassis_template": "Wide",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "Mixed",
@@ -2315,8 +2272,8 @@
         }
       ]
     },
-    "left_drive_max": 3,
-    "right_drive_max": 3,
+    "left_drive_max": 5,
+    "right_drive_max": 5,
     "active_weapons": [
       "Scarab Drum"
     ],
@@ -2399,12 +2356,12 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
         "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 110.0,
         "y": 140.0,
@@ -2418,12 +2375,12 @@
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
         "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 230.0,
         "y": 140.0,
@@ -2612,22 +2569,23 @@
   {
     "name": "Pincer_45",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "Control/Grappler",
     "objectives": "Grapples opposing robots with a crushing claw, seizing control of movement, and dragging them into hazards.",
-    "automata_style": "Grapple & Grind",
+    "automata_style": "Flipper Pin",
     "action_table": {
       "default": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
+          "action": "Retreat"
         },
         {
           "roll_min": 2,
           "roll_max": 2,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 3,
@@ -2914,6 +2872,7 @@
   {
     "name": "Trebuchet_45",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "Control/Grappler",
@@ -3216,30 +3175,14 @@
   {
     "name": "Thunderbolt_50",
     "chassis": "Nautiloid Drum Chassis",
+    "chassis_template": "Wide",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "Fast",
     "objectives": "Supersonic wide interceptor carrying 7 drive points per side to dictate arena positioning and out-turn adversaries.",
-    "automata_style": "Fast Flanker",
+    "automata_style": "Adaptive Balanced",
     "action_table": {
-      "target_not_facing": [
-        {
-          "roll_min": 1,
-          "roll_max": 1,
-          "action": "Face"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 6,
-          "action": "Rush"
-        }
-      ],
-      "target_facing": [
+      "full_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -3247,6 +3190,28 @@
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 4,
           "action": "Evade"
         },
@@ -3262,8 +3227,8 @@
         }
       ]
     },
-    "left_drive_max": 4,
-    "right_drive_max": 4,
+    "left_drive_max": 7,
+    "right_drive_max": 7,
     "active_weapons": [
       "Vertical Spinner"
     ],
@@ -3346,12 +3311,12 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "D2830 Weapon Motor",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
         "keywords": "",
         "x": 110.0,
         "y": 140.0,
@@ -3365,12 +3330,12 @@
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "D2830 Weapon Motor",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
         "keywords": "",
         "x": 230.0,
         "y": 140.0,
@@ -3536,9 +3501,9 @@
       },
       {
         "id": "16",
-        "name": "Titanium Top Plate",
+        "name": "TPU Plate",
         "card_type": "component",
-        "durability": 4,
+        "durability": 2,
         "absorption": 2,
         "requirements": "",
         "outputs": "",
@@ -3578,30 +3543,14 @@
   {
     "name": "Tempest_50",
     "chassis": "SSP 2.0 Billet Chassis",
+    "chassis_template": "Triangle",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "Fast",
     "objectives": "High-speed triangular blitz fighter armed with spinning titanium blades and heavy traction tires for relentless flanking.",
-    "automata_style": "Fast Flanker",
+    "automata_style": "Adaptive Balanced",
     "action_table": {
-      "target_not_facing": [
-        {
-          "roll_min": 1,
-          "roll_max": 1,
-          "action": "Face"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 6,
-          "action": "Rush"
-        }
-      ],
-      "target_facing": [
+      "full_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -3609,6 +3558,28 @@
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 4,
           "action": "Evade"
         },
@@ -3624,8 +3595,8 @@
         }
       ]
     },
-    "left_drive_max": 4,
-    "right_drive_max": 4,
+    "left_drive_max": 7,
+    "right_drive_max": 7,
     "active_weapons": [
       "Titanium Spinner Blade"
     ],
@@ -3708,12 +3679,12 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "D2830 Weapon Motor",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
         "keywords": "",
         "x": 100.0,
         "y": 150.0,
@@ -3727,12 +3698,12 @@
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "D2830 Weapon Motor",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
         "keywords": "",
         "x": 270.0,
         "y": 150.0,
@@ -3886,44 +3857,6 @@
         "requirements": "",
         "outputs": "",
         "keywords": "",
-        "x": 20.0,
-        "y": 160.0,
-        "rotation": 0,
-        "box": [
-          20.0,
-          160.0,
-          64.0,
-          224.0
-        ]
-      },
-      {
-        "id": "16",
-        "name": "TPU Plate",
-        "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "",
-        "outputs": "",
-        "keywords": "",
-        "x": 340.0,
-        "y": 160.0,
-        "rotation": 0,
-        "box": [
-          340.0,
-          160.0,
-          384.0,
-          224.0
-        ]
-      },
-      {
-        "id": "17",
-        "name": "TPU Plate",
-        "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "",
-        "outputs": "",
-        "keywords": "",
         "x": 180.0,
         "y": 250.0,
         "rotation": 90,
@@ -3940,25 +3873,21 @@
   {
     "name": "Devastator_50",
     "chassis": "SSP 2.0 Billet Chassis",
+    "chassis_template": "Triangle",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "All Offense",
     "objectives": "Monolithic heavy spinner utilizing the Chonk Key Blade (X^2 scaling) backed by high-capacity LiPo packs for catastrophic hits.",
-    "automata_style": "Spin Strike",
+    "automata_style": "Kinetic Dominator",
     "action_table": {
       "charged": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
           "action": "Evade"
         },
         {
-          "roll_min": 3,
+          "roll_min": 2,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -3966,23 +3895,18 @@
       "uncharged": [
         {
           "roll_min": 1,
-          "roll_max": 2,
+          "roll_max": 3,
           "action": "Retreat"
         },
         {
-          "roll_min": 3,
-          "roll_max": 4,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 5,
+          "roll_min": 4,
           "roll_max": 5,
-          "action": "Face"
+          "action": "Evade"
         },
         {
           "roll_min": 6,
           "roll_max": 6,
-          "action": "Rush"
+          "action": "Face"
         }
       ]
     },
@@ -4283,6 +4207,7 @@
   {
     "name": "Cataclysm_50",
     "chassis": "SSP 2.0 Billet Chassis",
+    "chassis_template": "Triangle",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "All Offense",
@@ -4319,8 +4244,8 @@
         }
       ]
     },
-    "left_drive_max": 2,
-    "right_drive_max": 2,
+    "left_drive_max": 5,
+    "right_drive_max": 5,
     "active_weapons": [
       "Bloodsport Bar"
     ],
@@ -4403,40 +4328,40 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
         "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 100.0,
-        "y": 150.0,
+        "y": 160.0,
         "rotation": 0,
         "box": [
           100.0,
-          150.0,
+          160.0,
           144.0,
-          214.0
+          224.0
         ]
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
         "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 270.0,
-        "y": 150.0,
+        "y": 160.0,
         "rotation": 0,
         "box": [
           270.0,
-          150.0,
+          160.0,
           314.0,
-          214.0
+          224.0
         ]
       },
       {
@@ -4578,6 +4503,7 @@
   {
     "name": "Colossus_50",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "Heavy Defence",
@@ -4873,13 +4799,36 @@
   {
     "name": "Juggernaut_50",
     "chassis": "SSP 2.0 Billet Chassis",
+    "chassis_template": "Triangle",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "Heavy Defence",
-    "objectives": "Armored juggernaut combining AR500 frontal armor, titanium lid, self-righting capability, and a punishing beater bar.",
-    "automata_style": "Defensive Counter",
+    "objectives": "Armored juggernaut combining AR500 frontal armor, titanium lid, servo-driven self-righting arm, and a punishing beater bar.",
+    "automata_style": "Balanced",
     "action_table": {
-      "target_facing": [
+      "full_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -4888,22 +4837,15 @@
         {
           "roll_min": 2,
           "roll_max": 3,
-          "action": "Face"
-        },
-        {
-          "roll_min": 4,
-          "roll_max": 6,
-          "action": "Rush"
-        }
-      ],
-      "target_not_facing": [
-        {
-          "roll_min": 1,
-          "roll_max": 1,
           "action": "Evade"
         },
         {
-          "roll_min": 2,
+          "roll_min": 4,
+          "roll_max": 4,
+          "action": "Face"
+        },
+        {
+          "roll_min": 5,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -4955,12 +4897,12 @@
       },
       {
         "id": "4",
-        "name": "Galaxy 1000 3S",
+        "name": "Galaxy 300 3S",
         "card_type": "component",
-        "durability": 3,
+        "durability": 2,
         "absorption": 0,
         "requirements": "",
-        "outputs": "10E",
+        "outputs": "EEEEEE",
         "keywords": "fragile",
         "x": 140.0,
         "y": 130.0,
@@ -5114,14 +5056,14 @@
         "requirements": "",
         "outputs": "",
         "keywords": "",
-        "x": 180.0,
-        "y": 210.0,
+        "x": 115.0,
+        "y": 215.0,
         "rotation": 90,
         "box": [
-          180.0,
-          210.0,
-          244.0,
-          254.0
+          115.0,
+          215.0,
+          179.0,
+          259.0
         ]
       },
       {
@@ -5145,13 +5087,13 @@
       },
       {
         "id": "14",
-        "name": "Self righting arm",
+        "name": "Micro Servo",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 0,
-        "requirements": "P",
-        "outputs": "",
-        "keywords": "Self-right",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "E",
+        "outputs": "P",
+        "keywords": "",
         "x": 180.0,
         "y": 170.0,
         "rotation": 90,
@@ -5161,6 +5103,25 @@
           244.0,
           214.0
         ]
+      },
+      {
+        "id": "15",
+        "name": "Self righting arm",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "P",
+        "outputs": "",
+        "keywords": "Self-right",
+        "x": 180.0,
+        "y": 210.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          210.0,
+          244.0,
+          254.0
+        ]
       }
     ],
     "csv_path": "automata/Juggernaut_50.csv"
@@ -5168,6 +5129,7 @@
   {
     "name": "Centurion_50",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "Mixed",
@@ -5516,25 +5478,21 @@
   {
     "name": "Chimera_50",
     "chassis": "Nautiloid Drum Chassis",
+    "chassis_template": "Wide",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "Mixed",
     "objectives": "Wide-format combatant with the NightWing AR500 disc bypassing perimeter armor and shredding unarmored drive systems.",
-    "automata_style": "Adaptive Balanced",
+    "automata_style": "Wide Sweep",
     "action_table": {
       "full_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
           "action": "Face"
         },
         {
-          "roll_min": 3,
+          "roll_min": 2,
           "roll_max": 3,
           "action": "Evade"
         },
@@ -5557,18 +5515,13 @@
         },
         {
           "roll_min": 5,
-          "roll_max": 5,
-          "action": "Face"
-        },
-        {
-          "roll_min": 6,
           "roll_max": 6,
-          "action": "Rush"
+          "action": "Face"
         }
       ]
     },
-    "left_drive_max": 4,
-    "right_drive_max": 4,
+    "left_drive_max": 7,
+    "right_drive_max": 7,
     "active_weapons": [
       "NightWing AR500 Disc"
     ],
@@ -5651,12 +5604,12 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "D2830 Weapon Motor",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
         "keywords": "",
         "x": 110.0,
         "y": 140.0,
@@ -5670,12 +5623,12 @@
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "D2830 Weapon Motor",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
         "keywords": "",
         "x": 230.0,
         "y": 140.0,
@@ -5838,44 +5791,6 @@
           64.0,
           194.0
         ]
-      },
-      {
-        "id": "16",
-        "name": "TPU Plate",
-        "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "",
-        "outputs": "",
-        "keywords": "",
-        "x": 340.0,
-        "y": 130.0,
-        "rotation": 180,
-        "box": [
-          340.0,
-          130.0,
-          384.0,
-          194.0
-        ]
-      },
-      {
-        "id": "17",
-        "name": "TPU Plate",
-        "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "",
-        "outputs": "",
-        "keywords": "",
-        "x": 180.0,
-        "y": 30.0,
-        "rotation": 90,
-        "box": [
-          180.0,
-          30.0,
-          244.0,
-          74.0
-        ]
       }
     ],
     "csv_path": "automata/Chimera_50.csv"
@@ -5883,22 +5798,23 @@
   {
     "name": "Kraken_50",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "Control/Grappler",
     "objectives": "Dominant hydraulic crusher clamping opponents in an inescapable grip, neutralizing enemy drive, and ramming walls.",
-    "automata_style": "Grapple & Grind",
+    "automata_style": "Flipper Pin",
     "action_table": {
       "default": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
+          "action": "Retreat"
         },
         {
           "roll_min": 2,
           "roll_max": 2,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 3,
@@ -5907,8 +5823,8 @@
         }
       ]
     },
-    "left_drive_max": 3,
-    "right_drive_max": 3,
+    "left_drive_max": 7,
+    "right_drive_max": 7,
     "active_weapons": [
       "Crushing Claw"
     ],
@@ -5991,12 +5907,12 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "D2830 Weapon Motor",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
         "keywords": "",
         "x": 140.0,
         "y": 110.0,
@@ -6010,12 +5926,12 @@
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "D2830 Weapon Motor",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "durability": 5,
+        "absorption": 3,
+        "requirements": "EEEEE",
+        "outputs": "SSSSSS",
         "keywords": "",
         "x": 240.0,
         "y": 110.0,
@@ -6162,9 +6078,9 @@
       },
       {
         "id": "15",
-        "name": "Titanium Top Plate",
+        "name": "TPU Plate",
         "card_type": "component",
-        "durability": 4,
+        "durability": 2,
         "absorption": 2,
         "requirements": "",
         "outputs": "",
@@ -6204,10 +6120,11 @@
   {
     "name": "Catapult_50",
     "chassis": "Viper Wedge Chassis",
+    "chassis_template": "Square",
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "Control/Grappler",
-    "objectives": "Relentless heavyweight flipper sporting steel deflection wedges, high-torque lifter arm, and self-righting backup.",
+    "objectives": "Relentless heavyweight flipper sporting steel deflection wedges, high-torque lifter arm, and a servo-powered self-righting backup.",
     "automata_style": "Flipper Pin",
     "action_table": {
       "default": [
@@ -6228,8 +6145,8 @@
         }
       ]
     },
-    "left_drive_max": 3,
-    "right_drive_max": 3,
+    "left_drive_max": 5,
+    "right_drive_max": 5,
     "active_weapons": [
       "Four-Bar Lifter"
     ],
@@ -6274,12 +6191,12 @@
       },
       {
         "id": "4",
-        "name": "Galaxy 1000 3S",
+        "name": "Tattu 450 4S",
         "card_type": "component",
         "durability": 3,
         "absorption": 0,
         "requirements": "",
-        "outputs": "10E",
+        "outputs": "8E",
         "keywords": "fragile",
         "x": 180.0,
         "y": 90.0,
@@ -6312,12 +6229,12 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
         "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 140.0,
         "y": 110.0,
@@ -6331,12 +6248,12 @@
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
         "durability": 3,
-        "absorption": 1,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "absorption": 2,
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 240.0,
         "y": 110.0,
@@ -6350,12 +6267,12 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots Compliant Wheels",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 1,
-        "requirements": "SSS",
-        "outputs": "DDDD",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
         "keywords": "",
         "x": 140.0,
         "y": 170.0,
@@ -6369,12 +6286,12 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots Compliant Wheels",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 1,
-        "requirements": "SSS",
-        "outputs": "DDDD",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
         "keywords": "",
         "x": 240.0,
         "y": 170.0,
@@ -6464,6 +6381,44 @@
       },
       {
         "id": "14",
+        "name": "Micro Servo",
+        "card_type": "component",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "E",
+        "outputs": "P",
+        "keywords": "",
+        "x": 180.0,
+        "y": 170.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          170.0,
+          244.0,
+          214.0
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Self righting arm",
+        "card_type": "component",
+        "durability": 3,
+        "absorption": 0,
+        "requirements": "P",
+        "outputs": "",
+        "keywords": "Self-right",
+        "x": 180.0,
+        "y": 210.0,
+        "rotation": 90,
+        "box": [
+          180.0,
+          210.0,
+          244.0,
+          254.0
+        ]
+      },
+      {
+        "id": "16",
         "name": "UHMW Wraparound Armor",
         "card_type": "component",
         "durability": 4,
@@ -6482,22 +6437,22 @@
         ]
       },
       {
-        "id": "15",
-        "name": "Self righting arm",
+        "id": "17",
+        "name": "TPU Plate",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 0,
-        "requirements": "P",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "",
         "outputs": "",
-        "keywords": "Self-right",
-        "x": 180.0,
-        "y": 180.0,
-        "rotation": 90,
+        "keywords": "",
+        "x": 90.0,
+        "y": 140.0,
+        "rotation": 0,
         "box": [
-          180.0,
-          180.0,
-          244.0,
-          224.0
+          90.0,
+          140.0,
+          134.0,
+          204.0
         ]
       }
     ],

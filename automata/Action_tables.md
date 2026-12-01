@@ -183,25 +183,25 @@ Aggressive lifting arm and wedge control archetype:
 | Chonk | Baseline (46) | Spin Up | All Offense / Bar |
 | Billet HammerSaw | Baseline (46) | Flank | Offense / Hammer Saw |
 | Sparrow Crusher | Baseline (46) | Flank | Control / Crusher |
-| Velocity_45 | 45 | Fast Flanker | Fast |
-| Razor_45 | 45 | Fast Flanker | Fast |
-| Oblivion_45 | 45 | Spin Strike | All Offense |
-| Maelstrom_45 | 45 | Kinetic Dominator | All Offense |
+| Velocity_45 | 45 | Fast Rammer | Fast |
+| Razor_45 | 45 | Adaptive Balanced | Fast |
+| Oblivion_45 | 45 | Kinetic Dominator | All Offense |
+| Maelstrom_45 | 45 | Spin Strike | All Offense |
 | Bastion_45 | 45 | Iron Wall | Heavy Defence |
 | Aegis_45 | 45 | Defensive Counter | Heavy Defence |
-| Vanguard_45 | 45 | Adaptive Balanced | Mixed |
+| Vanguard_45 | 45 | Defensive Counter | Mixed |
 | Eclipse_45 | 45 | Adaptive Balanced | Mixed |
-| Pincer_45 | 45 | Grapple & Grind | Control/Grappler |
+| Pincer_45 | 45 | Flipper Pin | Control/Grappler |
 | Trebuchet_45 | 45 | Flipper Pin | Control/Grappler |
-| Thunderbolt_50 | 50 | Fast Flanker | Fast |
-| Tempest_50 | 50 | Fast Flanker | Fast |
-| Devastator_50 | 50 | Spin Strike | All Offense |
+| Thunderbolt_50 | 50 | Adaptive Balanced | Fast |
+| Tempest_50 | 50 | Adaptive Balanced | Fast |
+| Devastator_50 | 50 | Kinetic Dominator | All Offense |
 | Cataclysm_50 | 50 | Kinetic Dominator | All Offense |
 | Colossus_50 | 50 | Iron Wall | Heavy Defence |
-| Juggernaut_50 | 50 | Defensive Counter | Heavy Defence |
+| Juggernaut_50 | 50 | Balanced | Heavy Defence |
 | Centurion_50 | 50 | Adaptive Balanced | Mixed |
-| Chimera_50 | 50 | Adaptive Balanced | Mixed |
-| Kraken_50 | 50 | Grapple & Grind | Control/Grappler |
+| Chimera_50 | 50 | Wide Sweep | Mixed |
+| Kraken_50 | 50 | Flipper Pin | Control/Grappler |
 | Catapult_50 | 50 | Flipper Pin | Control/Grappler |
 
 

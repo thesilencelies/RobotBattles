@@ -12,6 +12,5 @@ id,card,location,connections
 11,Banebots Compliant Wheels,"chassis:310.0,210.0,0",
 12,Titanium Wedge,"chassis:110.0,40.0,0",
 13,Titanium Wedge,"chassis:270.0,40.0,0",
-14,TPU Plate,"chassis:20.0,160.0,0",
-15,TPU Plate,"chassis:340.0,160.0,0",
-16,TPU Plate,"chassis:180.0,240.0,90",
+14,Micro Servo,"chassis:180.0,170.0,90",
+15,Self righting arm,"chassis:180.0,210.0,90",

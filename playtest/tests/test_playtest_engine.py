@@ -3936,6 +3936,51 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertTrue(a_bot.is_raised)
         self.assertTrue(any("Wedge lifts Vyper flipper" in l.message for l in logs))
 
+    def test_self_righting_arm_requires_pressure_supply(self):
+        """
+        Self righting arm requires Pressure (P) supply (e.g. from a Servo) to be active
+        and able to self-right an inverted robot. Without P supply it stays inactive.
+        """
+        from builder.server.data import load_all_cards
+        from playtest.engine.match import build_robot_state, can_robot_uninvert_to_regain_drive
+
+        # 1. Self righting arm touching only a battery (no P supplier) -> INACTIVE
+        csv_no_servo = "\n".join([
+            "id,card,location,connections",
+            '1,"Viper Wedge Chassis","chassis:0,0,0",',
+            '2,"Galaxy 300 3S","chassis:180.0,130.0,90",',
+            '3,"22mm Beetle Gearmotor","chassis:140.0,110.0,0",',
+            '4,"22mm Beetle Gearmotor","chassis:240.0,110.0,0",',
+            '5,"Banebots Compliant Wheels","chassis:140.0,170.0,0",',
+            '6,"Banebots Compliant Wheels","chassis:240.0,170.0,0",',
+            '7,"Self righting arm","chassis:180.0,170.0,90",',
+        ])
+        catalog = load_all_cards()
+        bot_no_p = build_robot_state(csv_no_servo, "no_p", "NoP", (200.0, 200.0, 0.0), catalog)
+        self.assertFalse(bot_no_p.components["7"].is_active, "Self righting arm must be inactive without P supply")
+        bot_no_p.is_inverted = True
+        refresh_robot_drive_and_power(bot_no_p, is_automaton=True)
+        self.assertFalse(can_robot_uninvert_to_regain_drive(bot_no_p))
+
+        # 2. Self righting arm connected to Micro Servo (E -> P) -> ACTIVE and can self-right
+        csv_with_servo = "\n".join([
+            "id,card,location,connections",
+            '1,"Viper Wedge Chassis","chassis:0,0,0",',
+            '2,"Tattu 450 4S","chassis:180.0,130.0,90",',
+            '3,"22mm Beetle Gearmotor","chassis:140.0,110.0,0",',
+            '4,"22mm Beetle Gearmotor","chassis:240.0,110.0,0",',
+            '5,"Banebots Compliant Wheels","chassis:140.0,170.0,0",',
+            '6,"Banebots Compliant Wheels","chassis:240.0,170.0,0",',
+            '7,"Micro Servo","chassis:180.0,170.0,90",',
+            '8,"Self righting arm","chassis:180.0,210.0,90",',
+        ])
+        bot_with_p = build_robot_state(csv_with_servo, "with_p", "WithP", (200.0, 200.0, 0.0), catalog)
+        self.assertTrue(bot_with_p.components["8"].is_active, "Self righting arm should be active with Micro Servo P supply")
+        bot_with_p.is_inverted = True
+        refresh_robot_drive_and_power(bot_with_p, is_automaton=True)
+        self.assertTrue(bot_with_p.components["8"].is_active)
+        self.assertTrue(can_robot_uninvert_to_regain_drive(bot_with_p))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -164,5 +164,33 @@ def build_and_validate_robot(
     if weapon_comps and not active_weapons:
         errors.append("Robot has weapons placed, but none are active (insufficient power/spin/pressure supply)!")
 
+    # Check that self-righting arms have active pressure (P) supply
+    for comp in state.components.values():
+        reqs = (comp.requirements or "").strip().upper()
+        if "self righting arm" in comp.name.lower() or (
+            "self-right" in comp.keywords.lower() and "P" in reqs and comp.card_type != "weapon"
+        ):
+            p_suppliers = [
+                state.components[sid]
+                for sid in state.supply_graph.get(comp.id, [])
+                if sid in state.components and "P" in (state.components[sid].outputs or "").upper()
+            ]
+            if not p_suppliers:
+                errors.append(
+                    f"Self-righting component '{comp.name}' (#{comp.id}) has no connected pressure (P) supplier (e.g. a Servo)."
+                )
+            elif not comp.is_active:
+                errors.append(
+                    f"Self-righting component '{comp.name}' (#{comp.id}) is inactive (insufficient pressure P supply)."
+                )
+
+    # Check that all components with resource requirements are active (no unpowered dead weight)
+    for comp in state.components.values():
+        reqs = (comp.requirements or "").strip()
+        if reqs and not comp.is_active:
+            errors.append(
+                f"Component '{comp.name}' (#{comp.id}) requires '{reqs}' but is inactive (insufficient or disconnected supply)."
+            )
+
     is_valid = len(errors) == 0
     return is_valid, errors, csv_text, state

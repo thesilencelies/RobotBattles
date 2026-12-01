@@ -1,383 +1,3892 @@
 {
-  "total_bouts": 1053,
-  "standings": [
-    {
-      "rank": 1,
-      "name": "Cataclysm_50",
-      "weight_class": 50,
-      "style": "All Offense",
-      "matches": 78,
-      "wins": 74,
-      "losses": 2,
-      "draws": 2,
-      "win_pct": 94.9,
-      "ko_pct": 64.9,
-      "avg_damage_dealt": 20.5,
-      "avg_damage_taken": 11.1
-    },
-    {
-      "rank": 2,
-      "name": "Devastator_50",
-      "weight_class": 50,
-      "style": "All Offense",
-      "matches": 78,
-      "wins": 70,
-      "losses": 6,
-      "draws": 2,
-      "win_pct": 89.7,
-      "ko_pct": 70.0,
-      "avg_damage_dealt": 19.7,
-      "avg_damage_taken": 15.2
-    },
-    {
-      "rank": 3,
-      "name": "Oblivion_45",
-      "weight_class": 45,
-      "style": "All Offense",
-      "matches": 78,
-      "wins": 64,
-      "losses": 11,
-      "draws": 3,
-      "win_pct": 82.1,
-      "ko_pct": 64.1,
-      "avg_damage_dealt": 22.0,
-      "avg_damage_taken": 12.2
-    },
-    {
-      "rank": 4,
-      "name": "Maelstrom_45",
-      "weight_class": 45,
-      "style": "All Offense",
-      "matches": 78,
-      "wins": 53,
-      "losses": 22,
-      "draws": 3,
-      "win_pct": 67.9,
-      "ko_pct": 26.4,
-      "avg_damage_dealt": 15.5,
-      "avg_damage_taken": 11.0
-    },
-    {
-      "rank": 5,
-      "name": "Aegis_45",
-      "weight_class": 45,
-      "style": "Heavy Defence",
-      "matches": 78,
-      "wins": 51,
-      "losses": 24,
-      "draws": 3,
-      "win_pct": 65.4,
-      "ko_pct": 70.6,
-      "avg_damage_dealt": 9.2,
-      "avg_damage_taken": 7.2
-    },
-    {
-      "rank": 6,
-      "name": "Catapult_50",
-      "weight_class": 50,
-      "style": "Control/Grappler",
-      "matches": 78,
-      "wins": 50,
-      "losses": 25,
-      "draws": 3,
-      "win_pct": 64.1,
-      "ko_pct": 46.0,
-      "avg_damage_dealt": 8.7,
-      "avg_damage_taken": 7.7
-    },
-    {
-      "rank": 7,
-      "name": "Juggernaut_50",
-      "weight_class": 50,
-      "style": "Heavy Defence",
-      "matches": 78,
-      "wins": 49,
-      "losses": 26,
-      "draws": 3,
-      "win_pct": 62.8,
-      "ko_pct": 55.1,
-      "avg_damage_dealt": 9.4,
-      "avg_damage_taken": 6.8
-    },
-    {
-      "rank": 8,
-      "name": "Tempest_50",
-      "weight_class": 50,
-      "style": "Fast",
-      "matches": 78,
-      "wins": 47,
-      "losses": 28,
-      "draws": 3,
-      "win_pct": 60.3,
-      "ko_pct": 31.9,
-      "avg_damage_dealt": 13.4,
-      "avg_damage_taken": 8.2
-    },
-    {
-      "rank": 9,
-      "name": "Centurion_50",
-      "weight_class": 50,
-      "style": "Mixed",
-      "matches": 78,
-      "wins": 47,
-      "losses": 26,
-      "draws": 5,
-      "win_pct": 60.3,
-      "ko_pct": 12.8,
-      "avg_damage_dealt": 13.9,
-      "avg_damage_taken": 10.9
-    },
-    {
-      "rank": 10,
-      "name": "Chonk",
-      "weight_class": 46,
-      "style": "Baseline Automata",
-      "matches": 78,
-      "wins": 47,
-      "losses": 26,
-      "draws": 5,
-      "win_pct": 60.3,
-      "ko_pct": 72.3,
-      "avg_damage_dealt": 17.9,
-      "avg_damage_taken": 14.4
-    },
-    {
-      "rank": 11,
-      "name": "Trebuchet_45",
-      "weight_class": 45,
-      "style": "Control/Grappler",
-      "matches": 78,
-      "wins": 44,
-      "losses": 32,
-      "draws": 2,
-      "win_pct": 56.4,
-      "ko_pct": 52.3,
-      "avg_damage_dealt": 7.4,
-      "avg_damage_taken": 9.1
-    },
-    {
-      "rank": 12,
-      "name": "Colossus_50",
-      "weight_class": 50,
-      "style": "Heavy Defence",
-      "matches": 78,
-      "wins": 39,
-      "losses": 33,
-      "draws": 6,
-      "win_pct": 50.0,
-      "ko_pct": 28.2,
-      "avg_damage_dealt": 5.8,
-      "avg_damage_taken": 6.2
-    },
-    {
-      "rank": 13,
-      "name": "Vanguard_45",
-      "weight_class": 45,
-      "style": "Mixed",
-      "matches": 78,
-      "wins": 37,
-      "losses": 40,
-      "draws": 1,
-      "win_pct": 47.4,
-      "ko_pct": 29.7,
-      "avg_damage_dealt": 8.4,
-      "avg_damage_taken": 9.7
-    },
-    {
-      "rank": 14,
-      "name": "Kraken_50",
-      "weight_class": 50,
-      "style": "Control/Grappler",
-      "matches": 78,
-      "wins": 37,
-      "losses": 39,
-      "draws": 2,
-      "win_pct": 47.4,
-      "ko_pct": 24.3,
-      "avg_damage_dealt": 11.7,
-      "avg_damage_taken": 11.2
-    },
-    {
-      "rank": 15,
-      "name": "Razor_45",
-      "weight_class": 45,
-      "style": "Fast",
-      "matches": 78,
-      "wins": 36,
-      "losses": 40,
-      "draws": 2,
-      "win_pct": 46.2,
-      "ko_pct": 25.0,
-      "avg_damage_dealt": 12.0,
-      "avg_damage_taken": 9.1
-    },
-    {
-      "rank": 16,
-      "name": "Bastion_45",
-      "weight_class": 45,
-      "style": "Heavy Defence",
-      "matches": 78,
-      "wins": 35,
-      "losses": 37,
-      "draws": 6,
-      "win_pct": 44.9,
-      "ko_pct": 25.7,
-      "avg_damage_dealt": 5.7,
-      "avg_damage_taken": 8.2
-    },
-    {
-      "rank": 17,
-      "name": "Pincer_45",
-      "weight_class": 45,
-      "style": "Control/Grappler",
-      "matches": 78,
-      "wins": 35,
-      "losses": 40,
-      "draws": 3,
-      "win_pct": 44.9,
-      "ko_pct": 34.3,
-      "avg_damage_dealt": 10.7,
-      "avg_damage_taken": 11.4
-    },
-    {
-      "rank": 18,
-      "name": "Beater_wide",
-      "weight_class": 45,
-      "style": "Baseline Automata",
-      "matches": 78,
-      "wins": 32,
-      "losses": 43,
-      "draws": 3,
-      "win_pct": 41.0,
-      "ko_pct": 53.1,
-      "avg_damage_dealt": 10.0,
-      "avg_damage_taken": 11.5
-    },
-    {
-      "rank": 19,
-      "name": "Vyper_flipper",
-      "weight_class": 45,
-      "style": "Baseline Automata",
-      "matches": 78,
-      "wins": 30,
-      "losses": 45,
-      "draws": 3,
-      "win_pct": 38.5,
-      "ko_pct": 36.7,
-      "avg_damage_dealt": 6.8,
-      "avg_damage_taken": 10.1
-    },
-    {
-      "rank": 20,
-      "name": "Velocity_45",
-      "weight_class": 45,
-      "style": "Fast",
-      "matches": 78,
-      "wins": 25,
-      "losses": 53,
-      "draws": 0,
-      "win_pct": 32.1,
-      "ko_pct": 48.0,
-      "avg_damage_dealt": 6.1,
-      "avg_damage_taken": 12.9
-    },
-    {
-      "rank": 21,
-      "name": "Nightwing_wide",
-      "weight_class": 46,
-      "style": "Baseline Automata",
-      "matches": 78,
-      "wins": 25,
-      "losses": 53,
-      "draws": 0,
-      "win_pct": 32.1,
-      "ko_pct": 64.0,
-      "avg_damage_dealt": 10.4,
-      "avg_damage_taken": 15.9
-    },
-    {
-      "rank": 22,
-      "name": "Eclipse_45",
-      "weight_class": 45,
-      "style": "Mixed",
-      "matches": 78,
-      "wins": 23,
-      "losses": 54,
-      "draws": 1,
-      "win_pct": 29.5,
-      "ko_pct": 95.7,
-      "avg_damage_dealt": 7.5,
-      "avg_damage_taken": 12.0
-    },
-    {
-      "rank": 23,
-      "name": "Thunderbolt_50",
-      "weight_class": 50,
-      "style": "Fast",
-      "matches": 78,
-      "wins": 22,
-      "losses": 56,
-      "draws": 0,
-      "win_pct": 28.2,
-      "ko_pct": 72.7,
-      "avg_damage_dealt": 6.5,
-      "avg_damage_taken": 12.9
-    },
-    {
-      "rank": 24,
-      "name": "Vyper_Spinner",
-      "weight_class": 45,
-      "style": "Baseline Automata",
-      "matches": 78,
-      "wins": 18,
-      "losses": 59,
-      "draws": 1,
-      "win_pct": 23.1,
-      "ko_pct": 22.2,
-      "avg_damage_dealt": 12.2,
-      "avg_damage_taken": 14.7
-    },
-    {
-      "rank": 25,
-      "name": "Chimera_50",
-      "weight_class": 50,
-      "style": "Mixed",
-      "matches": 78,
-      "wins": 16,
-      "losses": 59,
-      "draws": 3,
-      "win_pct": 20.5,
-      "ko_pct": 62.5,
-      "avg_damage_dealt": 10.5,
-      "avg_damage_taken": 13.2
-    },
-    {
-      "rank": 26,
-      "name": "Billet_HammerSaw",
-      "weight_class": 46,
-      "style": "Baseline Automata",
-      "matches": 78,
-      "wins": 10,
-      "losses": 67,
-      "draws": 1,
-      "win_pct": 12.8,
-      "ko_pct": 20.0,
-      "avg_damage_dealt": 6.5,
-      "avg_damage_taken": 9.5
-    },
-    {
-      "rank": 27,
-      "name": "Sparrow_crusher",
-      "weight_class": 46,
-      "style": "Baseline Automata",
-      "matches": 78,
-      "wins": 4,
-      "losses": 74,
-      "draws": 0,
-      "win_pct": 5.1,
-      "ko_pct": 0.0,
-      "avg_damage_dealt": 5.0,
-      "avg_damage_taken": 11.2
-    }
-  ]
+  "bouts_per_pair": 16,
+  "total_bouts": 4352,
+  "weight_45": {
+    "field_size": 17,
+    "total_bouts": 2176,
+    "standings": [
+      {
+        "rank": 1,
+        "name": "Oblivion_45",
+        "weight_class": 45,
+        "style": "All Offense",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 233,
+        "losses": 18,
+        "draws": 5,
+        "win_pct": 91.0,
+        "vs_baseline_win_pct": 88.4,
+        "ko_pct": 70.4,
+        "avg_damage_dealt": 21.7,
+        "avg_damage_taken": 11.3,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 12,
+            "losses": 2,
+            "draws": 2,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 14,
+            "losses": 1,
+            "draws": 1,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 15,
+            "losses": 0,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 2,
+        "name": "Maelstrom_45",
+        "weight_class": 45,
+        "style": "All Offense",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 191,
+        "losses": 63,
+        "draws": 2,
+        "win_pct": 74.6,
+        "vs_baseline_win_pct": 90.2,
+        "ko_pct": 29.3,
+        "avg_damage_dealt": 15.5,
+        "avg_damage_taken": 9.9,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 9,
+            "losses": 6,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 3,
+        "name": "Aegis_45",
+        "weight_class": 45,
+        "style": "Heavy Defence",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 185,
+        "losses": 65,
+        "draws": 6,
+        "win_pct": 72.3,
+        "vs_baseline_win_pct": 93.8,
+        "ko_pct": 66.5,
+        "avg_damage_dealt": 9.3,
+        "avg_damage_taken": 7.3,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 5,
+            "losses": 7,
+            "draws": 4,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 4,
+        "name": "Razor_45",
+        "weight_class": 45,
+        "style": "Fast",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 174,
+        "losses": 75,
+        "draws": 7,
+        "win_pct": 68.0,
+        "vs_baseline_win_pct": 67.9,
+        "ko_pct": 29.9,
+        "avg_damage_dealt": 15.1,
+        "avg_damage_taken": 7.0,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 2,
+            "losses": 12,
+            "draws": 2,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 12,
+            "losses": 3,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 2,
+            "losses": 11,
+            "draws": 3,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 5,
+        "name": "Chonk",
+        "weight_class": 46,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 164,
+        "losses": 75,
+        "draws": 17,
+        "win_pct": 64.1,
+        "vs_baseline_win_pct": 82.3,
+        "ko_pct": 65.2,
+        "avg_damage_dealt": 17.6,
+        "avg_damage_taken": 14.2,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 11,
+            "losses": 2,
+            "draws": 3,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 6,
+            "losses": 9,
+            "draws": 1,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 10,
+            "losses": 5,
+            "draws": 1,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 9,
+            "losses": 6,
+            "draws": 1,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 11,
+            "losses": 4,
+            "draws": 1,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 8,
+            "losses": 1,
+            "draws": 7,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 12,
+            "losses": 3,
+            "draws": 1,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 6,
+        "name": "Vanguard_45",
+        "weight_class": 45,
+        "style": "Mixed",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 160,
+        "losses": 89,
+        "draws": 7,
+        "win_pct": 62.5,
+        "vs_baseline_win_pct": 81.2,
+        "ko_pct": 50.0,
+        "avg_damage_dealt": 10.2,
+        "avg_damage_taken": 9.5,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 8,
+            "losses": 3,
+            "draws": 5,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 5,
+            "losses": 10,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 7,
+        "name": "Trebuchet_45",
+        "weight_class": 45,
+        "style": "Control/Grappler",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 130,
+        "losses": 115,
+        "draws": 11,
+        "win_pct": 50.8,
+        "vs_baseline_win_pct": 67.9,
+        "ko_pct": 52.3,
+        "avg_damage_dealt": 8.1,
+        "avg_damage_taken": 9.6,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 3,
+            "losses": 12,
+            "draws": 1,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 6,
+            "losses": 3,
+            "draws": 7,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 15,
+            "losses": 0,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 10,
+            "losses": 5,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 8,
+        "name": "Bastion_45",
+        "weight_class": 45,
+        "style": "Heavy Defence",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 125,
+        "losses": 106,
+        "draws": 25,
+        "win_pct": 48.8,
+        "vs_baseline_win_pct": 67.9,
+        "ko_pct": 29.6,
+        "avg_damage_dealt": 6.0,
+        "avg_damage_taken": 7.1,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 1,
+            "losses": 14,
+            "draws": 1,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 7,
+            "losses": 5,
+            "draws": 4,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 3,
+            "losses": 8,
+            "draws": 5,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 1,
+            "losses": 13,
+            "draws": 2,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 3,
+            "losses": 6,
+            "draws": 7,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 5,
+            "losses": 7,
+            "draws": 4,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 14,
+            "losses": 0,
+            "draws": 2,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 9,
+        "name": "Pincer_45",
+        "weight_class": 45,
+        "style": "Control/Grappler",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 124,
+        "losses": 128,
+        "draws": 4,
+        "win_pct": 48.4,
+        "vs_baseline_win_pct": 58.9,
+        "ko_pct": 27.4,
+        "avg_damage_dealt": 11.0,
+        "avg_damage_taken": 10.7,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 13,
+            "losses": 1,
+            "draws": 2,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 4,
+            "losses": 11,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 10,
+        "name": "Beater_wide",
+        "weight_class": 45,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 120,
+        "losses": 127,
+        "draws": 9,
+        "win_pct": 46.9,
+        "vs_baseline_win_pct": 64.6,
+        "ko_pct": 69.2,
+        "avg_damage_dealt": 10.1,
+        "avg_damage_taken": 11.2,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 1,
+            "losses": 8,
+            "draws": 7,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 9,
+            "losses": 6,
+            "draws": 1,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 15,
+            "losses": 0,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 11,
+        "name": "Eclipse_45",
+        "weight_class": 45,
+        "style": "Mixed",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 111,
+        "losses": 142,
+        "draws": 3,
+        "win_pct": 43.4,
+        "vs_baseline_win_pct": 61.6,
+        "ko_pct": 65.8,
+        "avg_damage_dealt": 8.1,
+        "avg_damage_taken": 10.2,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 10,
+            "losses": 5,
+            "draws": 1,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 6,
+            "losses": 9,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 12,
+        "name": "Vyper_flipper",
+        "weight_class": 45,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 105,
+        "losses": 142,
+        "draws": 9,
+        "win_pct": 41.0,
+        "vs_baseline_win_pct": 58.3,
+        "ko_pct": 40.0,
+        "avg_damage_dealt": 7.1,
+        "avg_damage_taken": 9.7,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 11,
+            "losses": 4,
+            "draws": 1,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 7,
+            "losses": 5,
+            "draws": 4,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 5,
+            "losses": 10,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 14,
+            "losses": 0,
+            "draws": 2,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 13,
+        "name": "Nightwing_wide",
+        "weight_class": 46,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 76,
+        "losses": 177,
+        "draws": 3,
+        "win_pct": 29.7,
+        "vs_baseline_win_pct": 45.8,
+        "ko_pct": 50.0,
+        "avg_damage_dealt": 11.1,
+        "avg_damage_taken": 14.9,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 6,
+            "losses": 9,
+            "draws": 1,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 3,
+            "losses": 12,
+            "draws": 1,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 14,
+        "name": "Vyper_Spinner",
+        "weight_class": 45,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 71,
+        "losses": 181,
+        "draws": 4,
+        "win_pct": 27.7,
+        "vs_baseline_win_pct": 47.9,
+        "ko_pct": 28.2,
+        "avg_damage_dealt": 11.8,
+        "avg_damage_taken": 14.9,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 10,
+            "losses": 5,
+            "draws": 1,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 0,
+            "losses": 14,
+            "draws": 2,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 15,
+        "name": "Velocity_45",
+        "weight_class": 45,
+        "style": "Fast",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 71,
+        "losses": 181,
+        "draws": 4,
+        "win_pct": 27.7,
+        "vs_baseline_win_pct": 45.5,
+        "ko_pct": 73.2,
+        "avg_damage_dealt": 6.8,
+        "avg_damage_taken": 14.2,
+        "head_to_head": {
+          "Razor_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 5,
+            "losses": 10,
+            "draws": 1,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 4,
+            "losses": 11,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 5,
+            "losses": 10,
+            "draws": 1,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 16,
+        "name": "Billet_HammerSaw",
+        "weight_class": 46,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 52,
+        "losses": 200,
+        "draws": 4,
+        "win_pct": 20.3,
+        "vs_baseline_win_pct": 24.0,
+        "ko_pct": 23.1,
+        "avg_damage_dealt": 7.4,
+        "avg_damage_taken": 9.4,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 0,
+            "losses": 15,
+            "draws": 1,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 6,
+            "losses": 8,
+            "draws": 2,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 17,
+        "name": "Sparrow_crusher",
+        "weight_class": 46,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 21,
+        "losses": 229,
+        "draws": 6,
+        "win_pct": 8.2,
+        "vs_baseline_win_pct": 11.5,
+        "ko_pct": 9.5,
+        "avg_damage_dealt": 5.5,
+        "avg_damage_taken": 11.3,
+        "head_to_head": {
+          "Velocity_45": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Razor_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Oblivion_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Maelstrom_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Bastion_45": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Aegis_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vanguard_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Eclipse_45": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Pincer_45": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Trebuchet_45": {
+            "wins": 0,
+            "losses": 15,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 0,
+            "losses": 15,
+            "draws": 1,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 8,
+            "losses": 6,
+            "draws": 2,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 0,
+            "losses": 14,
+            "draws": 2,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      }
+    ]
+  },
+  "weight_50": {
+    "field_size": 17,
+    "total_bouts": 2176,
+    "standings": [
+      {
+        "rank": 1,
+        "name": "Cataclysm_50",
+        "weight_class": 50,
+        "style": "All Offense",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 232,
+        "losses": 18,
+        "draws": 6,
+        "win_pct": 90.6,
+        "vs_baseline_win_pct": 91.1,
+        "ko_pct": 57.3,
+        "avg_damage_dealt": 22.3,
+        "avg_damage_taken": 11.4,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 15,
+            "losses": 0,
+            "draws": 1,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 9,
+            "losses": 6,
+            "draws": 1,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 7,
+            "losses": 5,
+            "draws": 4,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 2,
+        "name": "Devastator_50",
+        "weight_class": 50,
+        "style": "All Offense",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 216,
+        "losses": 35,
+        "draws": 5,
+        "win_pct": 84.4,
+        "vs_baseline_win_pct": 89.3,
+        "ko_pct": 63.4,
+        "avg_damage_dealt": 20.1,
+        "avg_damage_taken": 15.9,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 6,
+            "losses": 9,
+            "draws": 1,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 11,
+            "losses": 4,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 13,
+            "losses": 1,
+            "draws": 2,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 11,
+            "losses": 4,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 3,
+        "name": "Chonk",
+        "weight_class": 46,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 177,
+        "losses": 64,
+        "draws": 15,
+        "win_pct": 69.1,
+        "vs_baseline_win_pct": 80.2,
+        "ko_pct": 51.4,
+        "avg_damage_dealt": 18.7,
+        "avg_damage_taken": 15.2,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 4,
+            "losses": 11,
+            "draws": 1,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 5,
+            "losses": 7,
+            "draws": 4,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 9,
+            "losses": 6,
+            "draws": 1,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 7,
+            "losses": 3,
+            "draws": 6,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 14,
+            "losses": 0,
+            "draws": 2,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 4,
+        "name": "Tempest_50",
+        "weight_class": 50,
+        "style": "Fast",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 177,
+        "losses": 74,
+        "draws": 5,
+        "win_pct": 69.1,
+        "vs_baseline_win_pct": 82.1,
+        "ko_pct": 24.9,
+        "avg_damage_dealt": 16.1,
+        "avg_damage_taken": 9.5,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 15,
+            "draws": 1,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 14,
+            "losses": 1,
+            "draws": 1,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 12,
+            "losses": 3,
+            "draws": 1,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 5,
+        "name": "Centurion_50",
+        "weight_class": 50,
+        "style": "Mixed",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 173,
+        "losses": 81,
+        "draws": 2,
+        "win_pct": 67.6,
+        "vs_baseline_win_pct": 85.7,
+        "ko_pct": 15.6,
+        "avg_damage_dealt": 15.3,
+        "avg_damage_taken": 10.5,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 12,
+            "losses": 4,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 6,
+        "name": "Catapult_50",
+        "weight_class": 50,
+        "style": "Control/Grappler",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 163,
+        "losses": 73,
+        "draws": 20,
+        "win_pct": 63.7,
+        "vs_baseline_win_pct": 79.5,
+        "ko_pct": 57.1,
+        "avg_damage_dealt": 8.9,
+        "avg_damage_taken": 9.0,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 4,
+            "losses": 11,
+            "draws": 1,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 5,
+            "losses": 1,
+            "draws": 10,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 7,
+            "losses": 6,
+            "draws": 3,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 14,
+            "losses": 1,
+            "draws": 1,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 8,
+            "losses": 6,
+            "draws": 2,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 15,
+            "losses": 0,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 15,
+            "losses": 0,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 7,
+        "name": "Juggernaut_50",
+        "weight_class": 50,
+        "style": "Heavy Defence",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 147,
+        "losses": 97,
+        "draws": 12,
+        "win_pct": 57.4,
+        "vs_baseline_win_pct": 84.8,
+        "ko_pct": 36.7,
+        "avg_damage_dealt": 9.5,
+        "avg_damage_taken": 8.6,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 1,
+            "losses": 14,
+            "draws": 1,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 3,
+            "losses": 10,
+            "draws": 3,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 6,
+            "losses": 8,
+            "draws": 2,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 6,
+            "losses": 7,
+            "draws": 3,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 6,
+            "losses": 9,
+            "draws": 1,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 15,
+            "losses": 0,
+            "draws": 1,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 8,
+        "name": "Kraken_50",
+        "weight_class": 50,
+        "style": "Control/Grappler",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 143,
+        "losses": 102,
+        "draws": 11,
+        "win_pct": 55.9,
+        "vs_baseline_win_pct": 68.8,
+        "ko_pct": 24.5,
+        "avg_damage_dealt": 12.4,
+        "avg_damage_taken": 11.6,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 10,
+            "losses": 5,
+            "draws": 1,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 3,
+            "losses": 12,
+            "draws": 1,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 14,
+            "losses": 1,
+            "draws": 1,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 8,
+            "losses": 6,
+            "draws": 2,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 6,
+            "losses": 8,
+            "draws": 2,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 12,
+            "losses": 3,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 7,
+            "losses": 7,
+            "draws": 2,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 9,
+        "name": "Colossus_50",
+        "weight_class": 50,
+        "style": "Heavy Defence",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 128,
+        "losses": 105,
+        "draws": 23,
+        "win_pct": 50.0,
+        "vs_baseline_win_pct": 73.2,
+        "ko_pct": 28.1,
+        "avg_damage_dealt": 6.2,
+        "avg_damage_taken": 8.7,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 15,
+            "losses": 0,
+            "draws": 1,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 10,
+            "losses": 3,
+            "draws": 3,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 1,
+            "losses": 14,
+            "draws": 1,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 1,
+            "losses": 5,
+            "draws": 10,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 9,
+            "losses": 6,
+            "draws": 1,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 0,
+            "draws": 3,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 9,
+            "losses": 3,
+            "draws": 4,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 10,
+        "name": "Beater_wide",
+        "weight_class": 45,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 112,
+        "losses": 129,
+        "draws": 15,
+        "win_pct": 43.8,
+        "vs_baseline_win_pct": 68.8,
+        "ko_pct": 60.7,
+        "avg_damage_dealt": 10.2,
+        "avg_damage_taken": 11.4,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 1,
+            "losses": 13,
+            "draws": 2,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 6,
+            "losses": 9,
+            "draws": 1,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 7,
+            "losses": 6,
+            "draws": 3,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 3,
+            "losses": 7,
+            "draws": 6,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 11,
+            "losses": 4,
+            "draws": 1,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 16,
+            "losses": 0,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 11,
+        "name": "Thunderbolt_50",
+        "weight_class": 50,
+        "style": "Fast",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 93,
+        "losses": 161,
+        "draws": 2,
+        "win_pct": 36.3,
+        "vs_baseline_win_pct": 59.8,
+        "ko_pct": 58.1,
+        "avg_damage_dealt": 8.2,
+        "avg_damage_taken": 13.6,
+        "head_to_head": {
+          "Tempest_50": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 0,
+            "losses": 15,
+            "draws": 1,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 5,
+            "losses": 10,
+            "draws": 1,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 15,
+            "losses": 1,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 13,
+            "losses": 3,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 10,
+            "losses": 6,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 12,
+        "name": "Vyper_flipper",
+        "weight_class": 45,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 80,
+        "losses": 166,
+        "draws": 10,
+        "win_pct": 31.2,
+        "vs_baseline_win_pct": 52.1,
+        "ko_pct": 48.8,
+        "avg_damage_dealt": 6.6,
+        "avg_damage_taken": 10.9,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 3,
+            "losses": 9,
+            "draws": 4,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 7,
+            "losses": 7,
+            "draws": 2,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 13,
+            "losses": 1,
+            "draws": 2,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 11,
+            "losses": 5,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 13,
+        "name": "Chimera_50",
+        "weight_class": 50,
+        "style": "Mixed",
+        "is_baseline": false,
+        "matches": 256,
+        "wins": 75,
+        "losses": 176,
+        "draws": 5,
+        "win_pct": 29.3,
+        "vs_baseline_win_pct": 51.8,
+        "ko_pct": 34.7,
+        "avg_damage_dealt": 10.3,
+        "avg_damage_taken": 13.2,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 1,
+            "losses": 14,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 6,
+            "losses": 7,
+            "draws": 3,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 7,
+            "losses": 8,
+            "draws": 1,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 14,
+        "name": "Nightwing_wide",
+        "weight_class": 46,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 69,
+        "losses": 181,
+        "draws": 6,
+        "win_pct": 27.0,
+        "vs_baseline_win_pct": 49.0,
+        "ko_pct": 36.2,
+        "avg_damage_dealt": 10.9,
+        "avg_damage_taken": 14.8,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 7,
+            "losses": 9,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 0,
+            "losses": 15,
+            "draws": 1,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 9,
+            "losses": 7,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 4,
+            "losses": 11,
+            "draws": 1,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 14,
+            "losses": 1,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 9,
+            "losses": 5,
+            "draws": 2,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 15,
+        "name": "Vyper_Spinner",
+        "weight_class": 45,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 60,
+        "losses": 190,
+        "draws": 6,
+        "win_pct": 23.4,
+        "vs_baseline_win_pct": 44.8,
+        "ko_pct": 31.7,
+        "avg_damage_dealt": 12.1,
+        "avg_damage_taken": 14.4,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 8,
+            "losses": 7,
+            "draws": 1,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 6,
+            "losses": 10,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 14,
+            "losses": 2,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 0,
+            "losses": 14,
+            "draws": 2,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 5,
+            "losses": 9,
+            "draws": 2,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 13,
+            "losses": 2,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 5,
+            "losses": 11,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 16,
+        "name": "Billet_HammerSaw",
+        "weight_class": 46,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 36,
+        "losses": 210,
+        "draws": 10,
+        "win_pct": 14.1,
+        "vs_baseline_win_pct": 24.0,
+        "ko_pct": 13.9,
+        "avg_damage_dealt": 6.9,
+        "avg_damage_taken": 10.1,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 4,
+            "losses": 12,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 0,
+            "losses": 13,
+            "draws": 3,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 3,
+            "losses": 12,
+            "draws": 1,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 0,
+            "losses": 15,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 1,
+            "losses": 15,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 8,
+            "losses": 8,
+            "draws": 0,
+            "matches": 16
+          },
+          "Sparrow_crusher": {
+            "wins": 8,
+            "losses": 6,
+            "draws": 2,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          }
+        }
+      },
+      {
+        "rank": 17,
+        "name": "Sparrow_crusher",
+        "weight_class": 46,
+        "style": "Baseline Automata",
+        "is_baseline": true,
+        "matches": 256,
+        "wins": 15,
+        "losses": 234,
+        "draws": 7,
+        "win_pct": 5.9,
+        "vs_baseline_win_pct": 10.4,
+        "ko_pct": 26.7,
+        "avg_damage_dealt": 5.4,
+        "avg_damage_taken": 11.4,
+        "head_to_head": {
+          "Thunderbolt_50": {
+            "wins": 3,
+            "losses": 13,
+            "draws": 0,
+            "matches": 16
+          },
+          "Tempest_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Devastator_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Cataclysm_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Colossus_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Juggernaut_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Centurion_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Chimera_50": {
+            "wins": 2,
+            "losses": 14,
+            "draws": 0,
+            "matches": 16
+          },
+          "Kraken_50": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Catapult_50": {
+            "wins": 0,
+            "losses": 15,
+            "draws": 1,
+            "matches": 16
+          },
+          "Beater_wide": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Billet_HammerSaw": {
+            "wins": 6,
+            "losses": 8,
+            "draws": 2,
+            "matches": 16
+          },
+          "Chonk": {
+            "wins": 0,
+            "losses": 16,
+            "draws": 0,
+            "matches": 16
+          },
+          "Nightwing_wide": {
+            "wins": 1,
+            "losses": 14,
+            "draws": 1,
+            "matches": 16
+          },
+          "Vyper_flipper": {
+            "wins": 1,
+            "losses": 13,
+            "draws": 2,
+            "matches": 16
+          },
+          "Vyper_Spinner": {
+            "wins": 2,
+            "losses": 13,
+            "draws": 1,
+            "matches": 16
+          }
+        }
+      }
+    ]
+  }
 }

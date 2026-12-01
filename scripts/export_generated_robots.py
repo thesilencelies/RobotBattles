@@ -15,6 +15,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from builder.server.data import load_all_cards
+from playtest.engine.automata import ARCHETYPE_TABLES
 from scripts.generate_all_blueprints import get_blueprints
 from scripts.robot_builder_util import build_and_validate_robot
 from scripts.automata_definitions import GENERATED_ARCHETYPE_TABLES
@@ -55,11 +56,13 @@ def export_all():
                 "box": list(comp.box),
             })
 
-        table_def = GENERATED_ARCHETYPE_TABLES.get(bp.automata_style, {})
+        table_def = GENERATED_ARCHETYPE_TABLES.get(bp.automata_style) or ARCHETYPE_TABLES.get(bp.automata_style, {})
 
+        chassis_card = catalog["by_name"].get(bp.chassis_name, {})
         robot_meta_list.append({
             "name": bp.name,
             "chassis": bp.chassis_name,
+            "chassis_template": chassis_card.get("template", "Square"),
             "weight_limit": bp.weight_limit,
             "actual_weight": state.total_weight,
             "style": bp.style,
