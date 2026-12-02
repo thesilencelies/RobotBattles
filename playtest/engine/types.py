@@ -230,6 +230,7 @@ class RobotState:
     right_drive_max: int = 0
     total_weight: int = 0
     total_cost: int = 0
+    chassis_text: str = ""
     grabbed_by: Optional[str] = None
     current_choice: Optional[MoveChoice] = None
     has_supply_shortfall: bool = False

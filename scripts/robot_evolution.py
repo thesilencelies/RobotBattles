@@ -54,6 +54,8 @@ from playtest.engine.match import (
 )
 from playtest.engine.types import CombatLogEntry, MatchState
 
+WEIGHT_CLASSES = [45, 50, 55, 60]
+
 BASELINE_AUTOMATA = [
     "Beater_wide",
     "Billet_HammerSaw",
@@ -644,7 +646,7 @@ def _render_robot_card(
     name: str,
     meta: Dict[str, Any],
     primary_stats: RobotStats,
-    secondary_stats: Optional[Tuple[str, RobotStats]] = None,
+    extra_badges: Optional[List[Tuple[str, RobotStats]]] = None,
 ) -> str:
     style_color = {
         "Fast": "text-cyan-400 bg-cyan-950/60 border-cyan-800",
@@ -698,14 +700,16 @@ def _render_robot_card(
     sr_text = ", ".join(sr_parts) if sr_parts else "Invertible Drive"
 
     secondary_badge = ""
-    if secondary_stats is not None:
-        sec_label, sec_s = secondary_stats
-        secondary_badge = (
-            f'<div class="text-center border-l border-slate-800 pl-4">'
-            f'<div class="text-xs text-slate-400 uppercase font-semibold">{sec_label}</div>'
-            f'<div class="font-mono font-bold text-cyan-300 text-base">{sec_s.wins}W-{sec_s.losses}L ({sec_s.win_pct:.1f}%)</div>'
-            f'</div>'
-        )
+    if extra_badges:
+        badge_parts = []
+        for sec_label, sec_s in extra_badges:
+            badge_parts.append(
+                f'<div class="text-center border-l border-slate-800 pl-3">'
+                f'<div class="text-[10px] text-slate-400 uppercase font-semibold">{sec_label}</div>'
+                f'<div class="font-mono font-bold text-cyan-300 text-sm">{sec_s.win_pct:.1f}%</div>'
+                f'</div>'
+            )
+        secondary_badge = "".join(badge_parts)
 
     svg_layout = generate_svg_layout(meta)
 
@@ -788,83 +792,104 @@ def _render_robot_card(
 
 def build_html_report(
     robot_meta: Dict[str, Dict[str, Any]],
-    stats_45: Dict[str, RobotStats],
-    results_45: List[MatchResult],
-    stats_50: Dict[str, RobotStats],
-    results_50: List[MatchResult],
+    stats_by_class: Dict[int, Dict[str, RobotStats]],
+    results_by_class: Dict[int, List[MatchResult]],
     bouts_per_pair: int,
     output_path: Path,
 ) -> None:
-    """Generates rich interactive HTML report with dedicated Weight 45 and Weight 50 tournaments."""
-    total_bouts = len(results_45) + len(results_50)
-    n_gen_45 = sum(1 for s in stats_45.values() if not s.is_baseline)
-    n_gen_50 = sum(1 for s in stats_50.values() if not s.is_baseline)
+    """Generates rich interactive HTML report with dedicated tournaments for every weight class."""
+    weight_classes = sorted(stats_by_class.keys())
+    total_bouts = sum(len(res) for res in results_by_class.values())
     n_base = len(BASELINE_AUTOMATA)
-    pairs_45 = (len(stats_45) * (len(stats_45) - 1)) // 2
-    pairs_50 = (len(stats_50) * (len(stats_50) - 1)) // 2
-
-    standings_45_html = _render_standings_section(
-        section_id="standings-45",
-        title="🏆 Weight Class 45 Tournament Standings",
-        subtitle=f"{n_gen_45} generated 45-pt robots (covering all 14 weapons) + {n_base} human-defined baseline automata ({len(stats_45)} robots, {pairs_45} pairings).",
-        stats=stats_45,
-        robot_meta=robot_meta,
-    )
-    matrix_45_html = _render_matrix_section(
-        section_id="matrix-45",
-        title="⚔️ Weight Class 45 Head-to-Head Matrix",
-        stats=stats_45,
-        bouts_per_pair=bouts_per_pair,
+    total_gen = sum(
+        sum(1 for s in stats_by_class[wc].values() if not s.is_baseline)
+        for wc in weight_classes
     )
 
-    standings_50_html = _render_standings_section(
-        section_id="standings-50",
-        title="🏆 Weight Class 50 Tournament Standings",
-        subtitle=f"{n_gen_50} generated 50-pt robots (covering all 14 weapons) + {n_base} human-defined baseline automata ({len(stats_50)} robots, {pairs_50} pairings).",
-        stats=stats_50,
-        robot_meta=robot_meta,
-    )
-    matrix_50_html = _render_matrix_section(
-        section_id="matrix-50",
-        title="⚔️ Weight Class 50 Head-to-Head Matrix",
-        stats=stats_50,
-        bouts_per_pair=bouts_per_pair,
-    )
+    accent_map = {
+        45: ("cyan", "border-cyan-900/60", "text-cyan-400", "bg-cyan-950/70 text-cyan-300 border-cyan-800/60 hover:bg-cyan-900/70"),
+        50: ("purple", "border-purple-900/60", "text-purple-400", "bg-purple-950/70 text-purple-300 border-purple-800/60 hover:bg-purple-900/70"),
+        55: ("emerald", "border-emerald-900/60", "text-emerald-400", "bg-emerald-950/70 text-emerald-300 border-emerald-800/60 hover:bg-emerald-900/70"),
+        60: ("rose", "border-rose-900/60", "text-rose-400", "bg-rose-950/70 text-rose-300 border-rose-800/60 hover:bg-rose-900/70"),
+    }
 
-    # Robot showcase cards grouped by Weight 45 Generated, Weight 50 Generated, and Human Baselines
-    gen_45_sorted = sorted(
-        [s for s in stats_45.values() if not s.is_baseline],
-        key=lambda s: (s.win_pct, s.wins, s.total_destruction_dealt),
-        reverse=True,
-    )
-    gen_50_sorted = sorted(
-        [s for s in stats_50.values() if not s.is_baseline],
-        key=lambda s: (s.win_pct, s.wins, s.total_destruction_dealt),
-        reverse=True,
-    )
+    nav_links = []
+    divisions_html = []
+    profiles_html = []
+
+    for idx, wc in enumerate(weight_classes, 1):
+        st = stats_by_class[wc]
+        n_gen = sum(1 for s in st.values() if not s.is_baseline)
+        pairs = (len(st) * (len(st) - 1)) // 2
+        _, border_cls, text_cls, pill_cls = accent_map.get(
+            wc, ("slate", "border-slate-800", "text-slate-300", "bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700")
+        )
+
+        nav_links.append(
+            f'<a href="#standings-{wc}" class="px-3 py-1.5 rounded-lg border {pill_cls} transition-colors">{wc}kg Standings</a>'
+            f'<a href="#matrix-{wc}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">{wc}kg Matrix</a>'
+            f'<a href="#profiles-{wc}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">{wc}kg Bots</a>'
+        )
+
+        standings_html = _render_standings_section(
+            section_id=f"standings-{wc}",
+            title=f"🏆 {wc}kg Weight Class Tournament Standings",
+            subtitle=f"{n_gen} generated {wc}kg robots (covering all 14 weapons) + {n_base} human-defined baseline automata ({len(st)} robots, {pairs} pairings).",
+            stats=st,
+            robot_meta=robot_meta,
+        )
+        matrix_html = _render_matrix_section(
+            section_id=f"matrix-{wc}",
+            title=f"⚔️ {wc}kg Weight Class Head-to-Head Matrix",
+            stats=st,
+            bouts_per_pair=bouts_per_pair,
+        )
+        divisions_html.append(f"""
+    <div class="mb-4 mt-10 pb-2 border-b {border_cls}">
+        <span class="text-xs font-bold uppercase tracking-widest {text_cls}">Division {idx}</span>
+        <h2 class="text-2xl font-black text-white">{wc}kg Weight Class + Human Baselines</h2>
+    </div>
+    {standings_html}
+    {matrix_html}
+        """)
+
+        gen_sorted = sorted(
+            [s for s in st.values() if not s.is_baseline],
+            key=lambda s: (s.win_pct, s.wins, s.total_destruction_dealt),
+            reverse=True,
+        )
+        cards = [_render_robot_card(s.name, robot_meta[s.name], s) for s in gen_sorted]
+        profiles_html.append(f"""
+    <section id="profiles-{wc}" class="mb-12 mt-14">
+        <div class="mb-6 pb-2 border-b {border_cls}">
+            <h2 class="text-2xl font-black text-white">🔍 {wc}kg Robot Profiles &amp; Schematics</h2>
+            <p class="text-xs text-slate-400 mt-1">Sorted by {wc}kg tournament win rate. Every component is 100% power/spin/pressure supplied.</p>
+        </div>
+        {''.join(cards)}
+    </section>
+        """)
+
+    first_wc = weight_classes[0]
     base_sorted = sorted(
-        [stats_45[n] for n in BASELINE_AUTOMATA if n in stats_45],
+        [stats_by_class[first_wc][n] for n in BASELINE_AUTOMATA if n in stats_by_class[first_wc]],
         key=lambda s: (s.win_pct, s.wins),
         reverse=True,
     )
-
-    cards_45 = [
-        _render_robot_card(s.name, robot_meta[s.name], s)
-        for s in gen_45_sorted
-    ]
-    cards_50 = [
-        _render_robot_card(s.name, robot_meta[s.name], s)
-        for s in gen_50_sorted
-    ]
     cards_base = [
         _render_robot_card(
             s.name,
             robot_meta[s.name],
-            stats_45[s.name],
-            secondary_stats=("In Wt-50 Pool", stats_50[s.name]) if s.name in stats_50 else None,
+            stats_by_class[first_wc][s.name],
+            extra_badges=[
+                (f"In {wc}kg", stats_by_class[wc][s.name])
+                for wc in weight_classes[1:]
+                if s.name in stats_by_class[wc]
+            ],
         )
         for s in base_sorted
     ]
+
+    wc_label = " / ".join(f"{wc}kg" for wc in weight_classes)
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="en" class="dark">
@@ -889,16 +914,16 @@ def build_html_report(
                 <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Robot Battles Optimization Report</h1>
             </div>
             <p class="text-slate-400 mt-2 text-sm max-w-3xl leading-relaxed">
-                Separate weight-class tournaments evaluating {n_gen_45} synthesized <strong>Weight 45</strong> robots and {n_gen_50} synthesized
-                <strong>Weight 50</strong> robots covering <strong>all 14 weapons</strong> in both divisions against same-weight peers plus all
-                {n_base} human-defined baseline automata &mdash; with <strong>{bouts_per_pair} bouts per pairing</strong>,
+                Separate weight-class tournaments evaluating <strong>{total_gen} synthesized robots</strong> across
+                <strong>{wc_label}</strong> (covering <strong>all 14 weapons</strong> in every division) against same-weight peers
+                plus all {n_base} human-defined baseline automata &mdash; with <strong>{bouts_per_pair} bouts per pairing</strong>,
                 full supply validation, and Total Destruction scoring (1.0 per destroyed card, 0.5 per damaged card).
             </p>
         </div>
         <div class="flex flex-wrap gap-3">
             <div class="bg-slate-800/80 border border-slate-700 px-4 py-3 rounded-xl text-center">
-                <div class="text-xs text-slate-400 uppercase font-bold">Tournaments</div>
-                <div class="text-2xl font-black text-purple-400 font-mono">45 &amp; 50</div>
+                <div class="text-xs text-slate-400 uppercase font-bold">Classes</div>
+                <div class="text-xl font-black text-purple-400 font-mono">{wc_label}</div>
             </div>
             <div class="bg-slate-800/80 border border-slate-700 px-4 py-3 rounded-xl text-center">
                 <div class="text-xs text-slate-400 uppercase font-bold">Bouts / Pair</div>
@@ -912,54 +937,22 @@ def build_html_report(
     </header>
 
     <!-- Navigation / Table of Contents -->
-    <nav class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-8 flex flex-wrap items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+    <nav class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-8 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
         <span>Jump to:</span>
-        <a href="#standings-45" class="px-3 py-1.5 rounded-lg bg-cyan-950/70 text-cyan-300 border border-cyan-800/60 hover:bg-cyan-900/70 transition-colors">Wt 45 Standings</a>
-        <a href="#matrix-45" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors">Wt 45 Matrix</a>
-        <a href="#standings-50" class="px-3 py-1.5 rounded-lg bg-purple-950/70 text-purple-300 border border-purple-800/60 hover:bg-purple-900/70 transition-colors">Wt 50 Standings</a>
-        <a href="#matrix-50" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors">Wt 50 Matrix</a>
-        <a href="#profiles-45" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors">Wt 45 Robots</a>
-        <a href="#profiles-50" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors">Wt 50 Robots</a>
+        {''.join(nav_links)}
         <a href="#profiles-base" class="px-3 py-1.5 rounded-lg bg-amber-950/70 text-amber-300 border border-amber-800/60 hover:bg-amber-900/70 transition-colors">Human Baselines</a>
     </nav>
 
-    <!-- WEIGHT CLASS 45 TOURNAMENT -->
-    <div class="mb-4 pb-2 border-b border-cyan-900/60">
-        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Division 1</span>
-        <h2 class="text-2xl font-black text-white">Weight Class 45 + Human Baselines</h2>
-    </div>
-    {standings_45_html}
-    {matrix_45_html}
-
-    <!-- WEIGHT CLASS 50 TOURNAMENT -->
-    <div class="mb-4 mt-14 pb-2 border-b border-purple-900/60">
-        <span class="text-xs font-bold uppercase tracking-widest text-purple-400">Division 2</span>
-        <h2 class="text-2xl font-black text-white">Weight Class 50 + Human Baselines</h2>
-    </div>
-    {standings_50_html}
-    {matrix_50_html}
+    <!-- WEIGHT CLASS TOURNAMENTS -->
+    {''.join(divisions_html)}
 
     <!-- ROBOT PROFILES -->
-    <section id="profiles-45" class="mb-12 mt-14">
-        <div class="mb-6 pb-2 border-b border-cyan-900/60">
-            <h2 class="text-2xl font-black text-white">🔍 Weight 45 Robot Profiles &amp; Schematics</h2>
-            <p class="text-xs text-slate-400 mt-1">Sorted by Weight 45 tournament win rate. Every component is 100% power/spin/pressure supplied.</p>
-        </div>
-        {''.join(cards_45)}
-    </section>
-
-    <section id="profiles-50" class="mb-12 mt-14">
-        <div class="mb-6 pb-2 border-b border-purple-900/60">
-            <h2 class="text-2xl font-black text-white">🔍 Weight 50 Robot Profiles &amp; Schematics</h2>
-            <p class="text-xs text-slate-400 mt-1">Sorted by Weight 50 tournament win rate. All self-righting arms are powered via dedicated pressure-supplying servos.</p>
-        </div>
-        {''.join(cards_50)}
-    </section>
+    {''.join(profiles_html)}
 
     <section id="profiles-base" class="mb-12 mt-14">
         <div class="mb-6 pb-2 border-b border-amber-900/60">
             <h2 class="text-2xl font-black text-white">🧭 Human-Defined Baseline Automata</h2>
-            <p class="text-xs text-slate-400 mt-1">Reference robots competed in both the Weight 45 and Weight 50 divisions (primary stats show Wt-45 pool, secondary badge shows Wt-50 pool).</p>
+            <p class="text-xs text-slate-400 mt-1">Reference robots competed across all divisions (primary stats show {first_wc}kg pool; side badges show win % in heavier divisions).</p>
         </div>
         {''.join(cards_base)}
     </section>
@@ -976,15 +969,19 @@ def build_html_report(
     print(f"Generated HTML Visualized Report at: {output_path}")
 
 
-def load_tournament_pools() -> Tuple[Dict[str, str], Dict[str, str], Dict[str, Dict[str, Any]]]:
-    """Loads generated robots (split into 45 and 50 pools) plus the 7 human baselines."""
+def load_tournament_pools(
+    weight_classes: Optional[List[int]] = None,
+) -> Tuple[Dict[int, Dict[str, str]], Dict[str, Dict[str, Any]]]:
+    """Loads generated robots split by weight class plus the 7 human baselines in every pool."""
+    if weight_classes is None:
+        weight_classes = list(WEIGHT_CLASSES)
+
     json_path = REPO_ROOT / "automata" / "generated_automata.json"
     with open(json_path, "r", encoding="utf-8") as f:
         gen_meta_list = json.load(f)
 
     robot_meta: Dict[str, Dict[str, Any]] = {}
-    pool_45: Dict[str, str] = {}
-    pool_50: Dict[str, str] = {}
+    pools: Dict[int, Dict[str, str]] = {wc: {} for wc in weight_classes}
 
     for m in gen_meta_list:
         name = m["name"]
@@ -992,18 +989,17 @@ def load_tournament_pools() -> Tuple[Dict[str, str], Dict[str, str], Dict[str, D
         if not csv_txt:
             continue
         robot_meta[name] = m
-        if int(m.get("weight_limit", 45)) <= 45:
-            pool_45[name] = csv_txt
-        else:
-            pool_50[name] = csv_txt
+        wc = int(m.get("weight_limit", 45))
+        if wc in pools:
+            pools[wc][name] = csv_txt
 
     catalog = load_all_cards()
     for bname in BASELINE_AUTOMATA:
         csv_txt = read_saved_robot(bname)
         if not csv_txt:
             continue
-        pool_45[bname] = csv_txt
-        pool_50[bname] = csv_txt
+        for wc in weight_classes:
+            pools[wc][bname] = csv_txt
 
         p = parse_robot_csv(csv_txt)
         ch = p.get("chassis", {})
@@ -1039,7 +1035,7 @@ def load_tournament_pools() -> Tuple[Dict[str, str], Dict[str, str], Dict[str, D
             "parts": parts,
         }
 
-    return pool_45, pool_50, robot_meta
+    return pools, robot_meta
 
 
 def _serialize_standings(stats: Dict[str, RobotStats]) -> List[Dict[str, Any]]:
@@ -1071,6 +1067,7 @@ def main():
     parser = argparse.ArgumentParser(description="Robot Battles Weight-Class Tournaments & Visualized Report")
     parser.add_argument("--bouts", type=int, default=16, help="Bouts per robot pairing (default: 16, min 15 recommended)")
     parser.add_argument("--rounds", type=int, default=20, help="Max rounds per match (default: 20)")
+    parser.add_argument("--classes", type=int, nargs="+", default=WEIGHT_CLASSES, help="Weight classes to run (default: 45 50 55 60)")
     parser.add_argument("--workers", type=int, default=None, help="Parallel worker processes")
     parser.add_argument("--seed", type=int, default=42, help="Base RNG seed for reproducibility")
     parser.add_argument("--output", type=str, default="scripts/output/robot_evolution_report.html", help="HTML report output path")
@@ -1079,50 +1076,41 @@ def main():
     if args.bouts < 15:
         print(f"Warning: --bouts={args.bouts} is below 15; running with requested value anyway.")
 
-    pool_45, pool_50, robot_meta = load_tournament_pools()
-    print(f"Loaded pools: Weight 45 ({len(pool_45)} robots), Weight 50 ({len(pool_50)} robots).")
+    pools, robot_meta = load_tournament_pools(args.classes)
+    summary_str = ", ".join(f"{wc}kg ({len(pools[wc])} robots)" for wc in args.classes)
+    print(f"Loaded pools: {summary_str}.")
 
-    stats_45, results_45 = run_tournament(
-        robot_csvs=pool_45,
-        robot_meta=robot_meta,
-        matches_per_pair=args.bouts,
-        max_rounds=args.rounds,
-        label="Weight 45 + Baselines",
-        workers=args.workers,
-        seed=args.seed,
-    )
+    stats_by_class: Dict[int, Dict[str, RobotStats]] = {}
+    results_by_class: Dict[int, List[MatchResult]] = {}
 
-    stats_50, results_50 = run_tournament(
-        robot_csvs=pool_50,
-        robot_meta=robot_meta,
-        matches_per_pair=args.bouts,
-        max_rounds=args.rounds,
-        label="Weight 50 + Baselines",
-        workers=args.workers,
-        seed=args.seed + 5000000,
-    )
+    for idx, wc in enumerate(args.classes):
+        st, res = run_tournament(
+            robot_csvs=pools[wc],
+            robot_meta=robot_meta,
+            matches_per_pair=args.bouts,
+            max_rounds=args.rounds,
+            label=f"Weight {wc}kg + Baselines",
+            workers=args.workers,
+            seed=args.seed + idx * 5000000,
+        )
+        stats_by_class[wc] = st
+        results_by_class[wc] = res
 
     res_json_path = REPO_ROOT / "scripts" / "output" / "tournament_results.json"
     res_json_path.parent.mkdir(parents=True, exist_ok=True)
+    payload: Dict[str, Any] = {
+        "bouts_per_pair": args.bouts,
+        "weight_classes": list(args.classes),
+        "total_bouts": sum(len(r) for r in results_by_class.values()),
+    }
+    for wc in args.classes:
+        payload[f"weight_{wc}"] = {
+            "field_size": len(pools[wc]),
+            "total_bouts": len(results_by_class[wc]),
+            "standings": _serialize_standings(stats_by_class[wc]),
+        }
     with open(res_json_path, "w", encoding="utf-8") as f:
-        json.dump(
-            {
-                "bouts_per_pair": args.bouts,
-                "total_bouts": len(results_45) + len(results_50),
-                "weight_45": {
-                    "field_size": len(pool_45),
-                    "total_bouts": len(results_45),
-                    "standings": _serialize_standings(stats_45),
-                },
-                "weight_50": {
-                    "field_size": len(pool_50),
-                    "total_bouts": len(results_50),
-                    "standings": _serialize_standings(stats_50),
-                },
-            },
-            f,
-            indent=2,
-        )
+        json.dump(payload, f, indent=2)
     print(f"Saved tournament results JSON to: {res_json_path}")
 
     out_html = Path(args.output)
@@ -1130,10 +1118,8 @@ def main():
         out_html = REPO_ROOT / out_html
     build_html_report(
         robot_meta=robot_meta,
-        stats_45=stats_45,
-        results_45=results_45,
-        stats_50=stats_50,
-        results_50=results_50,
+        stats_by_class=stats_by_class,
+        results_by_class=results_by_class,
         bouts_per_pair=args.bouts,
         output_path=out_html,
     )

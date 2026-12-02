@@ -12,4 +12,3 @@ id,card,location,connections
 11,Titanium Wedge,"chassis:270.0,40.0,0",
 12,Micro Servo,"chassis:180.0,170.0,90",
 13,Self righting arm,"chassis:180.0,210.0,90",
-14,Aluminum Plate,"chassis:180.0,250.0,90",

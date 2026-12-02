@@ -21,6 +21,13 @@ export class PlaytestApi {
     return res.json();
   }
 
+  static async getAutomata(weightLimit = null) {
+    const qs = weightLimit !== null && weightLimit !== undefined ? `?weight_limit=${encodeURIComponent(weightLimit)}` : "";
+    const res = await fetch(`/api/automata${qs}`);
+    if (!res.ok) throw new Error("Failed to load automata");
+    return res.json();
+  }
+
   static async getRobotCsv(name) {
     const res = await fetch(`/api/robots/${encodeURIComponent(name)}`);
     if (!res.ok) throw new Error(`Robot ${name} not found`);

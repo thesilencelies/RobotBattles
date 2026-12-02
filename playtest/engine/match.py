@@ -119,6 +119,7 @@ def build_robot_state(
     chassis_name = chassis.get("name", "Viper Wedge Chassis")
     chassis_template = chassis.get("template", "Square")
     flip_strength = int(chassis.get("flip_strength", 5))
+    chassis_text = str(chassis.get("text", "") or "")
 
     components: Dict[str, ComponentHealth] = {}
 
@@ -226,6 +227,7 @@ def build_robot_state(
         weapon_spin_counters=spin_counters,
         total_weight=total_weight,
         total_cost=total_cost,
+        chassis_text=chassis_text,
     )
 
     refresh_robot_drive_and_power(state)

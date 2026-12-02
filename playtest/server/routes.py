@@ -21,6 +21,7 @@ from builder.server.data import (
     serialize_robot_csv,
     write_saved_robot,
 )
+from playtest.engine.automata import get_automaton_archetype
 from playtest.engine.combat import refresh_robot_drive_and_power
 from playtest.engine.match import create_match, execute_turn, get_template_metadata
 from playtest.engine.movement import generate_action_plan_trajectory, list_all_action_cards
@@ -139,7 +140,67 @@ class Router:
 
     def _api_automata(self, query: Mapping[str, str]) -> Response:
         saved = list_saved_robots()
-        automata_list = [r for r in saved if "Vyper" in r["name"] or "automata" in r["path"].lower()]
+        catalog = load_all_cards()
+        by_name = catalog["by_name"]
+
+        # Load generated metadata if present for explicit weight_limit/style labels
+        gen_meta_map: Dict[str, Dict[str, Any]] = {}
+        gen_json = WORKSPACE_DIR / "automata" / "generated_automata.json"
+        if gen_json.exists():
+            try:
+                for entry in json.loads(gen_json.read_text(encoding="utf-8")):
+                    if isinstance(entry, dict) and entry.get("name"):
+                        gen_meta_map[entry["name"]] = entry
+            except Exception:
+                pass
+
+        weight_filter: Optional[int] = None
+        if query.get("weight_limit"):
+            try:
+                weight_filter = int(query["weight_limit"])
+            except ValueError:
+                raise HttpError(400, "Invalid weight_limit query parameter")
+
+        automata_list = []
+        for r in saved:
+            if not ("Vyper" in r["name"] or "automata" in r["path"].lower()):
+                continue
+            name = r["name"]
+            csv_txt = read_saved_robot(r["filename"])
+            total_weight = 0
+            if csv_txt:
+                parsed = parse_robot_csv(csv_txt)
+                ch = parsed.get("chassis") or {}
+                total_weight += int(ch.get("weight", 0))
+                for c in parsed.get("placed_cards", []):
+                    cdata = by_name.get(c.get("card", ""), {})
+                    total_weight += int(cdata.get("weight", 0))
+
+            meta = gen_meta_map.get(name)
+            is_baseline = meta is None
+            if meta and meta.get("weight_limit"):
+                weight_class = int(meta["weight_limit"])
+            else:
+                # Map to nearest 5kg ceiling bracket (minimum 45kg)
+                weight_class = max(45, ((total_weight + 4) // 5) * 5) if total_weight > 0 else 45
+
+            if weight_filter is not None and weight_class != weight_filter:
+                continue
+
+            arch = get_automaton_archetype(name)
+            item = dict(r)
+            item.update({
+                "display_name": name.replace("_", " "),
+                "weight": total_weight,
+                "weight_class": weight_class,
+                "archetype": arch,
+                "style": (meta.get("style") if meta else "Human"),
+                "is_baseline": is_baseline,
+            })
+            automata_list.append(item)
+
+        # Sort human baselines first, then generated robots alphabetically
+        automata_list.sort(key=lambda x: (0 if x["is_baseline"] else 1, x["name"].lower()))
         return Response.json(automata_list)
 
     def _api_battle_state(self, query: Mapping[str, str]) -> Response:

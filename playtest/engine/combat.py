@@ -31,6 +31,7 @@ from .collision import (
     get_weapon_wall_contacts,
     is_uhmw_wraparound_armor,
     polygons_intersect,
+    world_to_local_point,
 )
 from .movement import (
     DRIVE_UNIT_MM,
@@ -1642,9 +1643,14 @@ def _execute_throw(
     round_num: int,
     logs: List[CombatLogEntry],
     steps: Optional[List[DamageTrainStep]] = None,
+    hit_octant: Optional[str] = None,
 ) -> None:
     if throw_str <= 0:
         return
+
+    # Capture pre-throw side hit status (for chassis text like "flip strength is doubled for hits on the side")
+    lx_pre, ly_pre = world_to_local_point(contact_point[0], contact_point[1], robot.pose.x, robot.pose.y, robot.pose.theta)
+    is_side_hit = (abs(lx_pre) > abs(ly_pre)) or ((hit_octant or "").lower() in ("left", "right"))
 
     roll_d6 = random.randint(1, 6)
     thrown_units = min(throw_str, roll_d6)
@@ -1713,6 +1719,8 @@ def _execute_throw(
 
     # Flip check: if throw strength - thrown distance > flip value of chassis
     eff_flip = robot.flip_strength
+    if is_side_hit and "flip strength is doubled for hits on the side" in (robot.chassis_text or "").lower():
+        eff_flip *= 2
     excess_throw = throw_str - thrown_units
     if excess_throw > eff_flip:
         robot.is_inverted = not robot.is_inverted
@@ -1986,8 +1994,8 @@ def resolve_collision_combat(
             ))
 
         # Execute throws away from contact point
-        _execute_throw(r1, throw_str_1, col.contact_point, round_num, logs, steps)
-        _execute_throw(r2, throw_str_2, col.contact_point, round_num, logs, steps)
+        _execute_throw(r1, throw_str_1, col.contact_point, round_num, logs, steps, hit_octant=col.robot1_octant)
+        _execute_throw(r2, throw_str_2, col.contact_point, round_num, logs, steps, hit_octant=col.robot2_octant)
 
         # Check deferred Trigger weapons:
         # Rule: "Trigger should attack if the contact has not been removed by a throw."
@@ -2027,7 +2035,7 @@ def resolve_collision_combat(
                         for fl in fb_logs:
                             logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Recoil Feedback] {fl}"))
                 if thr2_def > 0:
-                    _execute_throw(r2, thr2_def, col.contact_point, round_num, logs, steps)
+                    _execute_throw(r2, thr2_def, col.contact_point, round_num, logs, steps, hit_octant=col.robot2_octant)
 
         if r2_suppressed_trigger and not (r1.is_knocked_out or r1.is_eliminated) and not (r2.is_knocked_out or r2.is_eliminated):
             if not contact_removed_by_throw:
@@ -2061,7 +2069,7 @@ def resolve_collision_combat(
                         for fl in fb_logs:
                             logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Recoil Feedback] {fl}"))
                 if thr1_def > 0:
-                    _execute_throw(r1, thr1_def, col.contact_point, round_num, logs, steps)
+                    _execute_throw(r1, thr1_def, col.contact_point, round_num, logs, steps, hit_octant=col.robot1_octant)
 
         # Rule: If there is not a throw on contact then the static robot is pushed back until it is not overlapping,
         # and the robots remain in their resulting adjacent positions where movement concludes.

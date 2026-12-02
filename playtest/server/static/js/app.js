@@ -22,11 +22,14 @@ class PlaytestApp {
     this.actionCardsMap = new Map();
     this.activeFilter = "all";
     this.chosenSupplyComponents = new Set();
+    this.allAutomata = [];
+    this.selectedWeightLimit = 45;
   }
 
   async init() {
     this._cacheElements();
     this._bindTabs();
+    await this._loadAutomataList();
     await this._loadActionCards();
     this._renderActionCardsDrawer();
     this._bindActionPlanningControls();
@@ -62,6 +65,7 @@ class PlaytestApp {
     this.btnExportLog = document.getElementById("btn-export-log");
     this.btnExportLogTab = document.getElementById("btn-export-log-tab");
     this.btnToggleTopBar = document.getElementById("btn-toggle-top-bar");
+    this.weightLimitSelect = document.getElementById("weight-limit-select");
     this.autoSelect = document.getElementById("auto-select");
     this.playcountSelect = document.getElementById("playcount-select");
     this.viewArena = document.getElementById("view-arena");
@@ -121,6 +125,51 @@ class PlaytestApp {
       }
     } else if (tabName === "builder" && this.builderController) {
       setTimeout(() => this.builderController.zoomFit(), 100);
+    }
+  }
+
+  async _loadAutomataList() {
+    try {
+      const list = await PlaytestApi.getAutomata();
+      this.allAutomata = Array.isArray(list) ? list : [];
+      if (this.weightLimitSelect) {
+        const parsed = parseInt(this.weightLimitSelect.value, 10);
+        this.selectedWeightLimit = isNaN(parsed) ? 45 : parsed;
+      }
+      this._renderAutomataDropdown();
+    } catch (err) {
+      console.error("Could not load automata list:", err);
+    }
+  }
+
+  _renderAutomataDropdown(preferredName = null) {
+    if (!this.autoSelect) return;
+    const limit = this.selectedWeightLimit;
+    const prevValue = preferredName || this.autoSelect.value;
+    const matching = this.allAutomata.filter(a => Number(a.weight_class) === Number(limit));
+
+    this.autoSelect.innerHTML = "";
+    if (matching.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = `No ${limit}kg automata available`;
+      this.autoSelect.appendChild(opt);
+      return;
+    }
+
+    for (const bot of matching) {
+      const opt = document.createElement("option");
+      opt.value = bot.name;
+      const originTag = bot.is_baseline ? "★ " : "";
+      const wtLabel = bot.weight ? `${bot.weight}kg` : `${limit}kg`;
+      opt.textContent = `${originTag}${bot.display_name || bot.name} (${wtLabel} • ${bot.archetype || "Standard"})`;
+      this.autoSelect.appendChild(opt);
+    }
+
+    if (prevValue && matching.some(a => a.name === prevValue)) {
+      this.autoSelect.value = prevValue;
+    } else {
+      this.autoSelect.value = matching[0].name;
     }
   }
 
@@ -259,6 +308,18 @@ class PlaytestApp {
       this.btnExecuteTurn.addEventListener("click", () => this._onExecuteTurn());
     }
 
+    // Weight Limit Select Change — filter automata dropdown to matching weight class
+    if (this.weightLimitSelect) {
+      this.weightLimitSelect.addEventListener("change", (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (!isNaN(val)) {
+          this.selectedWeightLimit = val;
+          this._renderAutomataDropdown();
+          this._updateWeightLimitDisplay();
+        }
+      });
+    }
+
     // Playcount (Max Rounds) Select Change
     if (this.playcountSelect) {
       this.playcountSelect.addEventListener("change", (e) => {
@@ -325,6 +386,16 @@ class PlaytestApp {
     }
   }
 
+  _updateWeightLimitDisplay() {
+    if (!this.currentMatch || !this.hudPspecs) return;
+    const pBot = this.currentMatch.player_robot;
+    const pWt = pBot.total_weight || 0;
+    const limit = this.selectedWeightLimit || 45;
+    const over = pWt > limit;
+    this.hudPspecs.textContent = `⚖️ ${pWt}/${limit} Wt${over ? " (OVER!)" : ""} • 💰 $${pBot.total_cost || 0}`;
+    this.hudPspecs.style.color = over ? "#fb7185" : "";
+  }
+
   async _exportMatchLog() {
     try {
       const data = await PlaytestApi.exportMatchLog();
@@ -375,6 +446,17 @@ class PlaytestApp {
         }
         if (this.currentMatch.automaton_robot) {
           this.currentMatch.automaton_robot.last_damage_steps = allDamageSteps.filter(s => s.robot_id === "automaton");
+        }
+        const activeAutoName = this.currentMatch.automaton_type;
+        if (activeAutoName && this.allAutomata.length > 0) {
+          const matchEntry = this.allAutomata.find(a => a.name === activeAutoName);
+          if (matchEntry && matchEntry.weight_class) {
+            this.selectedWeightLimit = Number(matchEntry.weight_class);
+            if (this.weightLimitSelect) {
+              this.weightLimitSelect.value = String(this.selectedWeightLimit);
+            }
+            this._renderAutomataDropdown(activeAutoName);
+          }
         }
       }
       this._updateMatchUi();
@@ -516,7 +598,7 @@ class PlaytestApp {
 
     // Combatants Bar: Weight, Cost & Inversion Status
     if (this.hudPname) this.hudPname.textContent = pBot.name;
-    if (this.hudPspecs) this.hudPspecs.textContent = `⚖️ ${pBot.total_weight || 0} Wt • 💰 $${pBot.total_cost || 0}`;
+    this._updateWeightLimitDisplay();
     if (this.hudPinverted) this.hudPinverted.style.display = pBot.is_inverted ? "inline-block" : "none";
 
     if (this.hudAname) this.hudAname.textContent = aBot.name;

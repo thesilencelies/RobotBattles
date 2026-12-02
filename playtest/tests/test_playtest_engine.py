@@ -4021,6 +4021,35 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertEqual(atk_str, 4)
         self.assertEqual(throw_str, 7)
 
+    def test_wide_chassis_doubles_flip_strength_on_side_hit(self):
+        """Rule: Nautiloid Drum Chassis has 'flip strength is doubled for hits on the side' (4 -> 8)."""
+        from unittest.mock import patch
+        from playtest.engine.combat import _execute_throw
+
+        csv_text = read_saved_robot("Beater_wide.csv")
+        match = create_match(csv_text, "Vyper_Spinner", "Wide Bot")
+        wide = match.player_robot
+        self.assertEqual(wide.chassis_template, "Wide")
+        self.assertEqual(wide.flip_strength, 4)
+        self.assertIn("flip strength is doubled for hits on the side", wide.chassis_text.lower())
+
+        # Throw strength 7 with d6 roll = 1 -> excess_throw = 6 (> 4 base flip, <= 8 doubled side flip)
+        # 1. Hit on the SIDE (contact point to the right of robot facing north) -> must NOT flip
+        wide.pose.x, wide.pose.y, wide.pose.theta = 400.0, 400.0, 0.0
+        wide.is_inverted = False
+        logs_side = []
+        with patch("playtest.engine.combat.random.randint", return_value=1):
+            _execute_throw(wide, 7, (440.0, 400.0), round_num=1, logs=logs_side, hit_octant="Right")
+        self.assertFalse(wide.is_inverted, "Side hit on Wide chassis should double flip strength (4 -> 8) and resist excess 6")
+
+        # 2. Hit on the FRONT (contact point north of robot facing north) -> MUST flip (6 > 4)
+        wide.pose.x, wide.pose.y, wide.pose.theta = 400.0, 400.0, 0.0
+        wide.is_inverted = False
+        logs_front = []
+        with patch("playtest.engine.combat.random.randint", return_value=1):
+            _execute_throw(wide, 7, (400.0, 360.0), round_num=2, logs=logs_front, hit_octant="Front")
+        self.assertTrue(wide.is_inverted, "Front hit on Wide chassis uses base flip strength 4 and should flip on excess 6")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -37,6 +37,26 @@ class TestPlaytestServer(unittest.TestCase):
         data = json.loads(res.body.decode("utf-8"))
         names = [r["name"] for r in data]
         self.assertTrue(any("Vyper" in n for n in names))
+        for r in data:
+            self.assertIn("weight", r)
+            self.assertIn("weight_class", r)
+            self.assertIn("archetype", r)
+
+    def test_get_automata_filtered_by_weight_limit(self):
+        for wc in (45, 50, 55, 60):
+            res = self.router.dispatch("GET", "/api/automata", {"weight_limit": str(wc)}, b"")
+            self.assertEqual(res.status, 200)
+            data = json.loads(res.body.decode("utf-8"))
+            self.assertGreater(len(data), 0, f"Expected automata in {wc}kg class")
+            for r in data:
+                self.assertEqual(r["weight_class"], wc, f"{r['name']} had class {r['weight_class']} != {wc}")
+
+        # Verify playtest UI exposes the 5kg-increment weight limit dropdown
+        res_html = self.router.dispatch("GET", "/", {}, b"")
+        html_body = res_html.body.decode("utf-8")
+        self.assertIn('id="weight-limit-select"', html_body)
+        for wc in (45, 50, 55, 60):
+            self.assertIn(f'value="{wc}"', html_body)
 
     def test_battle_state_auto_init(self):
         res = self.router.dispatch("GET", "/api/battle/state", {}, b"")

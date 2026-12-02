@@ -144,18 +144,19 @@ def optimize_weight_class(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Weight-Class Evolutionary Automata Optimizer")
+    parser = argparse.ArgumentParser(description="Weight-Class Evolutionary Automata Optimizer (45, 50, 55, 60kg)")
     parser.add_argument("--bouts", type=int, default=4, help="Bouts per opponent during evaluation (default: 4)")
     parser.add_argument("--workers", type=int, default=None, help="Parallel worker processes")
     parser.add_argument("--seed", type=int, default=42, help="RNG seed")
+    parser.add_argument("--classes", type=int, nargs="+", default=[45, 50, 55, 60], help="Weight classes to optimize")
     args = parser.parse_args()
 
     t0 = time.time()
     catalog = load_all_cards()
     bps = get_blueprints()
 
-    optimize_weight_class(bps, 45, catalog, bouts_per_eval=args.bouts, seed=args.seed, workers=args.workers)
-    optimize_weight_class(bps, 50, catalog, bouts_per_eval=args.bouts, seed=args.seed + 1000, workers=args.workers)
+    for idx, wc in enumerate(args.classes):
+        optimize_weight_class(bps, wc, catalog, bouts_per_eval=args.bouts, seed=args.seed + idx * 1000, workers=args.workers)
 
     print(f"\nOptimization finished in {time.time() - t0:.1f}s.")
 

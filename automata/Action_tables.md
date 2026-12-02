@@ -184,25 +184,25 @@ Aggressive lifting arm and wedge control archetype:
 | Billet HammerSaw | Baseline (46) | Flank | Offense / Hammer Saw |
 | Sparrow Crusher | Baseline (46) | Flank | Control / Crusher |
 | Velocity_45 | 45 | Fast Rammer | Fast |
-| Razor_45 | 45 | Adaptive Balanced | Fast |
+| Razor_45 | 45 | Fast Rammer | Fast |
 | Reaper_45 | 45 | Fast Flanker | Fast |
-| Oblivion_45 | 45 | Spin Strike | All Offense |
+| Oblivion_45 | 45 | Kinetic Dominator | All Offense |
 | Maelstrom_45 | 45 | Spin Strike | All Offense |
-| Goliath_45 | 45 | Kinetic Dominator | All Offense |
+| Goliath_45 | 45 | Spin Strike | All Offense |
 | Bastion_45 | 45 | Defensive Counter | Heavy Defence |
 | Aegis_45 | 45 | Defensive Counter | Heavy Defence |
 | Vanguard_45 | 45 | Adaptive Balanced | Mixed |
-| Eclipse_45 | 45 | Adaptive Balanced | Mixed |
-| Specter_45 | 45 | Wide Sweep | Mixed |
+| Eclipse_45 | 45 | Defensive Counter | Mixed |
+| Specter_45 | 45 | Adaptive Balanced | Mixed |
 | Valkyrie_45 | 45 | Defensive Counter | Mixed |
 | Pincer_45 | 45 | Flipper Pin | Control/Grappler |
 | Trebuchet_45 | 45 | Flipper Pin | Control/Grappler |
-| Mantis_45 | 45 | Flipper Pin | Control/Grappler |
+| Mantis_45 | 45 | Grapple & Grind | Control/Grappler |
 | Thunderbolt_50 | 50 | Adaptive Balanced | Fast |
 | Tempest_50 | 50 | Adaptive Balanced | Fast |
 | Harbinger_50 | 50 | Fast Flanker | Fast |
 | Devastator_50 | 50 | Spin Strike | All Offense |
-| Cataclysm_50 | 50 | Kinetic Dominator | All Offense |
+| Cataclysm_50 | 50 | Spin Strike | All Offense |
 | Colossus_50 | 50 | Defensive Counter | Heavy Defence |
 | Juggernaut_50 | 50 | Iron Wall | Heavy Defence |
 | Paladin_50 | 50 | Iron Wall | Heavy Defence |
@@ -210,8 +210,36 @@ Aggressive lifting arm and wedge control archetype:
 | Chimera_50 | 50 | Balanced | Mixed |
 | Avalanche_50 | 50 | Adaptive Balanced | Mixed |
 | Executioner_50 | 50 | Defensive Counter | Mixed |
-| Kraken_50 | 50 | Flipper Pin | Control/Grappler |
+| Kraken_50 | 50 | Grapple & Grind | Control/Grappler |
 | Catapult_50 | 50 | Flipper Pin | Control/Grappler |
 | Scorpion_50 | 50 | Grapple & Grind | Control/Grappler |
+| Vortex_55 | 55 | Adaptive Balanced | Fast |
+| Zephyr_55 | 55 | Adaptive Balanced | Fast |
+| Wraith_55 | 55 | Fast Flanker | Fast |
+| Ragnarok_55 | 55 | Spin Strike | All Offense |
+| Titan_55 | 55 | Adaptive Balanced | All Offense |
+| Cyclone_55 | 55 | Spin Strike | All Offense |
+| Fortress_55 | 55 | Iron Wall | Heavy Defence |
+| Brawler_55 | 55 | Iron Wall | Heavy Defence |
+| Glacier_55 | 55 | Defensive Counter | Mixed |
+| Phantom_55 | 55 | Adaptive Balanced | Mixed |
+| Inquisitor_55 | 55 | Defensive Counter | Mixed |
+| Leviathan_55 | 55 | Flipper Pin | Control/Grappler |
+| Ballista_55 | 55 | Flipper Pin | Control/Grappler |
+| Hydra_55 | 55 | Flipper Pin | Control/Grappler |
+| Hyperion_60 | 60 | Adaptive Balanced | Fast |
+| Supernova_60 | 60 | Adaptive Balanced | Fast |
+| Revenant_60 | 60 | Adaptive Balanced | Fast |
+| Apocalypse_60 | 60 | Kinetic Dominator | All Offense |
+| Behemoth_60 | 60 | Kinetic Dominator | All Offense |
+| Hurricane_60 | 60 | Spin Strike | All Offense |
+| Citadel_60 | 60 | Defensive Counter | Heavy Defence |
+| Overlord_60 | 60 | Defensive Counter | Heavy Defence |
+| Monolith_60 | 60 | Defensive Counter | Mixed |
+| Warden_60 | 60 | Wide Sweep | Mixed |
+| Sovereign_60 | 60 | Defensive Counter | Mixed |
+| Gargantuan_60 | 60 | Flipper Pin | Control/Grappler |
+| Siege_60 | 60 | Flipper Pin | Control/Grappler |
+| Manticore_60 | 60 | Flipper Pin | Control/Grappler |
 
 

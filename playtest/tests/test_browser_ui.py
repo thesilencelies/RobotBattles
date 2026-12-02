@@ -269,6 +269,23 @@ class TestBrowserUI(unittest.TestCase):
         playcount_val = self.js_eval("document.getElementById('playcount-select').value")
         self.assertEqual(playcount_val, "20")
 
+        # Verify weight-limit dropdown filters automata options by 5kg class
+        wl_options = self.js_eval("[...document.getElementById('weight-limit-select').options].map(o => o.value)")
+        self.assertEqual(wl_options, ["45", "50", "55", "60"])
+        self.js_eval("""(() => {
+            const wl = document.getElementById('weight-limit-select');
+            wl.value = '60';
+            wl.dispatchEvent(new Event('change'));
+        })()""")
+        opts_60 = self.js_eval("[...document.getElementById('auto-select').options].map(o => o.value)")
+        self.assertGreater(len(opts_60), 0)
+        self.assertTrue(all(v.endswith("_60") for v in opts_60), f"Expected only 60kg bots, got: {opts_60}")
+        self.js_eval("""(() => {
+            const wl = document.getElementById('weight-limit-select');
+            wl.value = '45';
+            wl.dispatchEvent(new Event('change'));
+        })()""")
+
         # Verify combatants specs bar exists and displays weight and cost
         pspecs = self.js_eval("document.getElementById('hud-pspecs').textContent")
         self.assertIn("Wt", pspecs)
