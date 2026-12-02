@@ -1570,9 +1570,10 @@ def _resolve_single_weapon_attack(
             eff_abs = t_comp.absorption * 2 if is_wedge else t_comp.absorption
 
         raw_throw = atk_str
-        m_throw = re.search(r"increase[s]?\s+throw\s+strength\s+by\s+(\d+)", weapon.text, re.IGNORECASE)
+        m_throw = re.search(r"increase[s]?\s+throw\s+strength\s+by\s+(\d+|x)\b", weapon.text, re.IGNORECASE)
         if m_throw:
-            raw_throw += int(m_throw.group(1))
+            val_str = m_throw.group(1).lower()
+            raw_throw += spin if val_str == "x" else int(val_str)
         elif "double the throw strength" in weapon.text.lower():
             raw_throw *= 2
 

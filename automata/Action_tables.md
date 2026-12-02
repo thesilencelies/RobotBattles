@@ -185,23 +185,33 @@ Aggressive lifting arm and wedge control archetype:
 | Sparrow Crusher | Baseline (46) | Flank | Control / Crusher |
 | Velocity_45 | 45 | Fast Rammer | Fast |
 | Razor_45 | 45 | Adaptive Balanced | Fast |
-| Oblivion_45 | 45 | Kinetic Dominator | All Offense |
+| Reaper_45 | 45 | Fast Flanker | Fast |
+| Oblivion_45 | 45 | Spin Strike | All Offense |
 | Maelstrom_45 | 45 | Spin Strike | All Offense |
-| Bastion_45 | 45 | Iron Wall | Heavy Defence |
+| Goliath_45 | 45 | Kinetic Dominator | All Offense |
+| Bastion_45 | 45 | Defensive Counter | Heavy Defence |
 | Aegis_45 | 45 | Defensive Counter | Heavy Defence |
-| Vanguard_45 | 45 | Defensive Counter | Mixed |
+| Vanguard_45 | 45 | Adaptive Balanced | Mixed |
 | Eclipse_45 | 45 | Adaptive Balanced | Mixed |
+| Specter_45 | 45 | Wide Sweep | Mixed |
+| Valkyrie_45 | 45 | Defensive Counter | Mixed |
 | Pincer_45 | 45 | Flipper Pin | Control/Grappler |
 | Trebuchet_45 | 45 | Flipper Pin | Control/Grappler |
+| Mantis_45 | 45 | Flipper Pin | Control/Grappler |
 | Thunderbolt_50 | 50 | Adaptive Balanced | Fast |
 | Tempest_50 | 50 | Adaptive Balanced | Fast |
-| Devastator_50 | 50 | Kinetic Dominator | All Offense |
+| Harbinger_50 | 50 | Fast Flanker | Fast |
+| Devastator_50 | 50 | Spin Strike | All Offense |
 | Cataclysm_50 | 50 | Kinetic Dominator | All Offense |
-| Colossus_50 | 50 | Iron Wall | Heavy Defence |
-| Juggernaut_50 | 50 | Balanced | Heavy Defence |
-| Centurion_50 | 50 | Adaptive Balanced | Mixed |
-| Chimera_50 | 50 | Wide Sweep | Mixed |
+| Colossus_50 | 50 | Defensive Counter | Heavy Defence |
+| Juggernaut_50 | 50 | Iron Wall | Heavy Defence |
+| Paladin_50 | 50 | Iron Wall | Heavy Defence |
+| Centurion_50 | 50 | Defensive Counter | Mixed |
+| Chimera_50 | 50 | Balanced | Mixed |
+| Avalanche_50 | 50 | Adaptive Balanced | Mixed |
+| Executioner_50 | 50 | Defensive Counter | Mixed |
 | Kraken_50 | 50 | Flipper Pin | Control/Grappler |
 | Catapult_50 | 50 | Flipper Pin | Control/Grappler |
+| Scorpion_50 | 50 | Grapple & Grind | Control/Grappler |
 
 

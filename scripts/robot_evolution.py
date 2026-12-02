@@ -82,10 +82,12 @@ class MatchResult:
     winner: Optional[str]
     win_reason: str
     rounds: int
-    damage_dealt_a: int
-    damage_dealt_b: int
+    destruction_dealt_a: float
+    destruction_dealt_b: float
     destroyed_a: int
+    damaged_a: int
     destroyed_b: int
+    damaged_b: int
     is_ko: bool
 
 
@@ -102,8 +104,8 @@ class RobotStats:
     ko_wins: int = 0
     vs_baseline_matches: int = 0
     vs_baseline_wins: int = 0
-    total_damage_dealt: int = 0
-    total_damage_taken: int = 0
+    total_destruction_dealt: float = 0.0
+    total_destruction_taken: float = 0.0
     total_rounds_survived: int = 0
     head_to_head: Dict[str, Dict[str, int]] = field(
         default_factory=lambda: defaultdict(lambda: {"wins": 0, "losses": 0, "draws": 0, "matches": 0})
@@ -122,12 +124,12 @@ class RobotStats:
         return (self.ko_wins / self.wins * 100.0) if self.wins > 0 else 0.0
 
     @property
-    def avg_damage_dealt(self) -> float:
-        return (self.total_damage_dealt / self.matches) if self.matches > 0 else 0.0
+    def avg_destruction_dealt(self) -> float:
+        return (self.total_destruction_dealt / self.matches) if self.matches > 0 else 0.0
 
     @property
-    def avg_damage_taken(self) -> float:
-        return (self.total_damage_taken / self.matches) if self.matches > 0 else 0.0
+    def avg_destruction_taken(self) -> float:
+        return (self.total_destruction_taken / self.matches) if self.matches > 0 else 0.0
 
     @property
     def avg_rounds(self) -> float:
@@ -231,9 +233,13 @@ def simulate_single_match(
     a_bot = match.automaton_robot
 
     dest_a = sum(1 for c in p_bot.components.values() if c.is_destroyed)
+    dmgd_a = sum(1 for c in p_bot.components.values() if c.is_damaged and not c.is_destroyed)
     dest_b = sum(1 for c in a_bot.components.values() if c.is_destroyed)
-    dmg_a = sum(c.max_durability - c.current_durability for c in p_bot.components.values())
-    dmg_b = sum(c.max_durability - c.current_durability for c in a_bot.components.values())
+    dmgd_b = sum(1 for c in a_bot.components.values() if c.is_damaged and not c.is_destroyed)
+
+    # Total destruction score: 1.0 per destroyed component, 0.5 per damaged component
+    destruction_on_a = dest_a + 0.5 * dmgd_a
+    destruction_on_b = dest_b + 0.5 * dmgd_b
 
     is_ko = (
         (match.round < max_rounds)
@@ -247,10 +253,12 @@ def simulate_single_match(
         winner=winner_name,
         win_reason=match.win_reason or "Match completed",
         rounds=match.round,
-        damage_dealt_a=dmg_b,
-        damage_dealt_b=dmg_a,
+        destruction_dealt_a=destruction_on_b,
+        destruction_dealt_b=destruction_on_a,
         destroyed_a=dest_a,
+        damaged_a=dmgd_a,
         destroyed_b=dest_b,
+        damaged_b=dmgd_b,
         is_ko=is_ko,
     )
 
@@ -298,10 +306,12 @@ def _simulate_pair_worker(
                     winner=res.winner,
                     win_reason=res.win_reason,
                     rounds=res.rounds,
-                    damage_dealt_a=res.damage_dealt_b,
-                    damage_dealt_b=res.damage_dealt_a,
+                    destruction_dealt_a=res.destruction_dealt_b,
+                    destruction_dealt_b=res.destruction_dealt_a,
                     destroyed_a=res.destroyed_b,
+                    damaged_a=res.damaged_b,
                     destroyed_b=res.destroyed_a,
+                    damaged_b=res.damaged_a,
                     is_ko=res.is_ko,
                 )
             )
@@ -382,10 +392,10 @@ def run_tournament(
 
         sa.matches += 1
         sb.matches += 1
-        sa.total_damage_dealt += res.damage_dealt_a
-        sa.total_damage_taken += res.damage_dealt_b
-        sb.total_damage_dealt += res.damage_dealt_b
-        sb.total_damage_taken += res.damage_dealt_a
+        sa.total_destruction_dealt += res.destruction_dealt_a
+        sa.total_destruction_taken += res.destruction_dealt_b
+        sb.total_destruction_dealt += res.destruction_dealt_b
+        sb.total_destruction_taken += res.destruction_dealt_a
         sa.total_rounds_survived += res.rounds
         sb.total_rounds_survived += res.rounds
 
@@ -494,7 +504,7 @@ def _render_standings_section(
     stats: Dict[str, RobotStats],
     robot_meta: Dict[str, Dict[str, Any]],
 ) -> str:
-    sorted_bots = sorted(stats.values(), key=lambda s: (s.win_pct, s.wins, s.avg_damage_dealt), reverse=True)
+    sorted_bots = sorted(stats.values(), key=lambda s: (s.win_pct, s.wins, s.total_destruction_dealt), reverse=True)
     rows_html = []
     for rank, s in enumerate(sorted_bots, 1):
         meta = robot_meta.get(s.name, {})
@@ -516,8 +526,8 @@ def _render_standings_section(
                         <td class="py-2.5 px-3 text-right font-bold text-blue-400">{s.win_pct:.1f}%</td>
                         <td class="py-2.5 px-3 text-right font-bold text-amber-300">{vs_base_txt}</td>
                         <td class="py-2.5 px-3 text-right font-bold text-purple-400">{s.ko_pct:.1f}%</td>
-                        <td class="py-2.5 px-3 text-right text-emerald-400 font-bold">{s.avg_damage_dealt:.1f}</td>
-                        <td class="py-2.5 px-3 text-right text-rose-400 font-bold">{s.avg_damage_taken:.1f}</td>
+                        <td class="py-2.5 px-3 text-right text-emerald-400 font-bold whitespace-nowrap" title="{s.avg_destruction_dealt:.2f} destruction/bout">{s.total_destruction_dealt:.1f} <span class="text-slate-500 font-normal">({s.avg_destruction_dealt:.2f})</span></td>
+                        <td class="py-2.5 px-3 text-right text-rose-400 font-bold whitespace-nowrap" title="{s.avg_destruction_taken:.2f} destruction/bout">{s.total_destruction_taken:.1f} <span class="text-slate-500 font-normal">({s.avg_destruction_taken:.2f})</span></td>
                     </tr>
         """)
 
@@ -528,7 +538,7 @@ def _render_standings_section(
                 <h2 class="text-xl font-bold text-white flex items-center gap-2">{title}</h2>
                 <p class="text-xs text-slate-400 mt-0.5">{subtitle}</p>
             </div>
-            <span class="text-xs text-slate-400">Ranked by Win % then Total Wins</span>
+            <span class="text-xs text-slate-400">Destruction = 1.0/destroyed + 0.5/damaged &bull; Total (Avg/Bout)</span>
         </div>
         <div class="overflow-x-auto bg-slate-900 border border-slate-800 rounded-xl shadow-lg">
             <table class="w-full text-left text-sm border-collapse">
@@ -543,8 +553,8 @@ def _render_standings_section(
                         <th class="py-3 px-3 text-right">Win %</th>
                         <th class="py-3 px-3 text-right">vs Human</th>
                         <th class="py-3 px-3 text-right">KO %</th>
-                        <th class="py-3 px-3 text-right">Dmg Dealt</th>
-                        <th class="py-3 px-3 text-right">Dmg Taken</th>
+                        <th class="py-3 px-3 text-right">Destr Dealt</th>
+                        <th class="py-3 px-3 text-right">Destr Taken</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/80 font-mono text-xs">
@@ -562,7 +572,7 @@ def _render_matrix_section(
     stats: Dict[str, RobotStats],
     bouts_per_pair: int,
 ) -> str:
-    sorted_bots = sorted(stats.values(), key=lambda s: (s.win_pct, s.wins, s.avg_damage_dealt), reverse=True)
+    sorted_bots = sorted(stats.values(), key=lambda s: (s.win_pct, s.wins, s.total_destruction_dealt), reverse=True)
     all_names = [b.name for b in sorted_bots]
 
     cross_table_rows = []
@@ -711,7 +721,8 @@ def _render_robot_card(
                     <div class="text-center"><div class="text-xs text-slate-400 uppercase font-semibold">Record</div><div class="font-mono font-bold text-emerald-400 text-lg">{primary_stats.wins}W-{primary_stats.losses}L-{primary_stats.draws}D</div></div>
                     <div class="text-center"><div class="text-xs text-slate-400 uppercase font-semibold">Win Rate</div><div class="font-mono font-bold text-blue-400 text-lg">{primary_stats.win_pct:.1f}%</div></div>
                     <div class="text-center"><div class="text-xs text-slate-400 uppercase font-semibold">KO Rate</div><div class="font-mono font-bold text-purple-400 text-lg">{primary_stats.ko_pct:.1f}%</div></div>
-                    <div class="text-center"><div class="text-xs text-slate-400 uppercase font-semibold">Avg Dmg</div><div class="font-mono font-bold text-rose-400 text-lg">{primary_stats.avg_damage_dealt:.1f}</div></div>
+                    <div class="text-center"><div class="text-xs text-slate-400 uppercase font-semibold">Destr Dealt</div><div class="font-mono font-bold text-emerald-300 text-lg">{primary_stats.total_destruction_dealt:.1f} <span class="text-xs text-slate-400">({primary_stats.avg_destruction_dealt:.2f})</span></div></div>
+                    <div class="text-center"><div class="text-xs text-slate-400 uppercase font-semibold">Destr Taken</div><div class="font-mono font-bold text-rose-400 text-lg">{primary_stats.total_destruction_taken:.1f} <span class="text-xs text-slate-400">({primary_stats.avg_destruction_taken:.2f})</span></div></div>
                     {secondary_badge}
                 </div>
             </div>
@@ -786,11 +797,16 @@ def build_html_report(
 ) -> None:
     """Generates rich interactive HTML report with dedicated Weight 45 and Weight 50 tournaments."""
     total_bouts = len(results_45) + len(results_50)
+    n_gen_45 = sum(1 for s in stats_45.values() if not s.is_baseline)
+    n_gen_50 = sum(1 for s in stats_50.values() if not s.is_baseline)
+    n_base = len(BASELINE_AUTOMATA)
+    pairs_45 = (len(stats_45) * (len(stats_45) - 1)) // 2
+    pairs_50 = (len(stats_50) * (len(stats_50) - 1)) // 2
 
     standings_45_html = _render_standings_section(
         section_id="standings-45",
         title="🏆 Weight Class 45 Tournament Standings",
-        subtitle="10 generated 45-pt robots + 7 human-defined baseline automata (17 robots, 136 pairings).",
+        subtitle=f"{n_gen_45} generated 45-pt robots (covering all 14 weapons) + {n_base} human-defined baseline automata ({len(stats_45)} robots, {pairs_45} pairings).",
         stats=stats_45,
         robot_meta=robot_meta,
     )
@@ -804,7 +820,7 @@ def build_html_report(
     standings_50_html = _render_standings_section(
         section_id="standings-50",
         title="🏆 Weight Class 50 Tournament Standings",
-        subtitle="10 generated 50-pt robots + 7 human-defined baseline automata (17 robots, 136 pairings).",
+        subtitle=f"{n_gen_50} generated 50-pt robots (covering all 14 weapons) + {n_base} human-defined baseline automata ({len(stats_50)} robots, {pairs_50} pairings).",
         stats=stats_50,
         robot_meta=robot_meta,
     )
@@ -818,12 +834,12 @@ def build_html_report(
     # Robot showcase cards grouped by Weight 45 Generated, Weight 50 Generated, and Human Baselines
     gen_45_sorted = sorted(
         [s for s in stats_45.values() if not s.is_baseline],
-        key=lambda s: (s.win_pct, s.wins, s.avg_damage_dealt),
+        key=lambda s: (s.win_pct, s.wins, s.total_destruction_dealt),
         reverse=True,
     )
     gen_50_sorted = sorted(
         [s for s in stats_50.values() if not s.is_baseline],
-        key=lambda s: (s.win_pct, s.wins, s.avg_damage_dealt),
+        key=lambda s: (s.win_pct, s.wins, s.total_destruction_dealt),
         reverse=True,
     )
     base_sorted = sorted(
@@ -873,10 +889,10 @@ def build_html_report(
                 <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Robot Battles Optimization Report</h1>
             </div>
             <p class="text-slate-400 mt-2 text-sm max-w-3xl leading-relaxed">
-                Separate weight-class tournaments evaluating 10 synthesized <strong>Weight 45</strong> robots and 10 synthesized
-                <strong>Weight 50</strong> robots (Fast, All Offense, Heavy Defence, Mixed, Control/Grappler) against peer robots of the same
-                weight class plus all 7 human-defined baseline automata &mdash; with <strong>{bouts_per_pair} bouts per pairing</strong>
-                and full supply validation (including pressure supply for all self-righting arms).
+                Separate weight-class tournaments evaluating {n_gen_45} synthesized <strong>Weight 45</strong> robots and {n_gen_50} synthesized
+                <strong>Weight 50</strong> robots covering <strong>all 14 weapons</strong> in both divisions against same-weight peers plus all
+                {n_base} human-defined baseline automata &mdash; with <strong>{bouts_per_pair} bouts per pairing</strong>,
+                full supply validation, and Total Destruction scoring (1.0 per destroyed card, 0.5 per damaged card).
             </p>
         </div>
         <div class="flex flex-wrap gap-3">
@@ -1041,11 +1057,13 @@ def _serialize_standings(stats: Dict[str, RobotStats]) -> List[Dict[str, Any]]:
             "win_pct": round(s.win_pct, 1),
             "vs_baseline_win_pct": round(s.vs_baseline_win_pct, 1),
             "ko_pct": round(s.ko_pct, 1),
-            "avg_damage_dealt": round(s.avg_damage_dealt, 1),
-            "avg_damage_taken": round(s.avg_damage_taken, 1),
+            "total_destruction_dealt": round(s.total_destruction_dealt, 1),
+            "total_destruction_taken": round(s.total_destruction_taken, 1),
+            "avg_destruction_dealt": round(s.avg_destruction_dealt, 2),
+            "avg_destruction_taken": round(s.avg_destruction_taken, 2),
             "head_to_head": {opp: dict(rec) for opp, rec in s.head_to_head.items()},
         }
-        for idx, s in enumerate(sorted(stats.values(), key=lambda x: (x.win_pct, x.wins, x.avg_damage_dealt), reverse=True))
+        for idx, s in enumerate(sorted(stats.values(), key=lambda x: (x.win_pct, x.wins, x.total_destruction_dealt), reverse=True))
     ]
 
 
