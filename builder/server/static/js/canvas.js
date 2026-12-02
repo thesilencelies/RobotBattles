@@ -8,6 +8,7 @@ import {
   CARD_HEIGHT_MM,
   CARD_WIDTH_MM,
   MAT_CENTER_X,
+  getMatBoardGrid,
   getMatToMiniScales,
   getWeaponTemplateGeometryMini,
   normalizeWeaponTemplateName,
@@ -20,6 +21,7 @@ export class MatCanvas {
     this.container = containerEl;
     this.svg = svgEl;
 
+    this.layerBoardGrid = svgEl.querySelector("#layer-board-grid");
     this.layerChassis = svgEl.querySelector("#layer-chassis");
     this.layerCards = svgEl.querySelector("#layer-cards");
     this.layerConnections = svgEl.querySelector("#layer-connections");
@@ -264,10 +266,88 @@ export class MatCanvas {
   }
 
   render() {
+    this._renderBoardGrid();
     this._renderChassis();
     this._renderConnections();
     this._renderCards();
     this._renderWeaponTemplates();
+  }
+
+  _renderBoardGrid() {
+    if (!this.layerBoardGrid) return;
+    this.layerBoardGrid.innerHTML = "";
+
+    const chassisTpl = (state.chassis && state.chassis.template) || "Square";
+    const grid = getMatBoardGrid(chassisTpl, A3_WIDTH_MM, A3_HEIGHT_MM);
+
+    for (const tile of grid.occupiedTiles) {
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", tile.x.toFixed(2));
+      rect.setAttribute("y", tile.y.toFixed(2));
+      rect.setAttribute("width", tile.w.toFixed(2));
+      rect.setAttribute("height", tile.h.toFixed(2));
+      rect.setAttribute("fill", "rgba(0, 229, 255, 0.055)");
+      rect.setAttribute("stroke", "rgba(148, 163, 184, 0.45)");
+      rect.setAttribute("stroke-width", "0.9");
+      this.layerBoardGrid.appendChild(rect);
+    }
+
+    for (const mx of grid.minorX) {
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", mx.toFixed(2));
+      l.setAttribute("y1", "0");
+      l.setAttribute("x2", mx.toFixed(2));
+      l.setAttribute("y2", `${A3_HEIGHT_MM}`);
+      l.setAttribute("stroke", "rgba(148, 163, 184, 0.22)");
+      l.setAttribute("stroke-width", "0.45");
+      l.setAttribute("stroke-dasharray", "2.5,2.5");
+      this.layerBoardGrid.appendChild(l);
+    }
+
+    for (const my of grid.minorY) {
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", "0");
+      l.setAttribute("y1", my.toFixed(2));
+      l.setAttribute("x2", `${A3_WIDTH_MM}`);
+      l.setAttribute("y2", my.toFixed(2));
+      l.setAttribute("stroke", "rgba(148, 163, 184, 0.22)");
+      l.setAttribute("stroke-width", "0.45");
+      l.setAttribute("stroke-dasharray", "2.5,2.5");
+      this.layerBoardGrid.appendChild(l);
+    }
+
+    for (const mx of grid.majorX) {
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", mx.toFixed(2));
+      l.setAttribute("y1", "0");
+      l.setAttribute("x2", mx.toFixed(2));
+      l.setAttribute("y2", `${A3_HEIGHT_MM}`);
+      l.setAttribute("stroke", "rgba(148, 163, 184, 0.58)");
+      l.setAttribute("stroke-width", "0.95");
+      this.layerBoardGrid.appendChild(l);
+    }
+
+    for (const my of grid.majorY) {
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", "0");
+      l.setAttribute("y1", my.toFixed(2));
+      l.setAttribute("x2", `${A3_WIDTH_MM}`);
+      l.setAttribute("y2", my.toFixed(2));
+      l.setAttribute("stroke", "rgba(148, 163, 184, 0.58)");
+      l.setAttribute("stroke-width", "0.95");
+      this.layerBoardGrid.appendChild(l);
+    }
+
+    for (const mx of grid.majorX) {
+      for (const my of grid.majorY) {
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", mx.toFixed(2));
+        dot.setAttribute("cy", my.toFixed(2));
+        dot.setAttribute("r", "1.2");
+        dot.setAttribute("fill", "rgba(148, 163, 184, 0.8)");
+        this.layerBoardGrid.appendChild(dot);
+      }
+    }
   }
 
   _renderWeaponTemplates() {

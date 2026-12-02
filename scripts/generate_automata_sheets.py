@@ -28,6 +28,7 @@ WORKSPACE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WORKSPACE_DIR))
 
 from builder.server.chassis_sheets import render_pdf_to_png
+from playtest.engine.field import get_mat_board_grid
 from builder.server.data import (
     A3_HEIGHT_MM,
     A3_WIDTH_MM,
@@ -198,9 +199,10 @@ def load_bot_archetype_mapping() -> Dict[str, str]:
         if in_allocation_table:
             if line_s.startswith("|") and not line_s.startswith("|-") and "Bot" not in line_s:
                 parts = [p.strip() for p in line_s.split("|") if p.strip()]
-                if len(parts) >= 2:
+                if len(parts) >= 2 and parts[0] != "-":
                     bot_key = parts[0].strip().lower().replace(" ", "_")
-                    archetype_val = parts[1].strip()
+                    # Handle both 2-col (| Bot | Archetype |) and 4-col (| Bot | Weight Class | Archetype | Style |)
+                    archetype_val = parts[2].strip() if len(parts) >= 3 else parts[1].strip()
                     mapping[bot_key] = archetype_val
                     mapping[parts[0].strip().lower()] = archetype_val
     return mapping
@@ -351,6 +353,30 @@ def resolve_layout(
                     moved += 1
         if moved == 0:
             break
+
+    # 5. Shift entire group gently if any box extends past A3 sheet bounds
+    margin = 4.0
+    min_bx = min(b["cx"] - b["w"] / 2.0 for b in boxes)
+    max_bx = max(b["cx"] + b["w"] / 2.0 for b in boxes)
+    min_by = min(b["cy"] - b["h"] / 2.0 for b in boxes)
+    max_by = max(b["cy"] + b["h"] / 2.0 for b in boxes)
+
+    shift_x = 0.0
+    if min_bx < margin:
+        shift_x = margin - min_bx
+    elif max_bx > sheet_w - margin:
+        shift_x = (sheet_w - margin) - max_bx
+
+    shift_y = 0.0
+    if min_by < margin:
+        shift_y = margin - min_by
+    elif max_by > sheet_h - margin:
+        shift_y = (sheet_h - margin) - max_by
+
+    if abs(shift_x) > 1e-4 or abs(shift_y) > 1e-4:
+        for b in boxes:
+            b["cx"] += shift_x
+            b["cy"] += shift_y
 
     return boxes
 
@@ -556,10 +582,39 @@ def generate_robot_page_tikz(bot_info: Dict[str, Any], scale: float = 0.80, min_
     lines.append(r"\noindent\begin{tikzpicture}[remember picture, overlay, shift={(current page.north west)}, x=1mm, y=-1mm]")
     lines.append(r"  \path (0,0) rectangle (420, 297);")
 
-    # 1. Background Grid (10mm minor, 50mm major)
+    # 1. Background Grid (subtle 10mm/50mm engineering grid)
     lines.append(r"  % Background Engineering Grid")
-    lines.append(r"  \draw[black!5, step=10] (0,0) grid (420, 297);")
-    lines.append(r"  \draw[black!12, step=50] (0,0) grid (420, 297);")
+    lines.append(r"  \draw[black!4, step=10] (0,0) grid (420, 297);")
+    lines.append(r"  \draw[black!8, step=50] (0,0) grid (420, 297);")
+
+    # 1b. Arena Board-Unit Grid (1.0u major, 0.5u minor, occupied footprint tiles)
+    board_grid = get_mat_board_grid(template_name, sheet_w=A3_WIDTH_MM, sheet_h=A3_HEIGHT_MM)
+    lines.append(r"  % Arena Board-Unit Grid")
+    for tile in board_grid["occupied_tiles"]:
+        x0, y0 = tile["x"], tile["y"]
+        x1, y1 = x0 + tile["w"], y0 + tile["h"]
+        lines.append(
+            rf"  \filldraw[fill=blue!4, draw=black!45, line width=0.8pt] ({x0:.2f}, {y0:.2f}) rectangle ({x1:.2f}, {y1:.2f});"
+        )
+    for mx in board_grid["minor_x"]:
+        lines.append(
+            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] ({mx:.2f}, 0) -- ({mx:.2f}, 297);"
+        )
+    for my in board_grid["minor_y"]:
+        lines.append(
+            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] (0, {my:.2f}) -- (420, {my:.2f});"
+        )
+    for mx in board_grid["major_x"]:
+        lines.append(
+            rf"  \draw[black!55, line width=0.85pt] ({mx:.2f}, 0) -- ({mx:.2f}, 297);"
+        )
+    for my in board_grid["major_y"]:
+        lines.append(
+            rf"  \draw[black!55, line width=0.85pt] (0, {my:.2f}) -- (420, {my:.2f});"
+        )
+    for mx in board_grid["major_x"]:
+        for my in board_grid["major_y"]:
+            lines.append(rf"  \fill[black!60] ({mx:.2f}, {my:.2f}) circle (1.0mm);")
 
     # 2. Chassis Outline
     geom = CHASSIS_TEMPLATES.get(template_name, CHASSIS_TEMPLATES.get("Square", {}))
@@ -851,6 +906,11 @@ def main() -> None:
         help="Skip rendering individual sheets to TTS PNG images in tts_assets/.",
     )
     parser.add_argument(
+        "--baselines-only",
+        action="store_true",
+        help="Only generate sheets for the 7 canonical human-defined baseline automata.",
+    )
+    parser.add_argument(
         "--dpi",
         type=int,
         default=150,
@@ -869,6 +929,9 @@ def main() -> None:
         csv_files = [f for f in all_csvs if f.stem.lower() == target_name]
         if not csv_files:
             sys.exit(f"Error: Bot '{args.bot}' not found in {AUTOMATA_DIR}")
+    elif args.baselines_only:
+        baseline_keys = set(DEFAULT_BOT_ARCHETYPES.keys())
+        csv_files = [f for f in all_csvs if f.stem.lower() in baseline_keys]
     else:
         csv_files = all_csvs
 

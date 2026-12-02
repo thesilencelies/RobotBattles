@@ -46,6 +46,7 @@ from playtest.engine.automata import (
     roll_d6,
 )
 from playtest.engine.combat import refresh_robot_drive_and_power, start_of_turn_spin_up
+from playtest.engine.field import get_mat_board_grid
 from playtest.engine.match import (
     AUTOMATON_START_POSE,
     PLAYER_START_POSE,
@@ -441,16 +442,31 @@ def run_tournament(
 
 
 def generate_svg_layout(robot_dict: Dict[str, Any]) -> str:
-    """Generates inline SVG diagram of placed cards on the chassis sheet."""
+    """Generates inline SVG diagram of placed cards on the chassis sheet with arena board-unit grid."""
     tpl_name = robot_dict.get("chassis_template", "Square")
     tpl = CHASSIS_TEMPLATES.get(tpl_name, CHASSIS_TEMPLATES["Square"])
     pts_str = " ".join(f"{p[0]},{p[1]}" for p in tpl["points"])
+    board_grid = get_mat_board_grid(tpl_name, sheet_w=420.0, sheet_h=297.0)
 
     svg_parts = [
         '<svg viewBox="0 0 420 297" class="w-full h-auto max-h-64 border rounded bg-slate-900 border-slate-700 shadow-inner">',
-        f'<polygon points="{pts_str}" fill="rgba(30, 41, 59, 0.7)" stroke="#475569" stroke-width="2" stroke-dasharray="4 2"/>',
-        '<line x1="210" y1="10" x2="210" y2="285" stroke="rgba(100, 116, 139, 0.4)" stroke-width="1" stroke-dasharray="2 2"/>',
     ]
+    for tile in board_grid["occupied_tiles"]:
+        svg_parts.append(
+            f'<rect x="{tile["x"]:.2f}" y="{tile["y"]:.2f}" width="{tile["w"]:.2f}" height="{tile["h"]:.2f}" '
+            f'fill="rgba(56, 189, 248, 0.08)" stroke="rgba(148, 163, 184, 0.45)" stroke-width="1.2"/>'
+        )
+    for mx in board_grid["minor_x"]:
+        svg_parts.append(f'<line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="297" stroke="rgba(148, 163, 184, 0.22)" stroke-width="0.6" stroke-dasharray="3 3"/>')
+    for my in board_grid["minor_y"]:
+        svg_parts.append(f'<line x1="0" y1="{my:.2f}" x2="420" y2="{my:.2f}" stroke="rgba(148, 163, 184, 0.22)" stroke-width="0.6" stroke-dasharray="3 3"/>')
+    for mx in board_grid["major_x"]:
+        svg_parts.append(f'<line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="297" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.2"/>')
+    for my in board_grid["major_y"]:
+        svg_parts.append(f'<line x1="0" y1="{my:.2f}" x2="420" y2="{my:.2f}" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.2"/>')
+    svg_parts.extend([
+        f'<polygon points="{pts_str}" fill="rgba(30, 41, 59, 0.55)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 2"/>',
+    ])
 
     color_map = {
         "weapon": "#ef4444",

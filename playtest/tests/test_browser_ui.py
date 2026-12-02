@@ -199,10 +199,14 @@ class TestBrowserUI(unittest.TestCase):
         top_row_wrap = self.js_eval("window.getComputedStyle(document.querySelector('#view-builder .top-row-main')).flexWrap")
         self.assertEqual(top_row_wrap, "nowrap")
 
-        # 2. Check chassis selector options
+        # 2. Check chassis selector options & rendered board-unit grid on builder mat
         chassis_opts = self.js_eval("[...document.getElementById('chassis-select').options].map(o => o.value)")
         self.assertTrue(len(chassis_opts) >= 3)
         self.assertTrue(any("Viper" in c for c in chassis_opts))
+        board_grid_tiles = self.js_eval("document.querySelectorAll('#layer-board-grid rect').length")
+        self.assertGreaterEqual(board_grid_tiles, 4)
+        board_grid_lines = self.js_eval("document.querySelectorAll('#layer-board-grid line').length")
+        self.assertGreaterEqual(board_grid_lines, 4)
 
         # 3. Open Card Catalogue via bottom nav button
         self.js_eval("document.getElementById('tab-btn-catalogue').click()")

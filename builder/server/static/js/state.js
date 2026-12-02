@@ -26,6 +26,72 @@ export function getMatToMiniScales(chassisTemplate = "Square") {
   return { originY: MAT_CENTER_Y, scaleX: MAT_TO_MINI_SCALE, scaleY: MAT_TO_MINI_SCALE };
 }
 
+export function getMatBoardGrid(chassisTemplate = "Square", sheetW = A3_WIDTH_MM, sheetH = A3_HEIGHT_MM) {
+  const t = String(chassisTemplate || "Square").toLowerCase();
+  const { originY, scaleX, scaleY } = getMatToMiniScales(chassisTemplate);
+  const unitX = BOARD_UNIT_MM / scaleX;
+  const unitY = BOARD_UNIT_MM / scaleY;
+  const phaseX = t === "square" ? 0.0 : 0.5;
+  const phaseY = t === "square" ? 0.0 : 0.5;
+
+  const axisLines = (origin, unit, phase, limit) => {
+    const majors = [];
+    const minors = [];
+    const kMin = Math.floor(-origin / unit - 2);
+    const kMax = Math.ceil((limit - origin) / unit + 2);
+    for (let k = kMin; k <= kMax; k++) {
+      const mPos = origin + (k + phase) * unit;
+      if (mPos > 0.5 && mPos < limit - 0.5) majors.push(Number(mPos.toFixed(3)));
+      const sPos = origin + (k + phase + 0.5) * unit;
+      if (sPos > 0.5 && sPos < limit - 0.5) minors.push(Number(sPos.toFixed(3)));
+    }
+    return { majors: majors.sort((a, b) => a - b), minors: minors.sort((a, b) => a - b) };
+  };
+
+  const { majors: majorX, minors: minorX } = axisLines(MAT_CENTER_X, unitX, phaseX, sheetW);
+  const { majors: majorY, minors: minorY } = axisLines(originY, unitY, phaseY, sheetH);
+
+  let tileSpecs;
+  if (t === "triangle") {
+    tileSpecs = [
+      [-0.5, -1.5],
+      [-1.5, -0.5],
+      [-0.5, -0.5],
+      [0.5, -0.5],
+    ];
+  } else if (t === "wide") {
+    tileSpecs = [
+      [-2.5, -0.5],
+      [-1.5, -0.5],
+      [-0.5, -0.5],
+      [0.5, -0.5],
+      [1.5, -0.5],
+    ];
+  } else {
+    tileSpecs = [
+      [-1.0, -1.0],
+      [0.0, -1.0],
+      [-1.0, 0.0],
+      [0.0, 0.0],
+    ];
+  }
+
+  const occupiedTiles = [];
+  for (const [u0, v0] of tileSpecs) {
+    const rx0 = MAT_CENTER_X + u0 * unitX;
+    const ry0 = originY + v0 * unitY;
+    const cx0 = Math.max(0.0, Math.min(sheetW, rx0));
+    const cy0 = Math.max(0.0, Math.min(sheetH, ry0));
+    const cx1 = Math.max(0.0, Math.min(sheetW, rx0 + unitX));
+    const cy1 = Math.max(0.0, Math.min(sheetH, ry0 + unitY));
+    if (cx1 > cx0 + 0.1 && cy1 > cy0 + 0.1) {
+      occupiedTiles.push({ x: cx0, y: cy0, w: cx1 - cx0, h: cy1 - cy0 });
+    }
+  }
+
+  return { unitX, unitY, majorX, majorY, minorX, minorY, occupiedTiles };
+}
+
 export function normalizeWeaponTemplateName(templateName = "Line") {
   const t = String(templateName || "Line").trim();
   if (t.includes("Large Circle")) return "Large Circle";

@@ -89,6 +89,112 @@ def get_mat_to_mini_scales(chassis_template: str = "Square") -> Tuple[float, flo
         return (MAT_CENTER_Y, WIDE_MAT_TO_MINI_SCALE_X, WIDE_MAT_TO_MINI_SCALE_Y)
     return (MAT_CENTER_Y, MAT_TO_MINI_SCALE, MAT_TO_MINI_SCALE)
 
+
+def get_mat_board_grid(
+    chassis_template: str = "Square",
+    sheet_w: float = 420.0,
+    sheet_h: float = 297.0,
+) -> Dict[str, Any]:
+    """
+    Computes the arena board-unit grid projected onto an A3 chassis mat (420 x 297 mm)
+    for the given chassis template:
+      - Square (2x2): tile vertex at (210, 150); 4 tiles spanning [-1u, +1u] x [-1u, +1u].
+      - Triangle (3+1 T-shape): center of middle rear tile at (210, 225); 3 rear tiles
+        at y in [-0.5u, +0.5u], x in [-1.5u, +1.5u] plus 1 front stem tile at
+        x in [-0.5u, +0.5u], y in [-1.5u, -0.5u].
+      - Wide (5x1): center of middle tile at (210, 150); 5 tiles spanning
+        x in [-2.5u, +2.5u], y in [-0.5u, +0.5u].
+
+    Returns unit sizes (mm on mat), major (1.0u) and minor (0.5u) grid lines,
+    and clipped occupied tile rectangles for rendering on printable mats,
+    automata sheets, and Builder/Playtest UIs.
+    """
+    tname = (chassis_template or "Square").capitalize()
+    origin_y, scale_x, scale_y = get_mat_to_mini_scales(tname)
+    unit_x = BOARD_UNIT_MM / scale_x
+    unit_y = BOARD_UNIT_MM / scale_y
+
+    # Grid phase: Square has tile boundaries at integer multiples from origin;
+    # Triangle and Wide have tile centers at origin (so boundaries are at half-integers).
+    phase_x = 0.0 if tname == "Square" else 0.5
+    phase_y = 0.0 if tname == "Square" else 0.5
+
+    def _axis_lines(origin: float, unit: float, phase: float, limit: float) -> Tuple[List[float], List[float]]:
+        majors: List[float] = []
+        minors: List[float] = []
+        k_min = int(math.floor(-origin / unit - 2))
+        k_max = int(math.ceil((limit - origin) / unit + 2))
+        for k in range(k_min, k_max + 1):
+            m_pos = origin + (k + phase) * unit
+            if 0.5 < m_pos < limit - 0.5:
+                majors.append(round(m_pos, 3))
+            s_pos = origin + (k + phase + 0.5) * unit
+            if 0.5 < s_pos < limit - 0.5:
+                minors.append(round(s_pos, 3))
+        return sorted(majors), sorted(minors)
+
+    major_x, minor_x = _axis_lines(MAT_CENTER_X, unit_x, phase_x, sheet_w)
+    major_y, minor_y = _axis_lines(origin_y, unit_y, phase_y, sheet_h)
+
+    if tname == "Triangle":
+        # (u0, v0) top-left corner of each 1x1 tile in board units relative to origin
+        tile_specs = [
+            (-0.5, -1.5),  # Front stem
+            (-1.5, -0.5),  # Rear left
+            (-0.5, -0.5),  # Rear center
+            (0.5, -0.5),   # Rear right
+        ]
+    elif tname == "Wide":
+        tile_specs = [
+            (-2.5, -0.5),
+            (-1.5, -0.5),
+            (-0.5, -0.5),
+            (0.5, -0.5),
+            (1.5, -0.5),
+        ]
+    else:  # Square
+        tile_specs = [
+            (-1.0, -1.0),
+            (0.0, -1.0),
+            (-1.0, 0.0),
+            (0.0, 0.0),
+        ]
+
+    occupied_tiles: List[Dict[str, float]] = []
+    for u0, v0 in tile_specs:
+        rx0 = MAT_CENTER_X + u0 * unit_x
+        ry0 = origin_y + v0 * unit_y
+        rx1 = rx0 + unit_x
+        ry1 = ry0 + unit_y
+        cx0 = max(0.0, min(sheet_w, rx0))
+        cy0 = max(0.0, min(sheet_h, ry0))
+        cx1 = max(0.0, min(sheet_w, rx1))
+        cy1 = max(0.0, min(sheet_h, ry1))
+        if cx1 > cx0 + 0.1 and cy1 > cy0 + 0.1:
+            occupied_tiles.append({
+                "x": round(cx0, 3),
+                "y": round(cy0, 3),
+                "w": round(cx1 - cx0, 3),
+                "h": round(cy1 - cy0, 3),
+                "raw_x": round(rx0, 3),
+                "raw_y": round(ry0, 3),
+                "raw_w": round(unit_x, 3),
+                "raw_h": round(unit_y, 3),
+            })
+
+    return {
+        "template": tname,
+        "origin_x": MAT_CENTER_X,
+        "origin_y": origin_y,
+        "unit_x": round(unit_x, 3),
+        "unit_y": round(unit_y, 3),
+        "major_x": major_x,
+        "major_y": major_y,
+        "minor_x": minor_x,
+        "minor_y": minor_y,
+        "occupied_tiles": occupied_tiles,
+    }
+
 # Base Chassis miniature polygons in local coordinates (facing North = -Y)
 # Square is 2x2, Wide is 4x1, Triangle is wedge outline anchored at center of middle back tile
 CHASSIS_MINIATURE_SHAPES: Dict[str, List[Tuple[float, float]]] = {

@@ -216,6 +216,11 @@ export class RobotViewRenderer {
               <rect x="0" y="0" width="420" height="297" fill="#070c14" />
               <rect x="0" y="0" width="420" height="297" fill="url(#layout-grid-10-${containerId})" />
 
+              <!-- Arena Board-Unit Grid Layer -->
+              <g class="layer-board-grid">
+                ${this._renderBoardGrid(robot.chassis_template)}
+              </g>
+
               <!-- Chassis Outline Polygon -->
               ${this._renderChassisOutline(robot.chassis_template)}
 
@@ -261,6 +266,80 @@ export class RobotViewRenderer {
 
     // Attach interactivity
     this._attachInteractivity(container, robot, containerId, onSupplyToggle);
+  }
+
+  static _renderBoardGrid(templateName) {
+    const t = String(templateName || "Square").toLowerCase();
+    const BOARD_UNIT_MM = 40.0;
+    const MAT_CENTER_X = 210.0;
+    const originY = t === "triangle" ? 225.0 : 150.0;
+    const scaleX = t === "wide" ? (192.0 / 396.0) : 0.273;
+    const scaleY = t === "wide" ? (36.0 / 170.0) : 0.273;
+    const unitX = BOARD_UNIT_MM / scaleX;
+    const unitY = BOARD_UNIT_MM / scaleY;
+    const phaseX = t === "square" ? 0.0 : 0.5;
+    const phaseY = t === "square" ? 0.0 : 0.5;
+    const sheetW = 420.0;
+    const sheetH = 297.0;
+
+    const axisLines = (origin, unit, phase, limit) => {
+      const majors = [];
+      const minors = [];
+      const kMin = Math.floor(-origin / unit - 2);
+      const kMax = Math.ceil((limit - origin) / unit + 2);
+      for (let k = kMin; k <= kMax; k++) {
+        const mPos = origin + (k + phase) * unit;
+        if (mPos > 0.5 && mPos < limit - 0.5) majors.push(mPos);
+        const sPos = origin + (k + phase + 0.5) * unit;
+        if (sPos > 0.5 && sPos < limit - 0.5) minors.push(sPos);
+      }
+      return { majors, minors };
+    };
+
+    const { majors: majorX, minors: minorX } = axisLines(MAT_CENTER_X, unitX, phaseX, sheetW);
+    const { majors: majorY, minors: minorY } = axisLines(originY, unitY, phaseY, sheetH);
+
+    let tileSpecs;
+    if (t === "triangle") {
+      tileSpecs = [[-0.5, -1.5], [-1.5, -0.5], [-0.5, -0.5], [0.5, -0.5]];
+    } else if (t === "wide") {
+      tileSpecs = [[-2.5, -0.5], [-1.5, -0.5], [-0.5, -0.5], [0.5, -0.5], [1.5, -0.5]];
+    } else {
+      tileSpecs = [[-1.0, -1.0], [0.0, -1.0], [-1.0, 0.0], [0.0, 0.0]];
+    }
+
+    const parts = [];
+    for (const [u0, v0] of tileSpecs) {
+      const rx0 = MAT_CENTER_X + u0 * unitX;
+      const ry0 = originY + v0 * unitY;
+      const cx0 = Math.max(0.0, Math.min(sheetW, rx0));
+      const cy0 = Math.max(0.0, Math.min(sheetH, ry0));
+      const cx1 = Math.max(0.0, Math.min(sheetW, rx0 + unitX));
+      const cy1 = Math.max(0.0, Math.min(sheetH, ry0 + unitY));
+      if (cx1 > cx0 + 0.1 && cy1 > cy0 + 0.1) {
+        parts.push(
+          `<rect x="${cx0.toFixed(2)}" y="${cy0.toFixed(2)}" width="${(cx1 - cx0).toFixed(2)}" height="${(cy1 - cy0).toFixed(2)}" fill="rgba(0, 229, 255, 0.055)" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" />`
+        );
+      }
+    }
+    for (const mx of minorX) {
+      parts.push(`<line x1="${mx.toFixed(2)}" y1="0" x2="${mx.toFixed(2)}" y2="297" stroke="rgba(148, 163, 184, 0.2)" stroke-width="0.45" stroke-dasharray="2.5,2.5" />`);
+    }
+    for (const my of minorY) {
+      parts.push(`<line x1="0" y1="${my.toFixed(2)}" x2="420" y2="${my.toFixed(2)}" stroke="rgba(148, 163, 184, 0.2)" stroke-width="0.45" stroke-dasharray="2.5,2.5" />`);
+    }
+    for (const mx of majorX) {
+      parts.push(`<line x1="${mx.toFixed(2)}" y1="0" x2="${mx.toFixed(2)}" y2="297" stroke="rgba(148, 163, 184, 0.55)" stroke-width="0.95" />`);
+    }
+    for (const my of majorY) {
+      parts.push(`<line x1="0" y1="${my.toFixed(2)}" x2="420" y2="${my.toFixed(2)}" stroke="rgba(148, 163, 184, 0.55)" stroke-width="0.95" />`);
+    }
+    for (const mx of majorX) {
+      for (const my of majorY) {
+        parts.push(`<circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="1.2" fill="rgba(148, 163, 184, 0.8)" />`);
+      }
+    }
+    return parts.join("\n");
   }
 
   static _renderChassisOutline(templateName) {

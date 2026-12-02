@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from playtest.engine.field import get_mat_board_grid
 from .data import (
     A3_HEIGHT_MM,
     A3_WIDTH_MM,
@@ -78,6 +79,43 @@ def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
 
     plate_h = 66 if (keywords or text) else 54
 
+    # Arena board-unit grid projected onto this A3 mat
+    board_grid = get_mat_board_grid(tpl_name, sheet_w=A3_WIDTH_MM, sheet_h=A3_HEIGHT_MM)
+    board_grid_svg_parts: List[str] = ['  <g class="board-unit-grid">']
+    for tile in board_grid["occupied_tiles"]:
+        board_grid_svg_parts.append(
+            f'    <rect x="{tile["x"]:.2f}" y="{tile["y"]:.2f}" width="{tile["w"]:.2f}" height="{tile["h"]:.2f}" '
+            f'fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>'
+        )
+    for mx in board_grid["minor_x"]:
+        board_grid_svg_parts.append(
+            f'    <line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="{A3_HEIGHT_MM}" '
+            f'stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>'
+        )
+    for my in board_grid["minor_y"]:
+        board_grid_svg_parts.append(
+            f'    <line x1="0" y1="{my:.2f}" x2="{A3_WIDTH_MM}" y2="{my:.2f}" '
+            f'stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>'
+        )
+    for mx in board_grid["major_x"]:
+        board_grid_svg_parts.append(
+            f'    <line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="{A3_HEIGHT_MM}" '
+            f'stroke="#475569" stroke-width="0.95" opacity="0.75"/>'
+        )
+    for my in board_grid["major_y"]:
+        board_grid_svg_parts.append(
+            f'    <line x1="0" y1="{my:.2f}" x2="{A3_WIDTH_MM}" y2="{my:.2f}" '
+            f'stroke="#475569" stroke-width="0.95" opacity="0.75"/>'
+        )
+    # Intersection dots at board-unit corners
+    for mx in board_grid["major_x"]:
+        for my in board_grid["major_y"]:
+            board_grid_svg_parts.append(
+                f'    <circle cx="{mx:.2f}" cy="{my:.2f}" r="1.1" fill="#475569" opacity="0.8"/>'
+            )
+    board_grid_svg_parts.append("  </g>")
+    board_grid_svg = "\n".join(board_grid_svg_parts)
+
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {A3_WIDTH_MM} {A3_HEIGHT_MM}" width="{A3_WIDTH_MM}mm" height="{A3_HEIGHT_MM}mm" class="a3-sheet-svg">
   <defs>
     <pattern id="grid-10" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -85,7 +123,7 @@ def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
     </pattern>
     <pattern id="grid-50" width="50" height="50" patternUnits="userSpaceOnUse">
       <rect width="50" height="50" fill="url(#grid-10)"/>
-      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#cbd5e1" stroke-width="0.6"/>
+      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#e2e8f0" stroke-width="0.45"/>
     </pattern>
     <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
@@ -95,8 +133,11 @@ def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
   <!-- Sheet Background (Clean Light Engineering Grid) -->
   <rect x="0" y="0" width="{A3_WIDTH_MM}" height="{A3_HEIGHT_MM}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
 
-  <!-- Grid Layer -->
+  <!-- Subtle 10mm Snap Grid Layer -->
   <rect x="0" y="0" width="{A3_WIDTH_MM}" height="{A3_HEIGHT_MM}" fill="url(#grid-50)"/>
+
+  <!-- Arena Board-Unit Grid Layer (1.0u major, 0.5u minor, occupied footprint tiles) -->
+{board_grid_svg}
 
   <!-- Centerlines -->
   <line x1="{A3_WIDTH_MM/2}" y1="35" x2="{A3_WIDTH_MM/2}" y2="{A3_HEIGHT_MM-25}" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
@@ -251,10 +292,39 @@ def generate_chassis_tikz(chassis: Dict[str, Any]) -> str:
     lines.append(r"\noindent\begin{tikzpicture}[remember picture, overlay, shift={(current page.north west)}, x=1mm, y=-1mm]")
     lines.append(r"  \path (0,0) rectangle (420, 297);")
 
-    # 1. Background Grid (10mm minor, 50mm major)
+    # 1. Background Engineering Grid (10mm minor, 50mm light reference)
     lines.append(r"  % Background Engineering Grid")
-    lines.append(r"  \draw[black!5, step=10] (0,0) grid (420, 297);")
-    lines.append(r"  \draw[black!12, step=50] (0,0) grid (420, 297);")
+    lines.append(r"  \draw[black!4, step=10] (0,0) grid (420, 297);")
+    lines.append(r"  \draw[black!8, step=50] (0,0) grid (420, 297);")
+
+    # 1b. Arena Board-Unit Grid (1.0u major, 0.5u minor, occupied footprint tiles)
+    board_grid = get_mat_board_grid(tpl_name, sheet_w=A3_WIDTH_MM, sheet_h=A3_HEIGHT_MM)
+    lines.append(r"  % Arena Board-Unit Grid")
+    for tile in board_grid["occupied_tiles"]:
+        x0, y0 = tile["x"], tile["y"]
+        x1, y1 = x0 + tile["w"], y0 + tile["h"]
+        lines.append(
+            rf"  \filldraw[fill=blue!4, draw=black!45, line width=0.8pt] ({x0:.2f}, {y0:.2f}) rectangle ({x1:.2f}, {y1:.2f});"
+        )
+    for mx in board_grid["minor_x"]:
+        lines.append(
+            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] ({mx:.2f}, 0) -- ({mx:.2f}, 297);"
+        )
+    for my in board_grid["minor_y"]:
+        lines.append(
+            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] (0, {my:.2f}) -- (420, {my:.2f});"
+        )
+    for mx in board_grid["major_x"]:
+        lines.append(
+            rf"  \draw[black!55, line width=0.85pt] ({mx:.2f}, 0) -- ({mx:.2f}, 297);"
+        )
+    for my in board_grid["major_y"]:
+        lines.append(
+            rf"  \draw[black!55, line width=0.85pt] (0, {my:.2f}) -- (420, {my:.2f});"
+        )
+    for mx in board_grid["major_x"]:
+        for my in board_grid["major_y"]:
+            lines.append(rf"  \fill[black!60] ({mx:.2f}, {my:.2f}) circle (1.0mm);")
 
     # 2. Centerlines
     lines.append(r"  % Centerlines")
