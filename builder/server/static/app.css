@@ -212,6 +212,18 @@ html, body {
   background: #20314a;
 }
 .stat-deck-total .stat-value { color: var(--accent-cyan); }
+.stat-warning {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: #ef4444;
+  color: #fecaca;
+  cursor: pointer;
+}
+.stat-warning .stat-value {
+  color: #fca5a5;
+}
+.stat-warning.hidden {
+  display: none;
+}
 
 /* Buttons */
 .btn {

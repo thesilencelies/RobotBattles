@@ -7,6 +7,11 @@ import {
   A3_WIDTH_MM,
   CARD_HEIGHT_MM,
   CARD_WIDTH_MM,
+  MAT_CENTER_X,
+  getMatToMiniScales,
+  getWeaponTemplateGeometryMini,
+  normalizeWeaponTemplateName,
+  rotateLocalPoint,
   state,
 } from "./state.js";
 
@@ -18,6 +23,7 @@ export class MatCanvas {
     this.layerChassis = svgEl.querySelector("#layer-chassis");
     this.layerCards = svgEl.querySelector("#layer-cards");
     this.layerConnections = svgEl.querySelector("#layer-connections");
+    this.layerWeaponTemplates = svgEl.querySelector("#layer-weapon-templates");
     this.layerInteraction = svgEl.querySelector("#layer-interaction");
 
     this.chassisPoly = svgEl.querySelector("#chassis-poly");
@@ -261,6 +267,112 @@ export class MatCanvas {
     this._renderChassis();
     this._renderConnections();
     this._renderCards();
+    this._renderWeaponTemplates();
+  }
+
+  _renderWeaponTemplates() {
+    if (!this.layerWeaponTemplates) return;
+    this.layerWeaponTemplates.innerHTML = "";
+
+    const chassisTpl = (state.chassis && state.chassis.template) || "Square";
+    const { originY, scaleX, scaleY } = getMatToMiniScales(chassisTpl);
+    const violations = state.getWeaponTemplateClearanceViolations();
+
+    const violatingWeaponIds = new Set();
+    const violatingTargetIds = new Set();
+    for (const v of violations) {
+      violatingWeaponIds.add(v.weaponId);
+      if (v.kind === "weapon_overlap") {
+        violatingWeaponIds.add(v.otherId);
+      } else {
+        violatingTargetIds.add(v.otherId);
+      }
+    }
+
+    const miniToMat = ([lx, ly]) => [MAT_CENTER_X + lx / scaleX, originY + ly / scaleY];
+
+    for (const card of state.placedCards) {
+      const cd = card.cardData || {};
+      if (String(cd.type || "").toLowerCase() !== "weapon") continue;
+
+      const box = state.getCardBox(card);
+      const cardCx = box.xMin + box.width / 2.0;
+      const cardCy = box.yMin + box.height / 2.0;
+      const offset = [(cardCx - MAT_CENTER_X) * scaleX, (cardCy - originY) * scaleY];
+      const tpl = normalizeWeaponTemplateName(cd.template || "Line");
+      const geom = getWeaponTemplateGeometryMini(tpl, offset);
+      const rot = ((Number(card.rotation) || 0) % 360 + 360) % 360;
+      const isBad = violatingWeaponIds.has(card.id);
+
+      const stroke = isBad ? "#ff2d55" : "#f97316";
+      const fill = isBad ? "rgba(255, 45, 85, 0.16)" : "rgba(249, 115, 22, 0.10)";
+
+      const wg = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      wg.setAttribute("class", `weapon-template-overlay ${isBad ? "violation" : ""}`);
+      wg.setAttribute("data-card-id", card.id);
+
+      if (geom.type === "circle") {
+        const ellipse = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+        ellipse.setAttribute("cx", `${cardCx}`);
+        ellipse.setAttribute("cy", `${cardCy}`);
+        ellipse.setAttribute("rx", `${geom.radius / scaleX}`);
+        ellipse.setAttribute("ry", `${geom.radius / scaleY}`);
+        ellipse.setAttribute("fill", fill);
+        ellipse.setAttribute("stroke", stroke);
+        ellipse.setAttribute("stroke-width", isBad ? "1.6" : "1.1");
+        ellipse.setAttribute("stroke-dasharray", isBad ? "4,2" : "5,3");
+        wg.appendChild(ellipse);
+      } else {
+        for (const poly of geom.polygons) {
+          const matPts = poly
+            .map(p => rotateLocalPoint(p, offset, rot))
+            .map(miniToMat)
+            .map(([mx, my]) => `${mx.toFixed(2)},${my.toFixed(2)}`)
+            .join(" ");
+          const polyEl = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          polyEl.setAttribute("points", matPts);
+          polyEl.setAttribute("fill", fill);
+          polyEl.setAttribute("stroke", stroke);
+          polyEl.setAttribute("stroke-width", isBad ? "1.6" : "1.1");
+          polyEl.setAttribute("stroke-dasharray", isBad ? "3,2" : "4,2");
+          wg.appendChild(polyEl);
+        }
+      }
+
+      // Center pin dot
+      const pin = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      pin.setAttribute("cx", `${cardCx}`);
+      pin.setAttribute("cy", `${cardCy}`);
+      pin.setAttribute("r", "2.2");
+      pin.setAttribute("fill", stroke);
+      wg.appendChild(pin);
+
+      this.layerWeaponTemplates.appendChild(wg);
+    }
+
+    // Highlight offending card centers (invertible drive / other self-right)
+    for (const card of state.placedCards) {
+      if (!violatingTargetIds.has(card.id)) continue;
+      const box = state.getCardBox(card);
+      const cx = box.xMin + box.width / 2.0;
+      const cy = box.yMin + box.height / 2.0;
+
+      const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      ring.setAttribute("cx", `${cx}`);
+      ring.setAttribute("cy", `${cy}`);
+      ring.setAttribute("r", "5.5");
+      ring.setAttribute("fill", "rgba(255, 45, 85, 0.25)");
+      ring.setAttribute("stroke", "#ff2d55");
+      ring.setAttribute("stroke-width", "1.6");
+      this.layerWeaponTemplates.appendChild(ring);
+
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", `${cx}`);
+      dot.setAttribute("cy", `${cy}`);
+      dot.setAttribute("r", "2.0");
+      dot.setAttribute("fill", "#ff2d55");
+      this.layerWeaponTemplates.appendChild(dot);
+    }
   }
 
   _renderChassis() {

@@ -248,8 +248,26 @@ class TestBrowserUI(unittest.TestCase):
         self.assertFalse(self.js_eval("document.getElementById('drawer-catalogue').classList.contains('open')"))
 
     def test_03_deploy_and_arena_battle(self):
-        # 1. Click Deploy to Arena
-        self.js_eval("document.getElementById('btn-deploy-to-arena').click()")
+        # 0. Adding Vertical Spinner on top of Horizontal Spinner in test_02 creates a weapon overlap:
+        # verify the live clearance warning badge is shown and Deploy to Arena is blocked!
+        self.assertFalse(
+            self.js_eval("document.getElementById('clearance-warning-badge').classList.contains('hidden')"),
+            "Clearance warning badge should be visible for overlapping weapon templates",
+        )
+        self.js_eval("window.lastAlert = null; document.getElementById('btn-deploy-to-arena').click()")
+        blocked_alert = self.js_eval("window.lastAlert")
+        self.assertIn("clearance", (blocked_alert or "").lower())
+        self.assertFalse(self.js_eval("document.getElementById('view-arena').classList.contains('active')"))
+
+        # Delete the overlapping newly added Vertical Spinner so the robot is legal again
+        self.js_eval("document.getElementById('btn-del-card').click()")
+        self.assertTrue(
+            self.js_eval("document.getElementById('clearance-warning-badge').classList.contains('hidden')"),
+            "Clearance warning badge should hide after removing conflicting weapon",
+        )
+
+        # 1. Click Deploy to Arena with legal robot
+        self.js_eval("window.lastAlert = null; document.getElementById('btn-deploy-to-arena').click()")
         for _ in range(30):
             time.sleep(0.1)
             if self.js_eval("document.getElementById('view-arena').classList.contains('active')"):

@@ -29,10 +29,65 @@ HAZARD_PITS = [
     (650.0, 650.0, 800.0, 800.0),    # Bottom-Right
 ]
 
+# Arena board unit in mm (1 grid tile = 1 board unit = 40.0 mm)
+BOARD_UNIT_MM = 40.0
+
+# Explicit weapon template dimensions in board units (centered on card center)
+WEAPON_TEMPLATE_SPECS: Dict[str, Dict[str, Any]] = {
+    "Circle": {
+        "shape": "circle",
+        "radius_units": 1.0,
+        "description": "Circle of radius 1 board unit",
+    },
+    "Large Circle": {
+        "shape": "circle",
+        "radius_units": 2.0,
+        "description": "Circle of radius 2 board units",
+    },
+    "Line": {
+        "shape": "line",
+        "length_units": 1.0,
+        "width_units": 0.2,
+        "description": "Line of length 1 board unit and nominal width 0.2 board units",
+    },
+    "Prongs": {
+        "shape": "prongs",
+        "length_units": 1.0,
+        "width_units": 0.2,
+        "spacing_units": 1.0,
+        "description": "Two lines (length 1, width 0.2) spaced 1 board unit apart",
+    },
+    "Bar": {
+        "shape": "bar",
+        "width_units": 2.0,
+        "depth_units": 0.2,
+        "description": "Bar of width 2 board units and nominal depth 0.2 board units",
+    },
+}
+
 # Scale factor from A3 chassis mat (420 x 297 mm, center at 210, 150) to arena miniature
 MAT_CENTER_X = 210.0
 MAT_CENTER_Y = 150.0
 MAT_TO_MINI_SCALE = 0.273
+
+# Wide chassis (5x1 board units: 192 x 36 mm miniature mapped from 396 x 170 mm A3 outline)
+WIDE_MAT_TO_MINI_SCALE_X = 192.0 / 396.0
+WIDE_MAT_TO_MINI_SCALE_Y = 36.0 / 170.0
+
+
+def get_mat_to_mini_scales(chassis_template: str = "Square") -> Tuple[float, float, float]:
+    """
+    Returns (origin_y, scale_x, scale_y) mapping A3 mat mm to local miniature mm.
+    - Square: origin_y = 150.0, uniform MAT_TO_MINI_SCALE (0.273)
+    - Triangle: origin_y = 225.0 (middle back tile / drive axle), uniform MAT_TO_MINI_SCALE (0.273)
+    - Wide: origin_y = 150.0, proportional to 5x1 footprint (192/396 in X, 36/170 in Y)
+    """
+    tname = (chassis_template or "Square").capitalize()
+    if tname == "Triangle":
+        return (225.0, MAT_TO_MINI_SCALE, MAT_TO_MINI_SCALE)
+    if tname == "Wide":
+        return (MAT_CENTER_Y, WIDE_MAT_TO_MINI_SCALE_X, WIDE_MAT_TO_MINI_SCALE_Y)
+    return (MAT_CENTER_Y, MAT_TO_MINI_SCALE, MAT_TO_MINI_SCALE)
 
 # Base Chassis miniature polygons in local coordinates (facing North = -Y)
 # Square is 2x2, Wide is 4x1, Triangle is wedge outline anchored at center of middle back tile
@@ -201,18 +256,32 @@ def card_to_miniature_offset(
     """
     Computes local miniature offset (lx, ly) in mm relative to chassis miniature origin (0, 0)
     from a card placed on the A3 chassis sheet (420 x 297 mm).
-    For Square/Wide: origin is sheet center (210, 150).
-    For Triangle: origin is center of middle back tile (drive wheel axle) at (210, 225).
+    For Square: origin is sheet center (210, 150), uniform scale 0.273.
+    For Triangle: origin is center of middle back tile (drive wheel axle) at (210, 225), uniform scale 0.273.
+    For Wide: origin is sheet center (210, 150), proportional to 5x1 miniature (192/396 in X, 36/170 in Y).
     On the sheet: -y is forward (towards front arrow).
     On the miniature: -y is forward (heading North = 0 deg).
     """
-    tname = (chassis_template or "Square").capitalize()
-    origin_y = 225.0 if tname == "Triangle" else MAT_CENTER_Y
+    origin_y, scale_x, scale_y = get_mat_to_mini_scales(chassis_template)
     card_cx = card_x + card_w / 2.0
     card_cy = card_y + card_h / 2.0
     dx_mat = card_cx - MAT_CENTER_X
     dy_mat = card_cy - origin_y
-    return (dx_mat * MAT_TO_MINI_SCALE, dy_mat * MAT_TO_MINI_SCALE)
+    return (dx_mat * scale_x, dy_mat * scale_y)
+
+
+def normalize_weapon_template_name(template_name: str) -> str:
+    """Normalizes a weapon template string to one of the 5 canonical names."""
+    tname = (template_name or "Line").strip()
+    if "Large Circle" in tname:
+        return "Large Circle"
+    if "Circle" in tname:
+        return "Circle"
+    if "Bar" in tname:
+        return "Bar"
+    if "Prongs" in tname:
+        return "Prongs"
+    return "Line"
 
 
 def get_weapon_template_geometry(
@@ -220,58 +289,66 @@ def get_weapon_template_geometry(
     offset: Tuple[float, float],
 ) -> Dict[str, Any]:
     """
-    Returns the local geometry of a weapon template centered at the equivalent
-    location to the card on the chassis.
+    Returns the local geometry of a weapon template centered on the card's location
+    using explicit board-unit dimensions (1 board unit = BOARD_UNIT_MM = 40.0 mm):
+      - Circle: radius 1 unit (40 mm)
+      - Large Circle: radius 2 units (80 mm)
+      - Line: length 1 unit (40 mm), width 0.2 units (8 mm, nominal)
+      - Prongs: two Lines (length 1, width 0.2) spaced 1 unit (40 mm) apart
+      - Bar: width 2 units (80 mm), nominal depth 0.2 units (8 mm)
     """
     ox, oy = offset
-    tname = (template_name or "Line").strip()
+    canon = normalize_weapon_template_name(template_name)
 
-    if "Large Circle" in tname:
-        radius = 30.0
-        # Polygon approximation of circle for SAT collision checks
+    if canon == "Large Circle":
+        radius = WEAPON_TEMPLATE_SPECS["Large Circle"]["radius_units"] * BOARD_UNIT_MM
         pts = []
-        for i in range(16):
-            ang = math.radians(i * (360.0 / 16.0))
+        for i in range(24):
+            ang = math.radians(i * (360.0 / 24.0))
             pts.append((ox + radius * math.sin(ang), oy - radius * math.cos(ang)))
         # Active area is forward perimeter arc (from -90 deg to +90 deg relative to heading)
         active_pts = []
-        for i in range(9):
-            ang = math.radians(-90.0 + i * 22.5)
+        for i in range(13):
+            ang = math.radians(-90.0 + i * 15.0)
             active_pts.append((ox + radius * math.sin(ang), oy - radius * math.cos(ang)))
         active_pts.append((ox, oy))
         return {
             "type": "circle",
+            "template": canon,
             "center": (ox, oy),
             "radius": radius,
             "polygon": pts,
+            "polygons": [pts],
             "active_polygon": active_pts,
             "active_polygons": [active_pts],
         }
 
-    elif "Circle" in tname:
-        radius = 22.0
+    elif canon == "Circle":
+        radius = WEAPON_TEMPLATE_SPECS["Circle"]["radius_units"] * BOARD_UNIT_MM
         pts = []
-        for i in range(16):
-            ang = math.radians(i * (360.0 / 16.0))
+        for i in range(24):
+            ang = math.radians(i * (360.0 / 24.0))
             pts.append((ox + radius * math.sin(ang), oy - radius * math.cos(ang)))
         active_pts = []
-        for i in range(9):
-            ang = math.radians(-90.0 + i * 22.5)
+        for i in range(13):
+            ang = math.radians(-90.0 + i * 15.0)
             active_pts.append((ox + radius * math.sin(ang), oy - radius * math.cos(ang)))
         active_pts.append((ox, oy))
         return {
             "type": "circle",
+            "template": canon,
             "center": (ox, oy),
             "radius": radius,
             "polygon": pts,
+            "polygons": [pts],
             "active_polygon": active_pts,
             "active_polygons": [active_pts],
         }
 
-    elif "Bar" in tname:
-        # Horizontal beater bar across width
-        w = 48.0
-        h = 12.0
+    elif canon == "Bar":
+        # Horizontal bar: 2.0 units wide x 0.2 units nominal depth, centered at (ox, oy)
+        w = WEAPON_TEMPLATE_SPECS["Bar"]["width_units"] * BOARD_UNIT_MM
+        h = WEAPON_TEMPLATE_SPECS["Bar"]["depth_units"] * BOARD_UNIT_MM
         half_w = w / 2.0
         half_h = h / 2.0
         poly = [
@@ -289,75 +366,81 @@ def get_weapon_template_geometry(
         ]
         return {
             "type": "polygon",
+            "template": canon,
             "center": (ox, oy),
             "polygon": poly,
+            "polygons": [poly],
             "active_polygon": active_poly,
             "active_polygons": [active_poly],
         }
 
-    elif "Prongs" in tname:
-        # Forks or claw prongs
-        poly = [
-            (ox - 24.0, oy - 28.0),
-            (ox - 12.0, oy - 28.0),
-            (ox - 12.0, oy - 10.0),
-            (ox + 12.0, oy - 10.0),
-            (ox + 12.0, oy - 28.0),
-            (ox + 24.0, oy - 28.0),
-            (ox + 24.0, oy + 6.0),
-            (ox - 24.0, oy + 6.0),
+    elif canon == "Prongs":
+        # Two Lines (length 1.0 unit, width 0.2 units) spaced 1.0 unit apart, centered at (ox, oy)
+        spec = WEAPON_TEMPLATE_SPECS["Prongs"]
+        half_w = (spec["width_units"] * BOARD_UNIT_MM) / 2.0
+        half_l = (spec["length_units"] * BOARD_UNIT_MM) / 2.0
+        half_spacing = (spec["spacing_units"] * BOARD_UNIT_MM) / 2.0
+
+        cx_l = ox - half_spacing
+        cx_r = ox + half_spacing
+        prong_left = [
+            (cx_l - half_w, oy - half_l),
+            (cx_l + half_w, oy - half_l),
+            (cx_l + half_w, oy + half_l),
+            (cx_l - half_w, oy + half_l),
         ]
+        prong_right = [
+            (cx_r - half_w, oy - half_l),
+            (cx_r + half_w, oy - half_l),
+            (cx_r + half_w, oy + half_l),
+            (cx_r - half_w, oy + half_l),
+        ]
+        # Active zone is front half of each prong
         active_prong_left = [
-            (ox - 24.0, oy - 28.0),
-            (ox - 12.0, oy - 28.0),
-            (ox - 12.0, oy - 16.0),
-            (ox - 24.0, oy - 16.0),
+            (cx_l - half_w, oy - half_l),
+            (cx_l + half_w, oy - half_l),
+            (cx_l + half_w, oy),
+            (cx_l - half_w, oy),
         ]
         active_prong_right = [
-            (ox + 12.0, oy - 28.0),
-            (ox + 24.0, oy - 28.0),
-            (ox + 24.0, oy - 16.0),
-            (ox + 12.0, oy - 16.0),
-        ]
-        active_poly = [
-            (ox - 24.0, oy - 28.0),
-            (ox - 12.0, oy - 28.0),
-            (ox - 12.0, oy - 16.0),
-            (ox - 24.0, oy - 16.0),
-            (ox + 12.0, oy - 28.0),
-            (ox + 24.0, oy - 28.0),
-            (ox + 24.0, oy - 16.0),
-            (ox + 12.0, oy - 16.0),
+            (cx_r - half_w, oy - half_l),
+            (cx_r + half_w, oy - half_l),
+            (cx_r + half_w, oy),
+            (cx_r - half_w, oy),
         ]
         return {
-            "type": "polygon",
+            "type": "multi_polygon",
+            "template": canon,
             "center": (ox, oy),
-            "polygon": poly,
-            "active_polygon": active_poly,
+            "polygon": prong_left,
+            "polygons": [prong_left, prong_right],
+            "active_polygon": active_prong_left,
             "active_polygons": [active_prong_left, active_prong_right],
         }
 
     else:
-        # Default: Line (Vertical Spinner / Lifter)
-        w = 8.0
-        h = 32.0
-        half_w = w / 2.0
+        # Line: length 1.0 unit (40 mm), width 0.2 units (8 mm, nominal), centered at (ox, oy)
+        spec = WEAPON_TEMPLATE_SPECS["Line"]
+        half_w = (spec["width_units"] * BOARD_UNIT_MM) / 2.0
+        half_l = (spec["length_units"] * BOARD_UNIT_MM) / 2.0
         poly = [
-            (ox - half_w, oy - 24.0),
-            (ox + half_w, oy - 24.0),
-            (ox + half_w, oy + 8.0),
-            (ox - half_w, oy + 8.0),
+            (ox - half_w, oy - half_l),
+            (ox + half_w, oy - half_l),
+            (ox + half_w, oy + half_l),
+            (ox - half_w, oy + half_l),
         ]
         active_poly = [
-            (ox - half_w, oy - 24.0),
-            (ox + half_w, oy - 24.0),
-            (ox + half_w, oy - 10.0),
-            (ox - half_w, oy - 10.0),
+            (ox - half_w, oy - half_l),
+            (ox + half_w, oy - half_l),
+            (ox + half_w, oy),
+            (ox - half_w, oy),
         ]
         return {
             "type": "polygon",
+            "template": canon,
             "center": (ox, oy),
             "polygon": poly,
+            "polygons": [poly],
             "active_polygon": active_poly,
             "active_polygons": [active_poly],
         }
@@ -443,3 +526,254 @@ def point_in_polygon(px: float, py: float, poly: List[Tuple[float, float]]) -> b
                         inside = not inside
         p1x, p1y = p2x, p2y
     return inside
+
+
+def _rotate_local_point(
+    pt: Tuple[float, float], center: Tuple[float, float], angle_deg: float
+) -> Tuple[float, float]:
+    """Rotates a 2D point around center by angle_deg (clockwise in y-down coords)."""
+    if abs(angle_deg % 360.0) < 1e-6:
+        return pt
+    rad = math.radians(angle_deg)
+    cos_t = math.cos(rad)
+    sin_t = math.sin(rad)
+    dx = pt[0] - center[0]
+    dy = pt[1] - center[1]
+    return (center[0] + dx * cos_t - dy * sin_t, center[1] + dx * sin_t + dy * cos_t)
+
+
+def _point_segment_distance(
+    px: float, py: float, x1: float, y1: float, x2: float, y2: float
+) -> float:
+    vx, vy = x2 - x1, y2 - y1
+    seg_len_sq = vx * vx + vy * vy
+    if seg_len_sq < 1e-12:
+        return math.hypot(px - x1, py - y1)
+    t = max(0.0, min(1.0, ((px - x1) * vx + (py - y1) * vy) / seg_len_sq))
+    return math.hypot(px - (x1 + t * vx), py - (y1 + t * vy))
+
+
+def _point_in_or_on_polygon(
+    px: float, py: float, poly: List[Tuple[float, float]], eps: float = 1e-4
+) -> bool:
+    if point_in_polygon(px, py, poly):
+        return True
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if _point_segment_distance(px, py, x1, y1, x2, y2) <= eps:
+            return True
+    return False
+
+
+def _convex_polygons_overlap(
+    poly1: List[Tuple[float, float]], poly2: List[Tuple[float, float]], eps: float = 1e-4
+) -> bool:
+    """SAT overlap test for convex polygons (excludes bare boundary touching within eps)."""
+    for poly in (poly1, poly2):
+        n = len(poly)
+        for i in range(n):
+            p1 = poly[i]
+            p2 = poly[(i + 1) % n]
+            edge = (p2[0] - p1[0], p2[1] - p1[1])
+            axis = (-edge[1], edge[0])
+            mag = math.hypot(axis[0], axis[1])
+            if mag < 1e-9:
+                continue
+            axis = (axis[0] / mag, axis[1] / mag)
+            proj1 = [p[0] * axis[0] + p[1] * axis[1] for p in poly1]
+            proj2 = [p[0] * axis[0] + p[1] * axis[1] for p in poly2]
+            if max(proj1) <= min(proj2) + eps or max(proj2) <= min(proj1) + eps:
+                return False
+    return True
+
+
+def _circle_polygon_overlap(
+    cx: float, cy: float, radius: float, poly: List[Tuple[float, float]], eps: float = 1e-4
+) -> bool:
+    if point_in_polygon(cx, cy, poly):
+        return True
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if _point_segment_distance(cx, cy, x1, y1, x2, y2) < radius - eps:
+            return True
+    return False
+
+
+def _weapon_templates_overlap(
+    geom1: Dict[str, Any], rot1: float, geom2: Dict[str, Any], rot2: float, eps: float = 1e-4
+) -> bool:
+    """Tests whether two weapon templates overlap in local miniature space."""
+    is_c1 = geom1.get("type") == "circle"
+    is_c2 = geom2.get("type") == "circle"
+
+    if is_c1 and is_c2:
+        c1, c2 = geom1["center"], geom2["center"]
+        return math.hypot(c1[0] - c2[0], c1[1] - c2[1]) < (geom1["radius"] + geom2["radius"] - eps)
+
+    polys1 = [
+        [_rotate_local_point(p, geom1["center"], rot1) for p in poly]
+        for poly in geom1.get("polygons", [geom1["polygon"]])
+    ]
+    polys2 = [
+        [_rotate_local_point(p, geom2["center"], rot2) for p in poly]
+        for poly in geom2.get("polygons", [geom2["polygon"]])
+    ]
+
+    if is_c1:
+        cx, cy = geom1["center"]
+        r = geom1["radius"]
+        return any(_circle_polygon_overlap(cx, cy, r, p2, eps=eps) for p2 in polys2)
+
+    if is_c2:
+        cx, cy = geom2["center"]
+        r = geom2["radius"]
+        return any(_circle_polygon_overlap(cx, cy, r, p1, eps=eps) for p1 in polys1)
+
+    for p1 in polys1:
+        for p2 in polys2:
+            if _convex_polygons_overlap(p1, p2, eps=eps):
+                return True
+    return False
+
+
+def _point_in_weapon_template(
+    pt: Tuple[float, float], geom: Dict[str, Any], rot: float, eps: float = 1e-4
+) -> bool:
+    """Tests whether a card center point lies within a weapon template in local miniature space."""
+    px, py = pt
+    if geom.get("type") == "circle":
+        cx, cy = geom["center"]
+        return math.hypot(px - cx, py - cy) <= geom["radius"] + eps
+
+    center = geom["center"]
+    for poly in geom.get("polygons", [geom["polygon"]]):
+        rot_poly = [_rotate_local_point(p, center, rot) for p in poly]
+        if _point_in_or_on_polygon(px, py, rot_poly, eps=eps):
+            return True
+    return False
+
+
+def validate_weapon_template_clearance(
+    placed_cards: List[Any],
+    chassis_template: str = "Square",
+    by_name: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Enforces the weapon template clearance rule using card centers only:
+      1. Weapon templates may not overlap each other.
+      2. A weapon template must not pass through the card center of any invertible
+         drive component or any other component with the Self-right keyword.
+
+    Accepts either placed-card dicts (from parse_robot_csv / Builder) or
+    ComponentHealth objects (from RobotState.components.values()).
+    Returns a list of violation dicts (empty if valid).
+    """
+    entries: List[Dict[str, Any]] = []
+    for idx, item in enumerate(placed_cards or []):
+        if isinstance(item, dict):
+            cid = str(item.get("id", idx + 1))
+            cname = str(item.get("card") or item.get("name") or "")
+            cdata = item.get("card_data") or item.get("cardData") or (by_name.get(cname, {}) if by_name else {})
+            ctype = str(cdata.get("type") or item.get("card_type") or "component").lower()
+            kw = str(cdata.get("keywords") or item.get("keywords") or "")
+            outputs = str(cdata.get("outputs") or item.get("outputs") or "")
+            wtpl = str(cdata.get("template") or item.get("template") or "")
+            x = float(item.get("x", 0.0))
+            y = float(item.get("y", 0.0))
+            rot = int(item.get("rotation", 0)) % 360
+        else:
+            cid = str(getattr(item, "id", idx + 1))
+            cname = str(getattr(item, "name", ""))
+            ctype = str(getattr(item, "card_type", "component")).lower()
+            kw = str(getattr(item, "keywords", ""))
+            outputs = str(getattr(item, "outputs", ""))
+            wtpl = str(getattr(item, "template", ""))
+            x = float(getattr(item, "x", 0.0))
+            y = float(getattr(item, "y", 0.0))
+            rot = int(getattr(item, "rotation", 0)) % 360
+
+        cw = 64.0 if rot in (90, 270) else 44.0
+        ch = 44.0 if rot in (90, 270) else 64.0
+        offset = card_to_miniature_offset(x, y, cw, ch, chassis_template)
+        entries.append({
+            "id": cid,
+            "name": cname,
+            "type": ctype,
+            "keywords": kw,
+            "outputs": outputs,
+            "template": normalize_weapon_template_name(wtpl) if ctype == "weapon" else "",
+            "offset": offset,
+            "rotation": rot,
+        })
+
+    weapons = [e for e in entries if e["type"] == "weapon"]
+    weapon_geoms = [
+        (w, get_weapon_template_geometry(w["template"], w["offset"]))
+        for w in weapons
+    ]
+
+    violations: List[Dict[str, Any]] = []
+
+    # 1. Weapon templates may not overlap each other
+    for i in range(len(weapon_geoms)):
+        w1, g1 = weapon_geoms[i]
+        for j in range(i + 1, len(weapon_geoms)):
+            w2, g2 = weapon_geoms[j]
+            if _weapon_templates_overlap(g1, w1["rotation"], g2, w2["rotation"]):
+                violations.append({
+                    "kind": "weapon_overlap",
+                    "weapon_id": w1["id"],
+                    "weapon_name": w1["name"],
+                    "weapon_template": w1["template"],
+                    "other_id": w2["id"],
+                    "other_name": w2["name"],
+                    "message": (
+                        f"Weapon template overlap: {w1['name']} (#{w1['id']}, {w1['template']}) "
+                        f"overlaps {w2['name']} (#{w2['id']}, {w2['template']})"
+                    ),
+                })
+
+    # 2. Weapon template must not pass through card center of invertible drive or another self-right component
+    for w, geom in weapon_geoms:
+        for other in entries:
+            if other["id"] == w["id"]:
+                continue
+            kw_low = other["keywords"].lower()
+            out_up = other["outputs"].upper()
+            is_inv_drive = ("invertible" in kw_low) and ("D" in out_up or "M" in out_up)
+            is_self_right = "self-right" in kw_low
+            if not (is_inv_drive or is_self_right):
+                continue
+
+            if _point_in_weapon_template(other["offset"], geom, w["rotation"]):
+                reasons = []
+                if is_inv_drive:
+                    reasons.append("invertible drive")
+                if is_self_right:
+                    reasons.append("self-right")
+                reason_str = " / ".join(reasons)
+                dist_mm = math.hypot(
+                    other["offset"][0] - w["offset"][0],
+                    other["offset"][1] - w["offset"][1],
+                )
+                violations.append({
+                    "kind": "clearance",
+                    "reasons": reasons,
+                    "weapon_id": w["id"],
+                    "weapon_name": w["name"],
+                    "weapon_template": w["template"],
+                    "other_id": other["id"],
+                    "other_name": other["name"],
+                    "distance_units": round(dist_mm / BOARD_UNIT_MM, 2),
+                    "message": (
+                        f"Weapon template clearance violation: {w['name']} (#{w['id']}, {w['template']}) "
+                        f"covers {other['name']} (#{other['id']}, {reason_str}) center "
+                        f"({dist_mm / BOARD_UNIT_MM:.2f} board units away)"
+                    ),
+                })
+
+    return violations

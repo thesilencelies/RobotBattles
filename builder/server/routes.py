@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Mapping, Optional
 from urllib.parse import unquote
 
+from playtest.engine.field import WEAPON_TEMPLATE_SPECS, validate_weapon_template_clearance
 from .chassis_sheets import generate_chassis_svg, get_chassis_definitions
 from .data import (
     CARD_IMAGES_DIR,
@@ -118,6 +119,12 @@ class Router:
         except UnicodeDecodeError:
             raise HttpError(400, "Invalid UTF-8 in CSV body")
         parsed = parse_robot_csv(csv_text)
+        chassis_tpl = (parsed.get("chassis") or {}).get("template", "Square")
+        parsed["weapon_clearance_violations"] = validate_weapon_template_clearance(
+            parsed.get("placed_cards", []),
+            chassis_tpl,
+            by_name=load_all_cards()["by_name"],
+        )
         return Response.json(parsed)
 
     def _api_serialize_robot(self, query: Mapping[str, str], body: bytes) -> Response:
@@ -190,6 +197,19 @@ class Router:
                 csv_text = body.decode("utf-8")
         except Exception as exc:
             raise HttpError(400, f"Cannot parse robot data: {exc}")
+
+        parsed = parse_robot_csv(csv_text)
+        chassis_tpl = (parsed.get("chassis") or {}).get("template", "Square")
+        violations = validate_weapon_template_clearance(
+            parsed.get("placed_cards", []),
+            chassis_tpl,
+            by_name=load_all_cards()["by_name"],
+        )
+        if violations:
+            raise HttpError(
+                400,
+                "Weapon template clearance violation: " + "; ".join(v["message"] for v in violations),
+            )
 
         path = write_saved_robot(name, csv_text)
         return Response.json({

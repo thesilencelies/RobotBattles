@@ -34,7 +34,12 @@ from .combat import (
     resolve_weapon_wall_contact,
     start_of_turn_spin_up,
 )
-from .field import AUTOMATON_START_POSE, PLAYER_START_POSE, get_chassis_grid_cells
+from .field import (
+    AUTOMATON_START_POSE,
+    PLAYER_START_POSE,
+    get_chassis_grid_cells,
+    validate_weapon_template_clearance,
+)
 from .movement import (
     CURVE_CONFIGS,
     DRIVE_UNIT_MM,
@@ -251,6 +256,14 @@ def create_match(
         start_pose=PLAYER_START_POSE,
         catalog=catalog,
     )
+    p_violations = validate_weapon_template_clearance(
+        list(player_robot.components.values()),
+        player_robot.chassis_template,
+    )
+    if p_violations:
+        raise ValueError(
+            f"Invalid robot '{player_robot.name}': " + "; ".join(v["message"] for v in p_violations)
+        )
 
     # Load automaton CSV
     auto_csv = read_saved_robot(automaton_name)
@@ -266,6 +279,14 @@ def create_match(
         start_pose=AUTOMATON_START_POSE,
         catalog=catalog,
     )
+    a_violations = validate_weapon_template_clearance(
+        list(auto_robot.components.values()),
+        auto_robot.chassis_template,
+    )
+    if a_violations:
+        raise ValueError(
+            f"Invalid automaton '{auto_robot.name}': " + "; ".join(v["message"] for v in a_violations)
+        )
 
     # Start of Turn (Round 1) Spin Up
     p_spin_logs = start_of_turn_spin_up(player_robot)

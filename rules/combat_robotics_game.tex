@@ -346,7 +346,15 @@ The chassis determines the model used for play, and all components must be withi
 A card is considered connected to any other card it is touching. Cards may overlap, but each card must be clearly visible.
 
 Weapon templates are placed on the model centered on the location of the card. Weapon templates may not overlap each other,
-and they must not pass through a location that corresponds to an invertible drive component or another component with self-right.
+and they must not pass through a card center that corresponds to an invertible drive component or another component with self-right.
+Each weapon template has an explicit size measured in arena board units (1 grid tile = 1 board unit), centered on the weapon card's center:
+\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]
+  \item \textbf{Circle:} radius 1 board unit.
+  \item \textbf{Large Circle:} radius 2 board units.
+  \item \textbf{Line:} length 1 board unit, width 0.2 board units (nominal).
+  \item \textbf{Prongs:} two lines (length 1, nominal width 0.2) spaced 1 board unit apart.
+  \item \textbf{Bar:} width 2 board units (nominal depth 0.2 board units).
+\end{itemize}
 
 You may submit up to two robots (e.g., clusterbots); the total weight across all robots must be within the weight limit.
 A clusterbot team is knocked out only when both robots are knocked out.

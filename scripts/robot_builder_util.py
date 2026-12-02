@@ -28,6 +28,7 @@ from builder.server.data import (
     serialize_robot_csv,
 )
 from playtest.engine.combat import refresh_robot_drive_and_power
+from playtest.engine.field import validate_weapon_template_clearance
 from playtest.engine.match import build_robot_state
 from playtest.engine.types import RobotState
 
@@ -191,6 +192,14 @@ def build_and_validate_robot(
             errors.append(
                 f"Component '{comp.name}' (#{comp.id}) requires '{reqs}' but is inactive (insufficient or disconnected supply)."
             )
+
+    # Check weapon template overlap and card-center clearance (invertible drive / other self-right)
+    clearance_violations = validate_weapon_template_clearance(
+        list(state.components.values()),
+        chassis_tpl,
+    )
+    for v in clearance_violations:
+        errors.append(v["message"])
 
     is_valid = len(errors) == 0
     return is_valid, errors, csv_text, state

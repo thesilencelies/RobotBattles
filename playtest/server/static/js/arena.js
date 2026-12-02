@@ -1369,13 +1369,14 @@ export class ArenaRenderer {
 
   _appendWeaponOverlay(parentG, weaponComp, chassisTemplate = "Square") {
     const wName = weaponComp.name || "";
-    const wKeywords = weaponComp.keywords || "";
     const wTemplate = weaponComp.template || (wName.includes("Spinner") ? "Circle" : "Bar");
 
+    const BOARD_UNIT_MM = 40.0;
     const MAT_CENTER_X = 210.0;
     const tname = (chassisTemplate || (parentG && parentG.dataset.template) || "Square").toLowerCase();
-    const MAT_CENTER_Y = (tname === "triangle") ? 225.0 : 150.0;
-    const MAT_TO_MINI_SCALE = 0.273;
+    const originY = (tname === "triangle") ? 225.0 : 150.0;
+    const scaleX = (tname === "wide") ? (192.0 / 396.0) : 0.273;
+    const scaleY = (tname === "wide") ? (36.0 / 170.0) : 0.273;
 
     const rot = Number(weaponComp.rotation) || 0;
     const cardW = (rot === 90 || rot === 270) ? 64.0 : 44.0;
@@ -1384,8 +1385,8 @@ export class ArenaRenderer {
     const rawY = Number(weaponComp.y);
     const cardCx = (Number.isFinite(rawX) ? rawX : 100.0) + cardW / 2.0;
     const cardCy = (Number.isFinite(rawY) ? rawY : 100.0) + cardH / 2.0;
-    const lx = (cardCx - MAT_CENTER_X) * MAT_TO_MINI_SCALE;
-    const ly = (cardCy - MAT_CENTER_Y) * MAT_TO_MINI_SCALE;
+    const lx = (cardCx - MAT_CENTER_X) * scaleX;
+    const ly = (cardCy - originY) * scaleY;
 
     const wg = document.createElementNS("http://www.w3.org/2000/svg", "g");
     wg.setAttribute("class", "miniature-weapon");
@@ -1397,16 +1398,16 @@ export class ArenaRenderer {
     const spinCount = weaponComp.spin_counters || 0;
 
     if (wTemplate.includes("Circle") || (!weaponComp.template && (wName.includes("Spinner") || wName.includes("Blade") || wName.includes("Disc")))) {
-      // Circle spinner template: centered on equivalent card location
+      // Circle (radius 1 unit = 40mm) / Large Circle (radius 2 units = 80mm) centered on card center
       const isLargeCircle = wTemplate.toLowerCase().includes("large") || wName.includes("Bloodsport");
-      const radius = isLargeCircle ? 30 : 22;
+      const radius = isLargeCircle ? (2.0 * BOARD_UNIT_MM) : (1.0 * BOARD_UNIT_MM);
       const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       circle.setAttribute("cx", lx);
       circle.setAttribute("cy", ly);
       circle.setAttribute("r", radius);
-      circle.setAttribute("fill", isLargeCircle ? "rgba(239, 68, 68, 0.24)" : "rgba(239, 68, 68, 0.2)");
+      circle.setAttribute("fill", isLargeCircle ? "rgba(239, 68, 68, 0.16)" : "rgba(239, 68, 68, 0.18)");
       circle.setAttribute("stroke", "#ef4444");
-      circle.setAttribute("stroke-width", "2.5");
+      circle.setAttribute("stroke-width", "2.2");
       circle.setAttribute("stroke-dasharray", "6,3");
       wg.appendChild(circle);
 
@@ -1414,9 +1415,9 @@ export class ArenaRenderer {
         const innerRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         innerRing.setAttribute("cx", lx);
         innerRing.setAttribute("cy", ly);
-        innerRing.setAttribute("r", "18");
+        innerRing.setAttribute("r", `${BOARD_UNIT_MM}`);
         innerRing.setAttribute("fill", "none");
-        innerRing.setAttribute("stroke", "rgba(239, 68, 68, 0.5)");
+        innerRing.setAttribute("stroke", "rgba(239, 68, 68, 0.45)");
         innerRing.setAttribute("stroke-width", "1.2");
         innerRing.setAttribute("stroke-dasharray", "3,3");
         wg.appendChild(innerRing);
@@ -1456,38 +1457,37 @@ export class ArenaRenderer {
       }
 
     } else if (wTemplate.includes("Prongs") || (!weaponComp.template && (wName.includes("Scythe") || wName.includes("Claw")))) {
-      // Dual prongs template centered around lx, ly
-      const prongL = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      prongL.setAttribute("x1", `${lx - 16}`);
-      prongL.setAttribute("y1", `${ly + 6}`);
-      prongL.setAttribute("x2", `${lx - 16}`);
-      prongL.setAttribute("y2", `${ly - 24}`);
-      prongL.setAttribute("stroke", "#ef4444");
-      prongL.setAttribute("stroke-width", "3.5");
-      prongL.setAttribute("stroke-linecap", "round");
-      wg.appendChild(prongL);
-
-      const prongR = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      prongR.setAttribute("x1", `${lx + 16}`);
-      prongR.setAttribute("y1", `${ly + 6}`);
-      prongR.setAttribute("x2", `${lx + 16}`);
-      prongR.setAttribute("y2", `${ly - 24}`);
-      prongR.setAttribute("stroke", "#ef4444");
-      prongR.setAttribute("stroke-width", "3.5");
-      prongR.setAttribute("stroke-linecap", "round");
-      wg.appendChild(prongR);
+      // Prongs: two Lines (length 1.0u = 40mm, width 0.2u = 8mm) spaced 1.0u (40mm) apart, centered on (lx, ly)
+      const halfL = (1.0 * BOARD_UNIT_MM) / 2.0; // 20mm
+      const halfW = (0.2 * BOARD_UNIT_MM) / 2.0; // 4mm
+      const halfSpan = (1.0 * BOARD_UNIT_MM) / 2.0; // 20mm
+      for (const sx of [lx - halfSpan, lx + halfSpan]) {
+        const prong = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        prong.setAttribute("x", `${sx - halfW}`);
+        prong.setAttribute("y", `${ly - halfL}`);
+        prong.setAttribute("width", `${halfW * 2}`);
+        prong.setAttribute("height", `${halfL * 2}`);
+        prong.setAttribute("rx", "2");
+        prong.setAttribute("fill", "rgba(239, 68, 68, 0.45)");
+        prong.setAttribute("stroke", "#ef4444");
+        prong.setAttribute("stroke-width", "1.6");
+        wg.appendChild(prong);
+      }
 
     } else if (wTemplate.includes("Line") || (!weaponComp.template && wName.includes("Vertical"))) {
-      // Single line drum / vertical spinner centered at lx, ly
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      line.setAttribute("x1", `${lx}`);
-      line.setAttribute("y1", `${ly + 10}`);
-      line.setAttribute("x2", `${lx}`);
-      line.setAttribute("y2", `${ly - 22}`);
-      line.setAttribute("stroke", "#ef4444");
-      line.setAttribute("stroke-width", "4.5");
-      line.setAttribute("stroke-linecap", "round");
-      wg.appendChild(line);
+      // Line: length 1.0u (40mm), nominal width 0.2u (8mm), centered at (lx, ly)
+      const halfL = (1.0 * BOARD_UNIT_MM) / 2.0; // 20mm
+      const halfW = (0.2 * BOARD_UNIT_MM) / 2.0; // 4mm
+      const lineRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      lineRect.setAttribute("x", `${lx - halfW}`);
+      lineRect.setAttribute("y", `${ly - halfL}`);
+      lineRect.setAttribute("width", `${halfW * 2}`);
+      lineRect.setAttribute("height", `${halfL * 2}`);
+      lineRect.setAttribute("rx", "2");
+      lineRect.setAttribute("fill", "rgba(239, 68, 68, 0.45)");
+      lineRect.setAttribute("stroke", "#ef4444");
+      lineRect.setAttribute("stroke-width", "1.8");
+      wg.appendChild(lineRect);
 
       if (spinCount > 0) {
         const sBadge = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -1509,16 +1509,18 @@ export class ArenaRenderer {
       }
 
     } else {
-      // Bar template (Lifter / Beater Bar) centered at lx, ly
+      // Bar: width 2.0u (80mm), nominal depth 0.2u (8mm), centered at (lx, ly)
+      const halfW = (2.0 * BOARD_UNIT_MM) / 2.0; // 40mm
+      const halfH = (0.2 * BOARD_UNIT_MM) / 2.0; // 4mm
       const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      bar.setAttribute("x", `${lx - 24}`);
-      bar.setAttribute("y", `${ly - 8}`);
-      bar.setAttribute("width", "48");
-      bar.setAttribute("height", "14");
+      bar.setAttribute("x", `${lx - halfW}`);
+      bar.setAttribute("y", `${ly - halfH}`);
+      bar.setAttribute("width", `${halfW * 2}`);
+      bar.setAttribute("height", `${halfH * 2}`);
       bar.setAttribute("rx", "2");
       bar.setAttribute("fill", "rgba(239, 68, 68, 0.4)");
       bar.setAttribute("stroke", "#ef4444");
-      bar.setAttribute("stroke-width", "2");
+      bar.setAttribute("stroke-width", "1.8");
       wg.appendChild(bar);
 
       if (spinCount > 0) {

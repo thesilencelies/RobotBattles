@@ -7,6 +7,196 @@ export const CARD_HEIGHT_MM = 64.0;
 export const A3_WIDTH_MM = 420.0;
 export const A3_HEIGHT_MM = 297.0;
 
+// Arena board-unit and miniature mapping constants (mirrors playtest/engine/field.py)
+export const BOARD_UNIT_MM = 40.0;
+export const MAT_CENTER_X = 210.0;
+export const MAT_CENTER_Y = 150.0;
+export const MAT_TO_MINI_SCALE = 0.273;
+export const WIDE_MAT_TO_MINI_SCALE_X = 192.0 / 396.0;
+export const WIDE_MAT_TO_MINI_SCALE_Y = 36.0 / 170.0;
+
+export function getMatToMiniScales(chassisTemplate = "Square") {
+  const t = String(chassisTemplate || "Square").toLowerCase();
+  if (t === "triangle") {
+    return { originY: 225.0, scaleX: MAT_TO_MINI_SCALE, scaleY: MAT_TO_MINI_SCALE };
+  }
+  if (t === "wide") {
+    return { originY: MAT_CENTER_Y, scaleX: WIDE_MAT_TO_MINI_SCALE_X, scaleY: WIDE_MAT_TO_MINI_SCALE_Y };
+  }
+  return { originY: MAT_CENTER_Y, scaleX: MAT_TO_MINI_SCALE, scaleY: MAT_TO_MINI_SCALE };
+}
+
+export function normalizeWeaponTemplateName(templateName = "Line") {
+  const t = String(templateName || "Line").trim();
+  if (t.includes("Large Circle")) return "Large Circle";
+  if (t.includes("Circle")) return "Circle";
+  if (t.includes("Bar")) return "Bar";
+  if (t.includes("Prongs")) return "Prongs";
+  return "Line";
+}
+
+export function rotateLocalPoint(pt, center, angleDeg) {
+  const norm = ((angleDeg % 360) + 360) % 360;
+  if (norm === 0) return pt;
+  const rad = (norm * Math.PI) / 180.0;
+  const cosT = Math.cos(rad);
+  const sinT = Math.sin(rad);
+  const dx = pt[0] - center[0];
+  const dy = pt[1] - center[1];
+  return [center[0] + dx * cosT - dy * sinT, center[1] + dx * sinT + dy * cosT];
+}
+
+export function getWeaponTemplateGeometryMini(templateName, offset) {
+  const [ox, oy] = offset;
+  const canon = normalizeWeaponTemplateName(templateName);
+  if (canon === "Large Circle") {
+    return { type: "circle", template: canon, center: [ox, oy], radius: 2.0 * BOARD_UNIT_MM, polygons: [] };
+  }
+  if (canon === "Circle") {
+    return { type: "circle", template: canon, center: [ox, oy], radius: 1.0 * BOARD_UNIT_MM, polygons: [] };
+  }
+  if (canon === "Bar") {
+    const hw = (2.0 * BOARD_UNIT_MM) / 2.0; // 40mm
+    const hh = (0.2 * BOARD_UNIT_MM) / 2.0; // 4mm
+    const poly = [
+      [ox - hw, oy - hh],
+      [ox + hw, oy - hh],
+      [ox + hw, oy + hh],
+      [ox - hw, oy + hh],
+    ];
+    return { type: "polygon", template: canon, center: [ox, oy], radius: 0, polygons: [poly] };
+  }
+  if (canon === "Prongs") {
+    const hw = (0.2 * BOARD_UNIT_MM) / 2.0; // 4mm
+    const hl = (1.0 * BOARD_UNIT_MM) / 2.0; // 20mm
+    const hs = (1.0 * BOARD_UNIT_MM) / 2.0; // 20mm
+    const left = [
+      [ox - hs - hw, oy - hl],
+      [ox - hs + hw, oy - hl],
+      [ox - hs + hw, oy + hl],
+      [ox - hs - hw, oy + hl],
+    ];
+    const right = [
+      [ox + hs - hw, oy - hl],
+      [ox + hs + hw, oy - hl],
+      [ox + hs + hw, oy + hl],
+      [ox + hs - hw, oy + hl],
+    ];
+    return { type: "multi_polygon", template: canon, center: [ox, oy], radius: 0, polygons: [left, right] };
+  }
+  // Line: length 1.0u (40mm), width 0.2u (8mm)
+  const hw = (0.2 * BOARD_UNIT_MM) / 2.0;
+  const hl = (1.0 * BOARD_UNIT_MM) / 2.0;
+  const poly = [
+    [ox - hw, oy - hl],
+    [ox + hw, oy - hl],
+    [ox + hw, oy + hl],
+    [ox - hw, oy + hl],
+  ];
+  return { type: "polygon", template: canon, center: [ox, oy], radius: 0, polygons: [poly] };
+}
+
+function pointInPolygon(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const intersect = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function pointSegDist(px, py, x1, y1, x2, y2) {
+  const vx = x2 - x1, vy = y2 - y1;
+  const lenSq = vx * vx + vy * vy;
+  if (lenSq < 1e-12) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / lenSq));
+  return Math.hypot(px - (x1 + t * vx), py - (y1 + t * vy));
+}
+
+function pointInOrOnPoly(px, py, poly, eps = 1e-4) {
+  if (pointInPolygon(px, py, poly)) return true;
+  for (let i = 0; i < poly.length; i++) {
+    const [x1, y1] = poly[i];
+    const [x2, y2] = poly[(i + 1) % poly.length];
+    if (pointSegDist(px, py, x1, y1, x2, y2) <= eps) return true;
+  }
+  return false;
+}
+
+function convexPolysOverlap(poly1, poly2, eps = 1e-4) {
+  for (const poly of [poly1, poly2]) {
+    for (let i = 0; i < poly.length; i++) {
+      const p1 = poly[i];
+      const p2 = poly[(i + 1) % poly.length];
+      const edgeX = p2[0] - p1[0];
+      const edgeY = p2[1] - p1[1];
+      const mag = Math.hypot(-edgeY, edgeX);
+      if (mag < 1e-9) continue;
+      const ax = -edgeY / mag;
+      const ay = edgeX / mag;
+      let min1 = Infinity, max1 = -Infinity;
+      for (const p of poly1) {
+        const v = p[0] * ax + p[1] * ay;
+        if (v < min1) min1 = v;
+        if (v > max1) max1 = v;
+      }
+      let min2 = Infinity, max2 = -Infinity;
+      for (const p of poly2) {
+        const v = p[0] * ax + p[1] * ay;
+        if (v < min2) min2 = v;
+        if (v > max2) max2 = v;
+      }
+      if (max1 <= min2 + eps || max2 <= min1 + eps) return false;
+    }
+  }
+  return true;
+}
+
+function circlePolyOverlap(cx, cy, r, poly, eps = 1e-4) {
+  if (pointInPolygon(cx, cy, poly)) return true;
+  for (let i = 0; i < poly.length; i++) {
+    const [x1, y1] = poly[i];
+    const [x2, y2] = poly[(i + 1) % poly.length];
+    if (pointSegDist(cx, cy, x1, y1, x2, y2) < r - eps) return true;
+  }
+  return false;
+}
+
+function weaponTemplatesOverlap(g1, r1, g2, r2, eps = 1e-4) {
+  const isC1 = g1.type === "circle";
+  const isC2 = g2.type === "circle";
+  if (isC1 && isC2) {
+    return Math.hypot(g1.center[0] - g2.center[0], g1.center[1] - g2.center[1]) < g1.radius + g2.radius - eps;
+  }
+  const p1s = g1.polygons.map(poly => poly.map(p => rotateLocalPoint(p, g1.center, r1)));
+  const p2s = g2.polygons.map(poly => poly.map(p => rotateLocalPoint(p, g2.center, r2)));
+  if (isC1) {
+    return p2s.some(p2 => circlePolyOverlap(g1.center[0], g1.center[1], g1.radius, p2, eps));
+  }
+  if (isC2) {
+    return p1s.some(p1 => circlePolyOverlap(g2.center[0], g2.center[1], g2.radius, p1, eps));
+  }
+  for (const p1 of p1s) {
+    for (const p2 of p2s) {
+      if (convexPolysOverlap(p1, p2, eps)) return true;
+    }
+  }
+  return false;
+}
+
+function pointInWeaponTemplate(pt, geom, rot, eps = 1e-4) {
+  if (geom.type === "circle") {
+    return Math.hypot(pt[0] - geom.center[0], pt[1] - geom.center[1]) <= geom.radius + eps;
+  }
+  for (const poly of geom.polygons) {
+    const rotPoly = poly.map(p => rotateLocalPoint(p, geom.center, rot));
+    if (pointInOrOnPoly(pt[0], pt[1], rotPoly, eps)) return true;
+  }
+  return false;
+}
+
 class RobotState {
   constructor() {
     this.robotName = "Combat_Bot";
@@ -228,6 +418,94 @@ class RobotState {
       }
     }
     return conns;
+  }
+
+  getCardMiniCenter(card) {
+    const box = this.getCardBox(card);
+    const cx = box.xMin + box.width / 2.0;
+    const cy = box.yMin + box.height / 2.0;
+    const chassisTpl = (this.chassis && this.chassis.template) || "Square";
+    const { originY, scaleX, scaleY } = getMatToMiniScales(chassisTpl);
+    return [(cx - MAT_CENTER_X) * scaleX, (cy - originY) * scaleY];
+  }
+
+  getWeaponTemplateClearanceViolations() {
+    const entries = this.placedCards.map(card => {
+      const cd = card.cardData || {};
+      const type = String(cd.type || "").toLowerCase();
+      const offset = this.getCardMiniCenter(card);
+      return {
+        card,
+        id: card.id,
+        name: cd.name || "Card",
+        type,
+        keywords: String(cd.keywords || ""),
+        outputs: String(cd.outputs || ""),
+        template: type === "weapon" ? normalizeWeaponTemplateName(cd.template || "Line") : "",
+        offset,
+        rotation: ((Number(card.rotation) || 0) % 360 + 360) % 360,
+      };
+    });
+
+    const weapons = entries
+      .filter(e => e.type === "weapon")
+      .map(w => ({ w, geom: getWeaponTemplateGeometryMini(w.template, w.offset) }));
+
+    const violations = [];
+
+    // 1. Weapon template overlap
+    for (let i = 0; i < weapons.length; i++) {
+      const { w: w1, geom: g1 } = weapons[i];
+      for (let j = i + 1; j < weapons.length; j++) {
+        const { w: w2, geom: g2 } = weapons[j];
+        if (weaponTemplatesOverlap(g1, w1.rotation, g2, w2.rotation)) {
+          violations.push({
+            kind: "weapon_overlap",
+            weaponId: w1.id,
+            weaponName: w1.name,
+            weaponTemplate: w1.template,
+            otherId: w2.id,
+            otherName: w2.name,
+            message: `Weapon overlap: ${w1.name} (${w1.template}) overlaps ${w2.name} (${w2.template})`,
+          });
+        }
+      }
+    }
+
+    // 2. Invertible drive or other self-right card centers inside a weapon template
+    for (const { w, geom } of weapons) {
+      for (const other of entries) {
+        if (other.id === w.id) continue;
+        const kwLow = other.keywords.toLowerCase();
+        const outUp = other.outputs.toUpperCase();
+        const isInvDrive = kwLow.includes("invertible") && (outUp.includes("D") || outUp.includes("M"));
+        const isSelfRight = kwLow.includes("self-right");
+        if (!isInvDrive && !isSelfRight) continue;
+
+        if (pointInWeaponTemplate(other.offset, geom, w.rotation)) {
+          const reasons = [];
+          if (isInvDrive) reasons.push("invertible drive");
+          if (isSelfRight) reasons.push("self-right");
+          const distUnits = Math.hypot(
+            other.offset[0] - w.offset[0],
+            other.offset[1] - w.offset[1]
+          ) / BOARD_UNIT_MM;
+          violations.push({
+            kind: "clearance",
+            reasons,
+            weaponId: w.id,
+            weaponName: w.name,
+            weaponTemplate: w.template,
+            otherId: other.id,
+            otherName: other.name,
+            distanceUnits: Number(distUnits.toFixed(2)),
+            message: `${w.name} (${w.template}) covers ${other.name} (${reasons.join(" / ")}) center (${distUnits.toFixed(2)}u)`,
+          });
+        }
+      }
+    }
+
+    return violations;
   }
 
   getComputedStats() {

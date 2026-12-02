@@ -381,6 +381,10 @@
                 <span class="stat-label">Total Pool:</span>
                 <span id="stat-total-pool-val" class="stat-value">$0</span>
               </div>
+              <div id="clearance-warning-badge" class="stat-badge stat-warning hidden" title="Weapon template clearance violations">
+                <span class="stat-icon">⚠️</span>
+                <span id="clearance-warning-text" class="stat-value">0 clearance issues</span>
+              </div>
             </div>
           </header>
 
@@ -460,6 +464,9 @@
 
                 <!-- Placed Cards Layer -->
                 <g id="layer-cards"></g>
+
+                <!-- Weapon Template Clearance Overlay Layer -->
+                <g id="layer-weapon-templates" pointer-events="none"></g>
 
                 <!-- Selection & Drag Feedback Layer -->
                 <g id="layer-interaction"></g>

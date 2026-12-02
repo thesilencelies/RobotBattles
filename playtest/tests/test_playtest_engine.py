@@ -436,7 +436,7 @@ class TestPlaytestEngine(unittest.TestCase):
         geom = get_weapon_template_geometry("Circle", (lx, ly))
         self.assertAlmostEqual(geom["center"][0], lx)
         self.assertAlmostEqual(geom["center"][1], ly)
-        self.assertEqual(geom["radius"], 22.0)
+        self.assertEqual(geom["radius"], 40.0)
 
     def test_triangle_chassis_mat_and_miniature_alignment(self):
         """
@@ -996,7 +996,7 @@ class TestPlaytestEngine(unittest.TestCase):
         from playtest.engine.field import get_weapon_template_geometry
         geom = get_weapon_template_geometry("Large Circle", (5.0, -10.0))
         self.assertEqual(geom["type"], "circle")
-        self.assertEqual(geom["radius"], 30.0)
+        self.assertEqual(geom["radius"], 80.0)
         self.assertEqual(geom["center"], (5.0, -10.0))
 
     def test_defeat_rule_invert_and_self_right(self):
@@ -4049,6 +4049,146 @@ class TestPlaytestEngine(unittest.TestCase):
         with patch("playtest.engine.combat.random.randint", return_value=1):
             _execute_throw(wide, 7, (400.0, 360.0), round_num=2, logs=logs_front, hit_octant="Front")
         self.assertTrue(wide.is_inverted, "Front hit on Wide chassis uses base flip strength 4 and should flip on excess 6")
+
+    def test_explicit_weapon_template_board_unit_dimensions(self):
+        """Verifies all 5 weapon templates use exact explicit board-unit dimensions (1 unit = 40mm)."""
+        from playtest.engine.field import BOARD_UNIT_MM, get_weapon_template_geometry
+
+        self.assertEqual(BOARD_UNIT_MM, 40.0)
+
+        # Circle: radius 1 unit = 40mm
+        g_c = get_weapon_template_geometry("Circle", (0.0, 0.0))
+        self.assertEqual(g_c["radius"], 40.0)
+
+        # Large Circle: radius 2 units = 80mm
+        g_lc = get_weapon_template_geometry("Large Circle", (0.0, 0.0))
+        self.assertEqual(g_lc["radius"], 80.0)
+
+        # Line: length 1 unit (40mm), nominal width 0.2 units (8mm), centered
+        g_l = get_weapon_template_geometry("Line", (10.0, -20.0))
+        xs = [p[0] for p in g_l["polygon"]]
+        ys = [p[1] for p in g_l["polygon"]]
+        self.assertAlmostEqual(max(xs) - min(xs), 8.0)
+        self.assertAlmostEqual(max(ys) - min(ys), 40.0)
+        self.assertAlmostEqual((max(xs) + min(xs)) / 2.0, 10.0)
+        self.assertAlmostEqual((max(ys) + min(ys)) / 2.0, -20.0)
+
+        # Prongs: two Lines (40mm x 8mm) spaced 1 unit (40mm) apart, centered
+        g_p = get_weapon_template_geometry("Prongs", (0.0, 0.0))
+        self.assertEqual(len(g_p["polygons"]), 2)
+        p_left, p_right = g_p["polygons"]
+        cx_l = (min(p[0] for p in p_left) + max(p[0] for p in p_left)) / 2.0
+        cx_r = (min(p[0] for p in p_right) + max(p[0] for p in p_right)) / 2.0
+        self.assertAlmostEqual(cx_r - cx_l, 40.0)
+        self.assertAlmostEqual(max(p[0] for p in p_left) - min(p[0] for p in p_left), 8.0)
+        self.assertAlmostEqual(max(p[1] for p in p_left) - min(p[1] for p in p_left), 40.0)
+
+        # Bar: width 2 units (80mm), nominal depth 0.2 units (8mm), centered
+        g_b = get_weapon_template_geometry("Bar", (0.0, 0.0))
+        bxs = [p[0] for p in g_b["polygon"]]
+        bys = [p[1] for p in g_b["polygon"]]
+        self.assertAlmostEqual(max(bxs) - min(bxs), 80.0)
+        self.assertAlmostEqual(max(bys) - min(bys), 8.0)
+
+    def test_wide_chassis_proportional_mat_mapping(self):
+        """Wide chassis (5x1 units, 192x36mm miniature) maps proportionally from 396x170mm A3 mat."""
+        from playtest.engine.field import card_to_miniature_offset
+        from playtest.engine.collision import local_miniature_to_mat_point
+
+        # Card centered at far right edge of Wide sheet (x_center = 210 + 198 = 408) -> lx = +96mm (+2.4u)
+        lx, ly = card_to_miniature_offset(408.0 - 22.0, 150.0 - 32.0, 44.0, 64.0, "Wide")
+        self.assertAlmostEqual(lx, 96.0, places=2)
+        self.assertAlmostEqual(ly, 0.0, places=2)
+
+        # Card centered at top edge of Wide sheet (y_center = 65 -> dy = -85) -> ly = -18mm (-0.45u)
+        lx2, ly2 = card_to_miniature_offset(210.0 - 22.0, 65.0 - 32.0, 44.0, 64.0, "Wide")
+        self.assertAlmostEqual(lx2, 0.0, places=2)
+        self.assertAlmostEqual(ly2, -18.0, places=2)
+
+        # Exact round-trip inverse
+        mx, my = local_miniature_to_mat_point(lx, ly2, "Wide")
+        self.assertAlmostEqual(mx, 408.0, places=2)
+        self.assertAlmostEqual(my, 65.0, places=2)
+
+    def test_weapon_template_clearance_enforcement(self):
+        """Enforces weapon template non-overlap and card-center clearance for invertible drive & other self-right."""
+        import glob
+        from pathlib import Path
+        from builder.server.data import load_all_cards, parse_robot_csv
+        from playtest.engine.field import validate_weapon_template_clearance
+
+        by_name = load_all_cards()["by_name"]
+
+        # 1. Invertible drive center inside Circle (r=1u = 40mm) -> VIOLATION
+        bad_inv_csv = (
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Horizontal Spinner","chassis:190.0,-10.0,0",\n'
+            '3,"Snap Wheels","chassis:250.0,70.0,0",\n'
+        )
+        parsed = parse_robot_csv(bad_inv_csv)
+        viols = validate_weapon_template_clearance(parsed["placed_cards"], "Square", by_name=by_name)
+        self.assertEqual(len(viols), 1)
+        self.assertEqual(viols[0]["kind"], "clearance")
+        with self.assertRaises(ValueError):
+            create_match(bad_inv_csv, "Vyper_flipper", "Illegal Bot")
+
+        # 2. Non-invertible drive center inside Circle -> ALLOWED
+        ok_non_inv_csv = (
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Horizontal Spinner","chassis:190.0,-10.0,0",\n'
+            '3,"High Grip Tires","chassis:250.0,70.0,0",\n'
+        )
+        parsed_ok = parse_robot_csv(ok_non_inv_csv)
+        self.assertEqual(
+            len(validate_weapon_template_clearance(parsed_ok["placed_cards"], "Square", by_name=by_name)),
+            0,
+        )
+
+        # 3. Other Self-right component center inside Large Circle -> VIOLATION
+        bad_sr_csv = (
+            'id,card,location,connections\n'
+            '1,"SSP 2.0 Billet Chassis","chassis:0,0,0",\n'
+            '2,"Bloodsport Bar","chassis:190.0,10.0,0",\n'
+            '3,"Self righting arm","chassis:180.0,210.0,90",\n'
+        )
+        parsed_sr = parse_robot_csv(bad_sr_csv)
+        viols_sr = validate_weapon_template_clearance(parsed_sr["placed_cards"], "Triangle", by_name=by_name)
+        self.assertEqual(len(viols_sr), 1)
+        self.assertIn("self-right", viols_sr[0]["message"])
+
+        # 4. Card center sitting in the empty gap BETWEEN Prongs (ox=0) -> ALLOWED (not on either prong!)
+        gap_prongs_csv = (
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Lifter Claw","chassis:190.0,10.0,0",\n'
+            '3,"Snap Wheels","chassis:190.0,50.0,0",\n'
+        )
+        parsed_gap = parse_robot_csv(gap_prongs_csv)
+        self.assertEqual(
+            len(validate_weapon_template_clearance(parsed_gap["placed_cards"], "Square", by_name=by_name)),
+            0,
+            "Card center in the empty gap between Prongs must not be flagged",
+        )
+
+        # 5. Weapon templates overlapping each other -> VIOLATION
+        overlap_csv = (
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Horizontal Spinner","chassis:190.0,20.0,0",\n'
+            '3,"Vertical Spinner","chassis:190.0,80.0,0",\n'
+        )
+        parsed_ov = parse_robot_csv(overlap_csv)
+        viols_ov = validate_weapon_template_clearance(parsed_ov["placed_cards"], "Square", by_name=by_name)
+        self.assertTrue(any(v["kind"] == "weapon_overlap" for v in viols_ov))
+
+        # 6. Every saved robot CSV in automata/ passes clearance validation
+        for csv_path in sorted(glob.glob(str(Path(__file__).resolve().parent.parent.parent / "automata" / "*.csv"))):
+            p_rob = parse_robot_csv(Path(csv_path).read_text(encoding="utf-8"))
+            ch_tpl = (p_rob.get("chassis") or {}).get("template", "Square")
+            v_list = validate_weapon_template_clearance(p_rob["placed_cards"], ch_tpl, by_name=by_name)
+            self.assertEqual(v_list, [], f"Saved automaton {Path(csv_path).name} failed clearance: {v_list}")
 
 
 if __name__ == "__main__":

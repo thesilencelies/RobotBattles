@@ -23,6 +23,7 @@ from builder.server.data import (
 )
 from playtest.engine.automata import get_automaton_archetype
 from playtest.engine.combat import refresh_robot_drive_and_power
+from playtest.engine.field import validate_weapon_template_clearance
 from playtest.engine.match import create_match, execute_turn, get_template_metadata
 from playtest.engine.movement import generate_action_plan_trajectory, list_all_action_cards
 from playtest.engine.types import MatchState, MoveChoice, Pose
@@ -129,7 +130,14 @@ class Router:
             csv_text = body.decode("utf-8")
         except UnicodeDecodeError:
             raise HttpError(400, "Invalid UTF-8 in CSV body")
-        return Response.json(parse_robot_csv(csv_text))
+        parsed = parse_robot_csv(csv_text)
+        chassis_tpl = (parsed.get("chassis") or {}).get("template", "Square")
+        parsed["weapon_clearance_violations"] = validate_weapon_template_clearance(
+            parsed.get("placed_cards", []),
+            chassis_tpl,
+            by_name=load_all_cards()["by_name"],
+        )
+        return Response.json(parsed)
 
     def _api_serialize_robot(self, query: Mapping[str, str], body: bytes) -> Response:
         try:
@@ -377,6 +385,19 @@ class Router:
                         csv_text = p_data.get("csv_content") or serialize_robot_csv(p_data)
                     else:
                         csv_text = body.decode("utf-8")
+                    parsed = parse_robot_csv(csv_text)
+                    chassis_tpl = (parsed.get("chassis") or {}).get("template", "Square")
+                    violations = validate_weapon_template_clearance(
+                        parsed.get("placed_cards", []),
+                        chassis_tpl,
+                        by_name=load_all_cards()["by_name"],
+                    )
+                    if violations:
+                        raise HttpError(
+                            400,
+                            "Weapon template clearance violation: "
+                            + "; ".join(v["message"] for v in violations),
+                        )
                     out_path = write_saved_robot(robot_name, csv_text)
                     return Response.json({"success": True, "filename": out_path.name})
 

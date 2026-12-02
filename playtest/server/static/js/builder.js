@@ -111,6 +111,8 @@ export class BuilderController {
     this.statTotalPoolVal = document.getElementById("stat-total-pool-val");
     this.badgeSparesToggle = document.getElementById("badge-spares-toggle");
     this.navSparesBadge = document.getElementById("nav-spares-badge");
+    this.clearanceWarningBadge = document.getElementById("clearance-warning-badge");
+    this.clearanceWarningText = document.getElementById("clearance-warning-text");
 
     // Canvas & Controls
     this.canvasContainer = document.getElementById("canvas-container");
@@ -197,9 +199,29 @@ export class BuilderController {
           alert("Cannot deploy: Place components and active drive on your chassis first!");
           return;
         }
+        const violations = state.getWeaponTemplateClearanceViolations();
+        if (violations.length > 0) {
+          alert(
+            "Cannot deploy: resolve weapon template clearance violations first:\n\n" +
+            violations.map(v => "• " + v.message).join("\n")
+          );
+          return;
+        }
         const csvText = serializeRobotToCsv();
         if (this.onDeploy) {
           this.onDeploy(csvText, state.robotName);
+        }
+      });
+    }
+
+    if (this.clearanceWarningBadge) {
+      this.clearanceWarningBadge.addEventListener("click", () => {
+        const violations = state.getWeaponTemplateClearanceViolations();
+        if (violations.length > 0) {
+          alert(
+            "Weapon Template Clearance Violations:\n\n" +
+            violations.map(v => "• " + v.message).join("\n")
+          );
         }
       });
     }
@@ -288,6 +310,14 @@ export class BuilderController {
 
     if (this.btnDownloadCsv) {
       this.btnDownloadCsv.addEventListener("click", () => {
+        const violations = state.getWeaponTemplateClearanceViolations();
+        if (violations.length > 0) {
+          alert(
+            "Cannot export: resolve weapon template clearance violations first:\n\n" +
+            violations.map(v => "• " + v.message).join("\n")
+          );
+          return;
+        }
         const csv = serializeRobotToCsv();
         downloadCsvFile(`${state.robotName || "Combat_Bot"}.csv`, csv);
       });
@@ -317,6 +347,14 @@ export class BuilderController {
 
     if (this.btnServerSave && this.serverSaveName) {
       this.btnServerSave.addEventListener("click", async () => {
+        const violations = state.getWeaponTemplateClearanceViolations();
+        if (violations.length > 0) {
+          alert(
+            "Cannot save: resolve weapon template clearance violations first:\n\n" +
+            violations.map(v => "• " + v.message).join("\n")
+          );
+          return;
+        }
         const name = (this.serverSaveName.value || state.robotName || "bot").trim();
         try {
           const csv = serializeRobotToCsv();
@@ -447,6 +485,18 @@ export class BuilderController {
 
     if (this.chassisSelect && state.chassis && this.chassisSelect.value !== state.chassis.name) {
       this.chassisSelect.value = state.chassis.name;
+    }
+
+    if (this.clearanceWarningBadge && this.clearanceWarningText) {
+      const violations = state.getWeaponTemplateClearanceViolations();
+      if (violations.length > 0) {
+        this.clearanceWarningBadge.classList.remove("hidden");
+        this.clearanceWarningText.textContent =
+          `${violations.length} template clearance ${violations.length === 1 ? "issue" : "issues"}`;
+        this.clearanceWarningBadge.title = violations.map(v => v.message).join("\n");
+      } else {
+        this.clearanceWarningBadge.classList.add("hidden");
+      }
     }
 
     if (this.cardInspector) {

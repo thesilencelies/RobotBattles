@@ -17,6 +17,7 @@ from .field import (
     card_to_miniature_offset,
     get_chassis_grid_cells,
     get_chassis_polygon,
+    get_mat_to_mini_scales,
     get_weapon_template_geometry,
     point_in_polygon,
     transform_point,
@@ -138,10 +139,9 @@ def world_to_local_point(
 
 def local_miniature_to_mat_point(lx: float, ly: float, chassis_template: str = "Square") -> Tuple[float, float]:
     """Converts local miniature coordinates to A3 chassis mat coordinates in mm."""
-    tname = (chassis_template or "Square").capitalize()
-    origin_y = 225.0 if tname == "Triangle" else MAT_CENTER_Y
-    mx = MAT_CENTER_X + lx / MAT_TO_MINI_SCALE
-    my = origin_y + ly / MAT_TO_MINI_SCALE
+    origin_y, scale_x, scale_y = get_mat_to_mini_scales(chassis_template)
+    mx = MAT_CENTER_X + lx / scale_x
+    my = origin_y + ly / scale_y
     return (mx, my)
 
 
@@ -183,23 +183,26 @@ def get_robot_miniature_parts(
         offset = card_to_miniature_offset(comp.x, comp.y, cw, ch, robot.chassis_template)
         geom = get_weapon_template_geometry(comp.template, offset)
 
-        w_poly_local = [rotate_point_around(p, offset, comp.rotation) for p in geom["polygon"]]
+        w_polys_local = [
+            [rotate_point_around(p, offset, comp.rotation) for p in wp]
+            for wp in geom.get("polygons", [geom["polygon"]])
+        ]
         act_poly_local = [rotate_point_around(p, offset, comp.rotation) for p in geom["active_polygon"]]
         act_polys_local = [
             [rotate_point_around(p, offset, comp.rotation) for p in ap]
             for ap in geom.get("active_polygons", [geom["active_polygon"]])
         ]
 
-        w_poly = transform_polygon(w_poly_local, px, py, theta)
+        w_polys = [transform_polygon(wp, px, py, theta) for wp in w_polys_local]
         act_poly = transform_polygon(act_poly_local, px, py, theta)
         act_polys = [transform_polygon(ap, px, py, theta) for ap in act_polys_local]
 
-        weapon_parts.append({"cid": cid, "polygon": w_poly})
+        weapon_parts.append({"cid": cid, "polygon": w_polys[0], "polygons": w_polys})
         # Rule: weapons that have reset cannot attack while they are inactive due to reset
         if comp.is_active and not comp.is_resetting and not (comp.is_reset and not comp.is_active):
             active_weapon_parts.append({"cid": cid, "polygon": act_poly, "polygons": act_polys})
 
-    all_body_polygons = [chassis_poly] + [wp["polygon"] for wp in weapon_parts]
+    all_body_polygons = [chassis_poly] + [p for wp in weapon_parts for p in wp["polygons"]]
 
     return {
         "chassis_polygon": chassis_poly,
@@ -395,11 +398,15 @@ def find_components_along_contact_line(
         ch = 44.0 if w_comp.rotation in (90, 270) else 64.0
         offset = card_to_miniature_offset(w_comp.x, w_comp.y, cw, ch, robot.chassis_template)
         geom = get_weapon_template_geometry(w_comp.template, offset)
-        w_poly_local = [rotate_point_around(p, offset, w_comp.rotation) for p in geom["polygon"]]
-
-        t_enter = ray_polygon_distance(lx, ly, lux, luy, w_poly_local)
-        if t_enter is not None and t_enter <= ldist + 5.0:
-            crossed_weapon_templates.append((t_enter, w_comp))
+        best_t: Optional[float] = None
+        for poly in geom.get("polygons", [geom["polygon"]]):
+            w_poly_local = [rotate_point_around(p, offset, w_comp.rotation) for p in poly]
+            t_enter = ray_polygon_distance(lx, ly, lux, luy, w_poly_local)
+            if t_enter is not None and t_enter <= ldist + 5.0:
+                if best_t is None or t_enter < best_t:
+                    best_t = t_enter
+        if best_t is not None:
+            crossed_weapon_templates.append((best_t, w_comp))
 
     if crossed_weapon_templates:
         crossed_weapon_templates.sort(key=lambda item: item[0])
@@ -677,14 +684,16 @@ def check_weapon_template_overlap(r1: RobotState, r2: RobotState) -> bool:
     parts2 = get_robot_miniature_parts(r2, r2.pose.x, r2.pose.y, r2.pose.theta)
 
     for wp1 in parts1["weapon_parts"]:
-        for polyB in parts2["all_body_polygons"]:
-            if polygons_intersect(wp1["polygon"], polyB):
-                return True
+        for wpoly1 in wp1.get("polygons", [wp1["polygon"]]):
+            for polyB in parts2["all_body_polygons"]:
+                if polygons_intersect(wpoly1, polyB):
+                    return True
 
     for wp2 in parts2["weapon_parts"]:
-        for polyA in parts1["all_body_polygons"]:
-            if polygons_intersect(wp2["polygon"], polyA):
-                return True
+        for wpoly2 in wp2.get("polygons", [wp2["polygon"]]):
+            for polyA in parts1["all_body_polygons"]:
+                if polygons_intersect(wpoly2, polyA):
+                    return True
 
     return False
 
@@ -742,20 +751,19 @@ def check_robot_forks_in_line(
     ]
     opp_polys.append(opp_disc)
 
+    fork_origin_y, fork_scale_x, fork_scale_y = get_mat_to_mini_scales(fork_robot.chassis_template)
     for fc in fork_comps:
         min_x, min_y, max_x, max_y = fc.box
 
         # Lateral span in local miniature coordinates (relative to MAT_CENTER_X)
-        lx_left = (min_x - MAT_CENTER_X) * MAT_TO_MINI_SCALE
-        lx_right = (max_x - MAT_CENTER_X) * MAT_TO_MINI_SCALE
+        lx_left = (min_x - MAT_CENTER_X) * fork_scale_x
+        lx_right = (max_x - MAT_CENTER_X) * fork_scale_x
         lx_min = min(lx_left, lx_right) - 2.0
         lx_max = max(lx_left, lx_right) + 2.0
 
         # Longitudinal span: extending forward from rear edge of the fork card
         # Heading 0 is North = -Y (forward)
-        fork_tname = (fork_robot.chassis_template or "Square").capitalize()
-        fork_origin_y = 225.0 if fork_tname == "Triangle" else MAT_CENTER_Y
-        ly_rear = (max_y - fork_origin_y) * MAT_TO_MINI_SCALE + 2.0
+        ly_rear = (max_y - fork_origin_y) * fork_scale_y + 2.0
         ly_front = ly_rear - 150.0  # extends forward across the contact zone
 
         corridor_local = [
@@ -791,12 +799,12 @@ def get_weapon_wall_contacts(
     contacting_cids: List[str] = []
     for w_part in parts["weapon_parts"]:
         cid = w_part["cid"]
-        poly = w_part["polygon"]
         hits_wall = any(
             x <= WALL_LEFT + wall_tol
             or x >= WALL_RIGHT - wall_tol
             or y <= WALL_TOP + wall_tol
             or y >= WALL_BOTTOM - wall_tol
+            for poly in w_part.get("polygons", [w_part["polygon"]])
             for x, y in poly
         )
         if hits_wall and cid not in contacting_cids:

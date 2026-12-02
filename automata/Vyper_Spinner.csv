@@ -2,8 +2,8 @@ id,card,location,connections
 1,"Viper Wedge Chassis","chassis:0,0,0",
 2,"Horizontal Spinner","chassis:190.0,-10.0,0","3"
 3,"Repeat 2207 Hubmotor","chassis:180.0,50.0,90","2;6"
-4,"Snap Wheels","chassis:250.0,70.0,0","14"
-5,"Snap Wheels","chassis:130.0,70.0,0","13"
+4,"Snap Wheels","chassis:250.0,130.0,0","13"
+5,"Snap Wheels","chassis:130.0,130.0,0","12"
 6,"Tattu 450 4S","chassis:180.0,90.0,90","3;13;14"
 7,"Aluminum Plate","chassis:110.0,10.0,90",""
 8,"Aluminum Plate","chassis:250.0,10.0,90",""

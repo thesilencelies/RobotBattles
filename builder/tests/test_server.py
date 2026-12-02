@@ -82,6 +82,25 @@ class TestServerRoutes(unittest.TestCase):
         self.assertIn("image/svg+xml", res.content_type)
         self.assertIn(b"<svg", res.body)
 
+    def test_robot_save_rejects_weapon_clearance_violation(self):
+        bad_csv = (
+            'id,card,location,connections\n'
+            '1,Viper Wedge Chassis,"chassis:0,0,0",\n'
+            '2,Horizontal Spinner,"chassis:190.0,-10.0,0",\n'
+            '3,Snap Wheels,"chassis:250.0,70.0,0",\n'
+        )
+        res_parse = self.router.dispatch("POST", "/api/robots/parse", {}, bad_csv.encode("utf-8"))
+        self.assertEqual(res_parse.status, 200)
+        parsed = json.loads(res_parse.body.decode("utf-8"))
+        self.assertGreater(len(parsed.get("weapon_clearance_violations", [])), 0)
+
+        res_save = self.router.dispatch(
+            "POST", "/api/robots/Invalid_Test_Bot", {}, bad_csv.encode("utf-8")
+        )
+        self.assertEqual(res_save.status, 400)
+        err = json.loads(res_save.body.decode("utf-8"))
+        self.assertIn("clearance", err.get("error", "").lower())
+
 
 if __name__ == "__main__":
     unittest.main()

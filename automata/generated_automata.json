@@ -310,48 +310,21 @@
     "actual_weight": 45,
     "style": "Fast",
     "objectives": "Swift agile flanker equipped with an invertible titanium spinner blade and full invertible drive.",
-    "automata_style": "Adaptive Balanced",
+    "automata_style": "Fast Rammer",
     "action_table": {
-      "full_spin": [
+      "default": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
           "action": "Face"
         },
         {
-          "roll_min": 3,
+          "roll_min": 2,
           "roll_max": 3,
           "action": "Evade"
         },
         {
           "roll_min": 4,
-          "roll_max": 6,
-          "action": "Rush"
-        }
-      ],
-      "sub_spin": [
-        {
-          "roll_min": 1,
-          "roll_max": 2,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 4,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 5,
-          "roll_max": 5,
-          "action": "Face"
-        },
-        {
-          "roll_min": 6,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -964,22 +937,17 @@
     "weight_limit": 45,
     "actual_weight": 45,
     "style": "All Offense",
-    "objectives": "Maximum kinetic energy destruction. Spins up the heavy Bloodsport Bar backed by titanium horns and servo-powered self-righting.",
-    "automata_style": "Spin Strike",
+    "objectives": "Maximum kinetic energy destruction. Spins up the Large-Circle Bloodsport Bar backed by titanium horns, wraparound rear armor, and non-invertible High Grip drive.",
+    "automata_style": "Kinetic Dominator",
     "action_table": {
       "charged": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
           "action": "Evade"
         },
         {
-          "roll_min": 3,
+          "roll_min": 2,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -987,23 +955,18 @@
       "uncharged": [
         {
           "roll_min": 1,
-          "roll_max": 2,
+          "roll_max": 3,
           "action": "Retreat"
         },
         {
-          "roll_min": 3,
-          "roll_max": 4,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 5,
+          "roll_min": 4,
           "roll_max": 5,
-          "action": "Face"
+          "action": "Evade"
         },
         {
           "roll_min": 6,
           "roll_max": 6,
-          "action": "Rush"
+          "action": "Face"
         }
       ]
     },
@@ -1205,40 +1168,21 @@
       },
       {
         "id": "12",
-        "name": "Micro Servo",
+        "name": "UHMW Wraparound Armor",
         "card_type": "component",
-        "durability": 2,
+        "durability": 4,
         "absorption": 2,
-        "requirements": "E",
-        "outputs": "P",
+        "requirements": "",
+        "outputs": "",
         "keywords": "",
         "x": 180.0,
-        "y": 170.0,
+        "y": 220.0,
         "rotation": 90,
         "box": [
           180.0,
-          170.0,
+          220.0,
           244.0,
-          214.0
-        ]
-      },
-      {
-        "id": "13",
-        "name": "Self righting arm",
-        "card_type": "component",
-        "durability": 3,
-        "absorption": 0,
-        "requirements": "P",
-        "outputs": "",
-        "keywords": "Self-right",
-        "x": 180.0,
-        "y": 210.0,
-        "rotation": 90,
-        "box": [
-          180.0,
-          210.0,
-          244.0,
-          254.0
+          264.0
         ]
       }
     ],
@@ -1424,13 +1368,13 @@
         "outputs": "D",
         "keywords": "invertible",
         "x": 110.0,
-        "y": 70.0,
+        "y": 140.0,
         "rotation": 90,
         "box": [
           110.0,
-          70.0,
+          140.0,
           174.0,
-          114.0
+          184.0
         ]
       },
       {
@@ -1443,13 +1387,13 @@
         "outputs": "D",
         "keywords": "invertible",
         "x": 250.0,
-        "y": 70.0,
+        "y": 140.0,
         "rotation": 90,
         "box": [
           250.0,
-          70.0,
+          140.0,
           314.0,
-          114.0
+          184.0
         ]
       },
       {
@@ -1558,16 +1502,21 @@
     "actual_weight": 45,
     "style": "All Offense",
     "objectives": "Compact 45-pt apex spinner wielding the exponential Chonk Key Blade (X^2 scaling) with dedicated servo self-righting.",
-    "automata_style": "Kinetic Dominator",
+    "automata_style": "Spin Strike",
     "action_table": {
       "charged": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -1575,18 +1524,23 @@
       "uncharged": [
         {
           "roll_min": 1,
-          "roll_max": 3,
+          "roll_max": 2,
           "action": "Retreat"
         },
         {
-          "roll_min": 4,
-          "roll_max": 5,
+          "roll_min": 3,
+          "roll_max": 4,
           "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
         },
         {
           "roll_min": 6,
           "roll_max": 6,
-          "action": "Face"
+          "action": "Rush"
         }
       ]
     },
@@ -2700,9 +2654,9 @@
     "actual_weight": 45,
     "style": "Mixed",
     "objectives": "Wide-profile invertible drum spinner combining durable Scarab Drum hits with dual titanium wedges and 4WD.",
-    "automata_style": "Adaptive Balanced",
+    "automata_style": "Defensive Counter",
     "action_table": {
-      "full_spin": [
+      "target_facing": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -2710,13 +2664,8 @@
         },
         {
           "roll_min": 2,
-          "roll_max": 2,
-          "action": "Face"
-        },
-        {
-          "roll_min": 3,
           "roll_max": 3,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 4,
@@ -2724,24 +2673,14 @@
           "action": "Rush"
         }
       ],
-      "sub_spin": [
+      "target_not_facing": [
         {
           "roll_min": 1,
-          "roll_max": 2,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 4,
+          "roll_max": 1,
           "action": "Evade"
         },
         {
-          "roll_min": 5,
-          "roll_max": 5,
-          "action": "Face"
-        },
-        {
-          "roll_min": 6,
+          "roll_min": 2,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -3030,16 +2969,21 @@
     "actual_weight": 45,
     "style": "Mixed",
     "objectives": "Armor-bypassing NightWing AR500 Disc platform on an agile square chassis with invertible 4WD and titanium wedges.",
-    "automata_style": "Wide Sweep",
+    "automata_style": "Adaptive Balanced",
     "action_table": {
       "full_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
+          "action": "Retreat"
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 3,
           "action": "Evade"
         },
@@ -3062,8 +3006,13 @@
         },
         {
           "roll_min": 5,
-          "roll_max": 6,
+          "roll_max": 5,
           "action": "Face"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Rush"
         }
       ]
     },
@@ -3197,13 +3146,13 @@
         "outputs": "D",
         "keywords": "invertible",
         "x": 110.0,
-        "y": 70.0,
+        "y": 140.0,
         "rotation": 90,
         "box": [
           110.0,
-          70.0,
+          140.0,
           174.0,
-          114.0
+          184.0
         ]
       },
       {
@@ -3216,13 +3165,13 @@
         "outputs": "D",
         "keywords": "invertible",
         "x": 250.0,
-        "y": 70.0,
+        "y": 140.0,
         "rotation": 90,
         "box": [
           250.0,
-          70.0,
+          140.0,
           314.0,
-          114.0
+          184.0
         ]
       },
       {
@@ -4290,18 +4239,18 @@
     "actual_weight": 45,
     "style": "Control/Grappler",
     "objectives": "Relentless fork-claw inverter built to flip adversaries onto their backs every contact with Lifter Claw behind AR500 armor.",
-    "automata_style": "Flipper Pin",
+    "automata_style": "Grapple & Grind",
     "action_table": {
       "default": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Retreat"
+          "action": "Face"
         },
         {
           "roll_min": 2,
           "roll_max": 2,
-          "action": "Face"
+          "action": "Evade"
         },
         {
           "roll_min": 3,
@@ -4432,13 +4381,13 @@
       },
       {
         "id": "8",
-        "name": "Snap Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "S",
-        "outputs": "D",
-        "keywords": "invertible",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -4451,13 +4400,13 @@
       },
       {
         "id": "9",
-        "name": "Snap Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "S",
-        "outputs": "D",
-        "keywords": "invertible",
+        "durability": 3,
+        "absorption": 1,
+        "requirements": "SSS",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -4470,13 +4419,13 @@
       },
       {
         "id": "10",
-        "name": "High Grip Tires",
+        "name": "Snap Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -4489,13 +4438,13 @@
       },
       {
         "id": "11",
-        "name": "High Grip Tires",
+        "name": "Snap Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
-        "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "durability": 2,
+        "absorption": 2,
+        "requirements": "S",
+        "outputs": "D",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -5807,17 +5756,22 @@
     "weight_limit": 50,
     "actual_weight": 50,
     "style": "All Offense",
-    "objectives": "Long-reach Bloodsport Bar (Large Circle) spinner paired with reinforced titanium wedges and invertible 4WD.",
-    "automata_style": "Kinetic Dominator",
+    "objectives": "Long-reach Bloodsport Bar (Large Circle) spinner paired with dual AR500 wedges and high-traction non-invertible drive.",
+    "automata_style": "Spin Strike",
     "action_table": {
       "charged": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -5825,18 +5779,23 @@
       "uncharged": [
         {
           "roll_min": 1,
-          "roll_max": 3,
+          "roll_max": 2,
           "action": "Retreat"
         },
         {
-          "roll_min": 4,
-          "roll_max": 5,
+          "roll_min": 3,
+          "roll_max": 4,
           "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
         },
         {
           "roll_min": 6,
           "roll_max": 6,
-          "action": "Face"
+          "action": "Rush"
         }
       ]
     },
@@ -5962,32 +5921,13 @@
       },
       {
         "id": "8",
-        "name": "Snap Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "S",
-        "outputs": "D",
-        "keywords": "invertible",
-        "x": 60.0,
-        "y": 120.0,
-        "rotation": 0,
-        "box": [
-          60.0,
-          120.0,
-          104.0,
-          184.0
-        ]
-      },
-      {
-        "id": "9",
-        "name": "Banebots T81 Heavy Wheels",
-        "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 70.0,
         "y": 210.0,
         "rotation": 0,
@@ -5999,33 +5939,14 @@
         ]
       },
       {
-        "id": "10",
-        "name": "Snap Wheels",
+        "id": "9",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "S",
-        "outputs": "D",
-        "keywords": "invertible",
-        "x": 310.0,
-        "y": 120.0,
-        "rotation": 0,
-        "box": [
-          310.0,
-          120.0,
-          354.0,
-          184.0
-        ]
-      },
-      {
-        "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
-        "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 310.0,
         "y": 210.0,
         "rotation": 0,
@@ -6037,10 +5958,10 @@
         ]
       },
       {
-        "id": "12",
-        "name": "Titanium Wedge",
+        "id": "10",
+        "name": "AR500 Wedge",
         "card_type": "component",
-        "durability": 5,
+        "durability": 7,
         "absorption": 3,
         "requirements": "",
         "outputs": "",
@@ -6056,10 +5977,10 @@
         ]
       },
       {
-        "id": "13",
-        "name": "Titanium Wedge",
+        "id": "11",
+        "name": "AR500 Wedge",
         "card_type": "component",
-        "durability": 5,
+        "durability": 7,
         "absorption": 3,
         "requirements": "",
         "outputs": "",
@@ -7173,13 +7094,13 @@
         "outputs": "D",
         "keywords": "invertible",
         "x": 110.0,
-        "y": 70.0,
+        "y": 140.0,
         "rotation": 90,
         "box": [
           110.0,
-          70.0,
+          140.0,
           174.0,
-          114.0
+          184.0
         ]
       },
       {
@@ -7192,13 +7113,13 @@
         "outputs": "D",
         "keywords": "invertible",
         "x": 250.0,
-        "y": 70.0,
+        "y": 140.0,
         "rotation": 90,
         "box": [
           250.0,
-          70.0,
+          140.0,
           314.0,
-          114.0
+          184.0
         ]
       },
       {
@@ -8282,18 +8203,18 @@
     "actual_weight": 50,
     "style": "Control/Grappler",
     "objectives": "Dominant 7L/7R hydraulic crusher clamping opponents with its 7-damage Crushing Claw and driving them into arena hazards.",
-    "automata_style": "Flipper Pin",
+    "automata_style": "Grapple & Grind",
     "action_table": {
       "default": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Retreat"
+          "action": "Face"
         },
         {
           "roll_min": 2,
           "roll_max": 2,
-          "action": "Face"
+          "action": "Evade"
         },
         {
           "roll_min": 3,
@@ -8424,13 +8345,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -8443,13 +8364,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -8462,13 +8383,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -8481,13 +8402,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -9049,13 +8970,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -9068,13 +8989,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -9087,13 +9008,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -9106,13 +9027,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -10156,17 +10077,22 @@
     "weight_limit": 55,
     "actual_weight": 55,
     "style": "All Offense",
-    "objectives": "Apex 55kg kinetic juggernaut swinging the Large-Circle Bloodsport Bar behind dual steel wedges with servo self-righting.",
-    "automata_style": "Kinetic Dominator",
+    "objectives": "Apex 55kg 6L/6R kinetic juggernaut swinging the Large-Circle Bloodsport Bar behind dual steel wedges with non-invertible 4WD.",
+    "automata_style": "Spin Strike",
     "action_table": {
       "charged": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -10174,23 +10100,28 @@
       "uncharged": [
         {
           "roll_min": 1,
-          "roll_max": 3,
+          "roll_max": 2,
           "action": "Retreat"
         },
         {
-          "roll_min": 4,
-          "roll_max": 5,
+          "roll_min": 3,
+          "roll_max": 4,
           "action": "Evade"
+        },
+        {
+          "roll_min": 5,
+          "roll_max": 5,
+          "action": "Face"
         },
         {
           "roll_min": 6,
           "roll_max": 6,
-          "action": "Face"
+          "action": "Rush"
         }
       ]
     },
-    "left_drive_max": 4,
-    "right_drive_max": 4,
+    "left_drive_max": 6,
+    "right_drive_max": 6,
     "active_weapons": [
       "Bloodsport Bar"
     ],
@@ -10273,12 +10204,12 @@
       },
       {
         "id": "6",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
-        "durability": 4,
+        "durability": 3,
         "absorption": 2,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 100.0,
         "y": 150.0,
@@ -10292,12 +10223,12 @@
       },
       {
         "id": "7",
-        "name": "22mm Beetle Gearmotor",
+        "name": "Repeat 2207 Hubmotor",
         "card_type": "component",
-        "durability": 4,
+        "durability": 3,
         "absorption": 2,
-        "requirements": "EEE",
-        "outputs": "SSSS",
+        "requirements": "EEEE",
+        "outputs": "SSSSS",
         "keywords": "",
         "x": 270.0,
         "y": 150.0,
@@ -10311,13 +10242,13 @@
       },
       {
         "id": "8",
-        "name": "Snap Wheels",
+        "name": "Banebots Compliant Wheels",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "S",
-        "outputs": "D",
-        "keywords": "invertible",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
         "x": 60.0,
         "y": 120.0,
         "rotation": 0,
@@ -10330,13 +10261,13 @@
       },
       {
         "id": "9",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 70.0,
         "y": 210.0,
         "rotation": 0,
@@ -10349,13 +10280,13 @@
       },
       {
         "id": "10",
-        "name": "Snap Wheels",
+        "name": "Banebots Compliant Wheels",
         "card_type": "component",
-        "durability": 2,
-        "absorption": 2,
-        "requirements": "S",
-        "outputs": "D",
-        "keywords": "invertible",
+        "durability": 3,
+        "absorption": 3,
+        "requirements": "SS",
+        "outputs": "DD",
+        "keywords": "",
         "x": 310.0,
         "y": 120.0,
         "rotation": 0,
@@ -10368,13 +10299,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 310.0,
         "y": 210.0,
         "rotation": 0,
@@ -10425,32 +10356,13 @@
       },
       {
         "id": "14",
-        "name": "Micro Servo",
+        "name": "TPU Plate",
         "card_type": "component",
         "durability": 2,
         "absorption": 2,
-        "requirements": "E",
-        "outputs": "P",
-        "keywords": "",
-        "x": 180.0,
-        "y": 170.0,
-        "rotation": 90,
-        "box": [
-          180.0,
-          170.0,
-          244.0,
-          214.0
-        ]
-      },
-      {
-        "id": "15",
-        "name": "Self righting arm",
-        "card_type": "component",
-        "durability": 3,
-        "absorption": 0,
-        "requirements": "P",
+        "requirements": "",
         "outputs": "",
-        "keywords": "Self-right",
+        "keywords": "",
         "x": 180.0,
         "y": 210.0,
         "rotation": 90,
@@ -10472,26 +10384,31 @@
     "actual_weight": 55,
     "style": "All Offense",
     "objectives": "Heavyweight Chonk Key Blade destroyer armored with dual AR500 wedges, invertible 4WD, and servo-powered self-righting.",
-    "automata_style": "Spin Strike",
+    "automata_style": "Adaptive Balanced",
     "action_table": {
-      "charged": [
+      "full_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
+          "action": "Retreat"
         },
         {
           "roll_min": 2,
           "roll_max": 2,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
           "roll_max": 6,
           "action": "Rush"
         }
       ],
-      "uncharged": [
+      "sub_spin": [
         {
           "roll_min": 1,
           "roll_max": 2,
@@ -10961,13 +10878,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -10980,13 +10897,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -10999,13 +10916,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -11018,13 +10935,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -11103,30 +11020,30 @@
     "actual_weight": 55,
     "style": "Heavy Defence",
     "objectives": "Multi-layered 55kg armored citadel featuring dual AR500 wedges, titanium lid, wraparound rear armor, and redundant servo self-righting.",
-    "automata_style": "Defensive Counter",
+    "automata_style": "Iron Wall",
     "action_table": {
       "target_facing": [
         {
           "roll_min": 1,
-          "roll_max": 1,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 3,
+          "roll_max": 2,
           "action": "Face"
         },
         {
-          "roll_min": 4,
-          "roll_max": 6,
+          "roll_min": 3,
+          "roll_max": 5,
           "action": "Rush"
+        },
+        {
+          "roll_min": 6,
+          "roll_max": 6,
+          "action": "Evade"
         }
       ],
       "target_not_facing": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 2,
@@ -11790,9 +11707,9 @@
     "actual_weight": 55,
     "style": "Mixed",
     "objectives": "7L/7R wide-chassis Scarab Drum bruiser capitalizing on doubled side flip resistance, dual steel wedges, and high-absorption drum hits.",
-    "automata_style": "Adaptive Balanced",
+    "automata_style": "Defensive Counter",
     "action_table": {
-      "full_spin": [
+      "target_facing": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -11800,13 +11717,8 @@
         },
         {
           "roll_min": 2,
-          "roll_max": 2,
-          "action": "Face"
-        },
-        {
-          "roll_min": 3,
           "roll_max": 3,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 4,
@@ -11814,24 +11726,14 @@
           "action": "Rush"
         }
       ],
-      "sub_spin": [
+      "target_not_facing": [
         {
           "roll_min": 1,
-          "roll_max": 2,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 4,
+          "roll_max": 1,
           "action": "Evade"
         },
         {
-          "roll_min": 5,
-          "roll_max": 5,
-          "action": "Face"
-        },
-        {
-          "roll_min": 6,
+          "roll_min": 2,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -12101,7 +12003,7 @@
     "actual_weight": 55,
     "style": "Mixed",
     "objectives": "7L/7R armor-bypassing NightWing AR500 Disc striker fortified with dual AR500 wedges and wraparound rear protection.",
-    "automata_style": "Balanced",
+    "automata_style": "Adaptive Balanced",
     "action_table": {
       "full_spin": [
         {
@@ -12128,21 +12030,21 @@
       "sub_spin": [
         {
           "roll_min": 1,
-          "roll_max": 1,
+          "roll_max": 2,
           "action": "Retreat"
         },
         {
-          "roll_min": 2,
-          "roll_max": 3,
+          "roll_min": 3,
+          "roll_max": 4,
           "action": "Evade"
         },
         {
-          "roll_min": 4,
-          "roll_max": 4,
+          "roll_min": 5,
+          "roll_max": 5,
           "action": "Face"
         },
         {
-          "roll_min": 5,
+          "roll_min": 6,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -12270,13 +12172,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -12289,13 +12191,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -12308,13 +12210,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -12327,13 +12229,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -12869,13 +12771,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -12888,13 +12790,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -12907,13 +12809,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -12926,13 +12828,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -13172,13 +13074,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -13191,13 +13093,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -13210,13 +13112,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -13229,13 +13131,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -13333,18 +13235,18 @@
     "actual_weight": 55,
     "style": "Control/Grappler",
     "objectives": "Fortified 7L/7R Lifter Claw inverter wrapped in dual AR500 wedges and a titanium overhead lid to shut down Hammer Saws and Crushers.",
-    "automata_style": "Grapple & Grind",
+    "automata_style": "Flipper Pin",
     "action_table": {
       "default": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
+          "action": "Retreat"
         },
         {
           "roll_min": 2,
           "roll_max": 2,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 3,
@@ -13475,13 +13377,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -13494,13 +13396,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -13513,13 +13415,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -13532,13 +13434,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -14334,26 +14236,9 @@
     "actual_weight": 60,
     "style": "Fast",
     "objectives": "60kg 7L/7R Cronos Scythe hunter fortified with AR500 wedges, titanium top lid, and backup servo self-righting.",
-    "automata_style": "Fast Flanker",
+    "automata_style": "Adaptive Balanced",
     "action_table": {
-      "target_not_facing": [
-        {
-          "roll_min": 1,
-          "roll_max": 1,
-          "action": "Face"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 6,
-          "action": "Rush"
-        }
-      ],
-      "target_facing": [
+      "full_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -14361,6 +14246,28 @@
         },
         {
           "roll_min": 2,
+          "roll_max": 2,
+          "action": "Face"
+        },
+        {
+          "roll_min": 3,
+          "roll_max": 3,
+          "action": "Evade"
+        },
+        {
+          "roll_min": 4,
+          "roll_max": 6,
+          "action": "Rush"
+        }
+      ],
+      "sub_spin": [
+        {
+          "roll_min": 1,
+          "roll_max": 2,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 3,
           "roll_max": 4,
           "action": "Evade"
         },
@@ -14696,7 +14603,7 @@
     "weight_limit": 60,
     "actual_weight": 60,
     "style": "All Offense",
-    "objectives": "60kg 7L/7R Bloodsport Bar juggernaut uniting Large-Circle devastation with titanium wedges, invertible wheels, and servo self-righting.",
+    "objectives": "60kg 8L/8R Bloodsport Bar juggernaut uniting Large-Circle devastation with dual AR500 wedges and high-traction 4WD.",
     "automata_style": "Kinetic Dominator",
     "action_table": {
       "charged": [
@@ -14729,8 +14636,8 @@
         }
       ]
     },
-    "left_drive_max": 7,
-    "right_drive_max": 7,
+    "left_drive_max": 8,
+    "right_drive_max": 8,
     "active_weapons": [
       "Bloodsport Bar"
     ],
@@ -14870,13 +14777,13 @@
       },
       {
         "id": "9",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 70.0,
         "y": 210.0,
         "rotation": 0,
@@ -14908,13 +14815,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 310.0,
         "y": 210.0,
         "rotation": 0,
@@ -14927,9 +14834,9 @@
       },
       {
         "id": "12",
-        "name": "Titanium Wedge",
+        "name": "AR500 Wedge",
         "card_type": "component",
-        "durability": 5,
+        "durability": 7,
         "absorption": 3,
         "requirements": "",
         "outputs": "",
@@ -14946,9 +14853,9 @@
       },
       {
         "id": "13",
-        "name": "Titanium Wedge",
+        "name": "AR500 Wedge",
         "card_type": "component",
-        "durability": 5,
+        "durability": 7,
         "absorption": 3,
         "requirements": "",
         "outputs": "",
@@ -14965,32 +14872,13 @@
       },
       {
         "id": "14",
-        "name": "Micro Servo",
+        "name": "TPU Plate",
         "card_type": "component",
         "durability": 2,
         "absorption": 2,
-        "requirements": "E",
-        "outputs": "P",
-        "keywords": "",
-        "x": 180.0,
-        "y": 170.0,
-        "rotation": 90,
-        "box": [
-          180.0,
-          170.0,
-          244.0,
-          214.0
-        ]
-      },
-      {
-        "id": "15",
-        "name": "Self righting arm",
-        "card_type": "component",
-        "durability": 3,
-        "absorption": 0,
-        "requirements": "P",
+        "requirements": "",
         "outputs": "",
-        "keywords": "Self-right",
+        "keywords": "",
         "x": 180.0,
         "y": 210.0,
         "rotation": 90,
@@ -15012,21 +14900,16 @@
     "actual_weight": 60,
     "style": "All Offense",
     "objectives": "60kg 7L/7R Chonk Key Blade titan protected by dual steel wedges and independent servo self-righting.",
-    "automata_style": "Spin Strike",
+    "automata_style": "Kinetic Dominator",
     "action_table": {
       "charged": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
           "action": "Evade"
         },
         {
-          "roll_min": 3,
+          "roll_min": 2,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -15034,23 +14917,18 @@
       "uncharged": [
         {
           "roll_min": 1,
-          "roll_max": 2,
+          "roll_max": 3,
           "action": "Retreat"
         },
         {
-          "roll_min": 3,
-          "roll_max": 4,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 5,
+          "roll_min": 4,
           "roll_max": 5,
-          "action": "Face"
+          "action": "Evade"
         },
         {
           "roll_min": 6,
           "roll_max": 6,
-          "action": "Rush"
+          "action": "Face"
         }
       ]
     },
@@ -15501,13 +15379,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -15520,13 +15398,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -15539,13 +15417,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -15558,13 +15436,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -15816,13 +15694,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -15835,13 +15713,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -15854,13 +15732,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -15873,13 +15751,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -16034,30 +15912,30 @@
     "actual_weight": 60,
     "style": "Heavy Defence",
     "objectives": "60kg 7L/7R Beater Bar dreadnought equipped with dual AR500 wedges, titanium lid, and independent servo self-righting.",
-    "automata_style": "Iron Wall",
+    "automata_style": "Defensive Counter",
     "action_table": {
       "target_facing": [
         {
           "roll_min": 1,
-          "roll_max": 2,
+          "roll_max": 1,
+          "action": "Retreat"
+        },
+        {
+          "roll_min": 2,
+          "roll_max": 3,
           "action": "Face"
         },
         {
-          "roll_min": 3,
-          "roll_max": 5,
-          "action": "Rush"
-        },
-        {
-          "roll_min": 6,
+          "roll_min": 4,
           "roll_max": 6,
-          "action": "Evade"
+          "action": "Rush"
         }
       ],
       "target_not_facing": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
+          "action": "Evade"
         },
         {
           "roll_min": 2,
@@ -16387,9 +16265,9 @@
     "actual_weight": 60,
     "style": "Mixed",
     "objectives": "60kg wide-chassis Scarab Drum bastion fortified with dual AR500 wedges, titanium lid, wraparound armor, and 7L/7R drive.",
-    "automata_style": "Adaptive Balanced",
+    "automata_style": "Defensive Counter",
     "action_table": {
-      "full_spin": [
+      "target_facing": [
         {
           "roll_min": 1,
           "roll_max": 1,
@@ -16397,13 +16275,8 @@
         },
         {
           "roll_min": 2,
-          "roll_max": 2,
-          "action": "Face"
-        },
-        {
-          "roll_min": 3,
           "roll_max": 3,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 4,
@@ -16411,24 +16284,14 @@
           "action": "Rush"
         }
       ],
-      "sub_spin": [
+      "target_not_facing": [
         {
           "roll_min": 1,
-          "roll_max": 2,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 3,
-          "roll_max": 4,
+          "roll_max": 1,
           "action": "Evade"
         },
         {
-          "roll_min": 5,
-          "roll_max": 5,
-          "action": "Face"
-        },
-        {
-          "roll_min": 6,
+          "roll_min": 2,
           "roll_max": 6,
           "action": "Rush"
         }
@@ -16717,21 +16580,16 @@
     "actual_weight": 60,
     "style": "Mixed",
     "objectives": "60kg 7L/7R NightWing AR500 Disc specialist encased in AR500 wedges, titanium lid, and wraparound armor.",
-    "automata_style": "Balanced",
+    "automata_style": "Wide Sweep",
     "action_table": {
       "full_spin": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Retreat"
-        },
-        {
-          "roll_min": 2,
-          "roll_max": 2,
           "action": "Face"
         },
         {
-          "roll_min": 3,
+          "roll_min": 2,
           "roll_max": 3,
           "action": "Evade"
         },
@@ -16744,23 +16602,18 @@
       "sub_spin": [
         {
           "roll_min": 1,
-          "roll_max": 1,
+          "roll_max": 2,
           "action": "Retreat"
         },
         {
-          "roll_min": 2,
-          "roll_max": 3,
-          "action": "Evade"
-        },
-        {
-          "roll_min": 4,
+          "roll_min": 3,
           "roll_max": 4,
-          "action": "Face"
+          "action": "Evade"
         },
         {
           "roll_min": 5,
           "roll_max": 6,
-          "action": "Rush"
+          "action": "Face"
         }
       ]
     },
@@ -16886,13 +16739,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -16905,13 +16758,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -16924,13 +16777,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -16943,13 +16796,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -17542,13 +17395,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -17561,13 +17414,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -17580,13 +17433,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -17599,13 +17452,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -17883,13 +17736,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -17902,13 +17755,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -17921,13 +17774,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -17940,13 +17793,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
@@ -18082,18 +17935,18 @@
     "actual_weight": 60,
     "style": "Control/Grappler",
     "objectives": "60kg 7L/7R Lifter Claw control fortress pairing dual AR500 wedges, titanium lid, wraparound armor, and redundant servo self-righting.",
-    "automata_style": "Grapple & Grind",
+    "automata_style": "Flipper Pin",
     "action_table": {
       "default": [
         {
           "roll_min": 1,
           "roll_max": 1,
-          "action": "Face"
+          "action": "Retreat"
         },
         {
           "roll_min": 2,
           "roll_max": 2,
-          "action": "Evade"
+          "action": "Face"
         },
         {
           "roll_min": 3,
@@ -18224,13 +18077,13 @@
       },
       {
         "id": "8",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 140.0,
         "y": 170.0,
         "rotation": 0,
@@ -18243,13 +18096,13 @@
       },
       {
         "id": "9",
-        "name": "High Grip Tires",
+        "name": "Banebots T81 Heavy Wheels",
         "card_type": "component",
-        "durability": 3,
-        "absorption": 1,
+        "durability": 4,
+        "absorption": 2,
         "requirements": "SSS",
-        "outputs": "DDDD",
-        "keywords": "",
+        "outputs": "DDD",
+        "keywords": "invertible",
         "x": 240.0,
         "y": 170.0,
         "rotation": 0,
@@ -18262,13 +18115,13 @@
       },
       {
         "id": "10",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 110.0,
         "y": 70.0,
         "rotation": 90,
@@ -18281,13 +18134,13 @@
       },
       {
         "id": "11",
-        "name": "Banebots T81 Heavy Wheels",
+        "name": "High Grip Tires",
         "card_type": "component",
-        "durability": 4,
-        "absorption": 2,
+        "durability": 3,
+        "absorption": 1,
         "requirements": "SSS",
-        "outputs": "DDD",
-        "keywords": "invertible",
+        "outputs": "DDDD",
+        "keywords": "",
         "x": 250.0,
         "y": 70.0,
         "rotation": 90,
