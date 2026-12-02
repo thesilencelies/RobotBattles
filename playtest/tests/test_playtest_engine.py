@@ -2160,6 +2160,7 @@ class TestPlaytestEngine(unittest.TestCase):
 
         # 2. Weapon deals full damage when raised, and throw strength is reduced by 2 (not 0)
         wpn = next(c for c in p_bot.components.values() if c.card_type == "weapon")
+        wpn.outputs = "2XW"
         wpn.is_active = True
         p_bot.weapon_spin_counters[wpn.id] = 3  # attack strength 6
 
@@ -3980,6 +3981,45 @@ class TestPlaytestEngine(unittest.TestCase):
         refresh_robot_drive_and_power(bot_with_p, is_automaton=True)
         self.assertTrue(bot_with_p.components["8"].is_active)
         self.assertTrue(can_robot_uninvert_to_regain_drive(bot_with_p))
+
+    def test_beater_bar_increases_throw_strength_by_x(self):
+        """Rule: 'Increases throw strength by X' adds the weapon's current spin counter X."""
+        from playtest.engine.combat import _resolve_single_weapon_attack
+        from playtest.engine.types import CollisionEvent
+
+        csv_text = read_saved_robot("Beater_wide.csv")
+        match = create_match(csv_text, "Vyper_Spinner", "Player Bot")
+        p_bot = match.player_robot
+        a_bot = match.automaton_robot
+
+        beater = next(c for c in p_bot.components.values() if c.name == "Beater Bar")
+        p_bot.weapon_spin_counters[beater.id] = 3
+        beater.was_used_this_turn = False
+        beater.is_active = True
+
+        target = ComponentHealth(
+            id="t_plain", name="Plain Target", card_type="component",
+            max_durability=10, current_durability=10, absorption=0,
+            requirements="", outputs="", keywords="", text="",
+            x=180, y=50, rotation=0, box=(180, 50, 224, 114),
+        )
+        a_bot.components["t_plain"] = target
+
+        col = CollisionEvent(
+            time_t=0.5, contact_point=(400.0, 400.0),
+            robot1_octant="Front", robot2_octant="Front",
+            robot1_components=[beater.id], robot2_components=["t_plain"],
+            contact_type="ACTIVE", description="Beater hits target",
+            r1_active_hit=True, r2_active_hit=False,
+        )
+        logs = []
+        atk_str, throw_str = _resolve_single_weapon_attack(
+            attacker=p_bot, defender=a_bot, weapon=beater, col=col,
+            defender_ray_cids=["t_plain"], round_num=1, logs=logs,
+        )
+        # Beater Bar outputs XWW at spin 3 -> atk_str = 4, plus throw bonus X (=3) -> 7
+        self.assertEqual(atk_str, 4)
+        self.assertEqual(throw_str, 7)
 
 
 if __name__ == "__main__":

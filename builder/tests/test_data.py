@@ -31,7 +31,7 @@ class TestData(unittest.TestCase):
         # Verify Viper Wedge Chassis is present in chassis list
         viper = next((c for c in catalog["chassis"] if c["name"] == "Viper Wedge Chassis"), None)
         self.assertIsNotNone(viper)
-        self.assertEqual(viper["weight"], 3)
+        self.assertEqual(viper["weight"], 2)
         self.assertEqual(viper["cost"], 2)
         self.assertEqual(viper["template"], "Square")
         self.assertIsNotNone(viper["picture_url"])

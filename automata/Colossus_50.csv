@@ -12,4 +12,4 @@ id,card,location,connections
 11,AR500 Wedge,"chassis:260.0,20.0,90",
 12,Steel Wedge,"chassis:180.0,180.0,90",
 13,UHMW Wraparound Armor,"chassis:180.0,240.0,90",
-14,Aluminum Plate,"chassis:90.0,140.0,0",
+14,TPU Plate,"chassis:90.0,140.0,0",
