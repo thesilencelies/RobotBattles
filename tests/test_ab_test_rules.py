@@ -19,6 +19,7 @@ from scripts.ab_test_rules import (
     build_ab_html,
     build_ab_markdown,
     compute_ab_comparison,
+    extract_all_finalists,
     parse_inline_overrides,
     significance_stars,
     two_prop_z_test,
@@ -84,6 +85,18 @@ class TestABTestRules(unittest.TestCase):
             self.assertIn("A/B Rules Test: unit_test_exp", content)
             self.assertIn("Hammer Saw", content)
 
+    def test_extract_all_finalists_deduplicates_and_covers_all_weapons(self):
+        ga_json = REPO_ROOT / "scripts" / "output" / "ga_evolved_results.json"
+        data = json.loads(ga_json.read_text(encoding="utf-8"))
+        finalists = extract_all_finalists(data, "45")
+        expected_weapons = set(data["classes"]["45"]["best_per_weapon"].keys())
+        actual_weapons = {f["primary_weapon"] for f in finalists}
+        self.assertGreaterEqual(len(finalists), len(expected_weapons))
+        self.assertEqual(expected_weapons, actual_weapons & expected_weapons)
+        # Ensure names are unique
+        names = [f["name"] for f in finalists]
+        self.assertEqual(len(names), len(set(names)))
+
     def test_live_cli_ab_smoke_with_worktree_isolation(self):
         with tempfile.TemporaryDirectory() as tmp:
             cmd = [
@@ -100,6 +113,7 @@ class TestABTestRules(unittest.TestCase):
                 "--final-bouts", "2",
                 "--cross-top-k", "2",
                 "--cross-bouts", "2",
+                "--all-finalists-bouts", "1",
                 "--workers", "4",
                 "--out-root", tmp,
             ]
@@ -117,10 +131,19 @@ class TestABTestRules(unittest.TestCase):
             self.assertIn("45", cr["per_class"])
             self.assertEqual(len(cr["per_class"]["45"]["under_ruleset_a"]["matrix"]), 2)
             self.assertEqual(len(cr["per_class"]["45"]["under_ruleset_b"]["matrix"]), 2)
+            af = comp.get("all_finalists_cross")
+            self.assertIsNotNone(af)
+            self.assertEqual(af["roster_mode"], "all_finalists")
+            self.assertIn("45", af["per_class"])
+            self.assertGreaterEqual(len(af["per_class"]["45"]["roster_a"]), 10)
+            self.assertGreaterEqual(len(af["per_class"]["45"]["roster_b"]), 10)
+            self.assertTrue(af["per_weapon_summary"])
             md_txt = (out_dir / "ab_summary.md").read_text(encoding="utf-8")
             html_txt = (out_dir / "ab_report.html").read_text(encoding="utf-8")
             self.assertIn("Cross-Ruleset Head-to-Head", md_txt)
             self.assertIn("Cross-Ruleset Head-to-Head", html_txt)
+            self.assertIn("All-Finalists vs All-Finalists Cross-Ruleset Tournament", md_txt)
+            self.assertIn("All-Finalists vs All-Finalists Cross-Ruleset Tournament", html_txt)
 
 
 if __name__ == "__main__":
