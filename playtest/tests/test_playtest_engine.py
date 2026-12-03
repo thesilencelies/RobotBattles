@@ -2149,9 +2149,9 @@ class TestPlaytestEngine(unittest.TestCase):
 
     def test_raised_status_effects(self):
         """
-        Rule: Raised status reduces the throw strength of their attacks by 2 instead of
-        negating throwing altogether. Flip strength is NOT changed when raised.
-        Wedges lose double absorption when raised. Motion does not contribute to inertial contact.
+        Rule: Raised does not halve drive or reduce base attack throw strength.
+        Flip strength is NOT changed when raised.
+        A raised robot receives +2 throw strength after active non-overhead contact.
         """
         from playtest.engine.combat import resolve_collision_combat, refresh_robot_drive_and_power
         from playtest.engine.types import CollisionEvent
@@ -2172,7 +2172,7 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertEqual(p_bot.left_drive_max, normal_left, "Drive is not halved when raised")
         self.assertEqual(p_bot.right_drive_max, normal_right, "Drive is not halved when raised")
 
-        # 2. Weapon deals full damage when raised, and throw strength is reduced by 2 (not 0)
+        # 2. Weapon deals full damage when raised, and base throw strength is not reduced
         wpn = next(c for c in p_bot.components.values() if c.card_type == "weapon")
         wpn.outputs = "2XW"
         wpn.is_active = True

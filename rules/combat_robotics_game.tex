@@ -1176,7 +1176,7 @@ Similarly if a weapon contacts multiple components at once, each component is da
 
 \subsection{The Ground Game}
 
-Wedges and forks can both inflict the raised status on opponents when they hit. A robot is only raised for the action it makes contact; while a robot is raised, any time it would push another robot instead it is moved back from the contact. When a raised robot receives an active non-overhead attack, the throw strength is increased by 2 (even if base throw after absorption or a wedge was 0; \textbf{inert pushing still does not trigger a throw}). The throw strength of a raised robot's own attacks is reduced by 2.
+Wedges and forks can both inflict the raised status on opponents when they hit. A robot is only raised for the action it makes contact; while a robot is raised, any time it would push another robot instead it is moved back from the contact. When a raised robot receives an active non-overhead attack, the throw strength is increased by 2 (even if base throw after absorption or a wedge was 0; \textbf{inert pushing still does not trigger a throw}).
 
 Forks always raise wedges. Otherwise, when both robots would be raised in the same contact (wedge vs.\ wedge or forks vs.\ forks), randomly choose one by rolling a dice: that one is raised and the other isn't.
 
@@ -1295,7 +1295,7 @@ to each component that supplies it, shared equally if there are multiple compone
 
 \begin{description}[leftmargin=!, labelwidth=2.5cm, font=\bfseries\color{primaryDark}]
   \item[Inverted:] While a robot is inverted, weapons, drive \inlineIcon{\resourceM}, and component abilities (such as wedges and forks) without the \textit{invertible} keyword don't work. If an inverted robot would be inverted again, it becomes the right way up.
-  \item[Raised:] Inflicted by wedges or forks during contact. A robot is only raised for the action it makes contact. While a robot is raised, any time it would push another robot instead it is moved back from the contact. It reduces the throw strength of its attacks by 2, and receives an additional throw strength of 2 after active contact.
+  \item[Raised:] Inflicted by wedges or forks during contact. A robot is only raised for the action it makes contact. While a robot is raised, any time it would push another robot instead it is moved back from the contact. It receives an additional throw strength of 2 after active contact.
 \end{description}
 
 \begin{figure}[H]

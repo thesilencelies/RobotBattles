@@ -1118,8 +1118,8 @@ def generate_forks_raised(output_path: Path) -> None:
         "POSITIVE ENGAGEMENT\n"
         "• Opponent contacts in line with forks\n"
         "• Bot B is lifted ==> RAISED!\n"
-        "• Attacks throw strength -2\n"
-        "  and 0 pushing contribution",
+        "• Receives +2 throw strength\n"
+        "  and cannot push opponents",
         fontsize=7.5, color=DARK_NAVY, ha="center",
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#F0FDF4", edgecolor=SUCCESS_GREEN)
     )
