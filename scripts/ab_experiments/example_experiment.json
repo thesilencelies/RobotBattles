@@ -1,0 +1,13 @@
+{
+  "label_a": "Current main rules",
+  "label_b": "Four-Bar +4 throw & Hammer Saw dur 6",
+  "ref_a": "HEAD",
+  "card_overrides": {
+    "Four-Bar Lifter": {
+      "Text": "Deals no damage. Increases throw strength by 4"
+    },
+    "Hammer Saw": {
+      "Durability": 6
+    }
+  }
+}

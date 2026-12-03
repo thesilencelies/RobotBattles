@@ -1,0 +1,116 @@
+"""Unit tests for scripts/ab_test_rules.py."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.ab_test_rules import (
+    apply_card_overrides_to_dir,
+    build_ab_html,
+    build_ab_markdown,
+    compute_ab_comparison,
+    parse_inline_overrides,
+    significance_stars,
+    two_prop_z_test,
+    wilson_ci_95,
+)
+
+
+class TestABTestRules(unittest.TestCase):
+    def test_statistics_helpers(self):
+        lo, hi = wilson_ci_95(50.0, 100)
+        self.assertGreater(lo, 39.0)
+        self.assertLess(hi, 61.0)
+        self.assertEqual(wilson_ci_95(0.0, 0), (0.0, 0.0))
+
+        z, p = two_prop_z_test(50.0, 200, 70.0, 200)
+        self.assertGreater(z, 3.0)
+        self.assertLess(p, 0.001)
+        self.assertEqual(significance_stars(p), "***")
+        self.assertEqual(significance_stars(0.5), "")
+
+    def test_parse_inline_overrides_and_apply_to_csv(self):
+        parsed = parse_inline_overrides([
+            "Four-Bar Lifter:Text=Deals no damage. Increases throw strength by 4",
+            "Titanium Wedge:Weight=7",
+        ])
+        self.assertEqual(parsed["Titanium Wedge"]["Weight"], "7")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            shutil.copytree(REPO_ROOT / "cardDefinitions", tmp_dir / "cardDefinitions")
+            changes = apply_card_overrides_to_dir(tmp_dir, parsed)
+            self.assertEqual(len(changes), 2)
+            weapons_txt = (tmp_dir / "cardDefinitions" / "weapons.csv").read_text(encoding="utf-8")
+            self.assertIn("Increases throw strength by 4", weapons_txt)
+            comps_txt = (tmp_dir / "cardDefinitions" / "components.csv").read_text(encoding="utf-8")
+            self.assertIn("Titanium Wedge,7,", comps_txt)
+
+    def test_compare_saved_ga_json_and_generate_reports(self):
+        ga_json = REPO_ROOT / "scripts" / "output" / "ga_evolved_results.json"
+        self.assertTrue(ga_json.exists(), "Expected saved ga_evolved_results.json")
+        data_a = json.loads(ga_json.read_text(encoding="utf-8"))
+        # Create perturbed copy B (+10pp on Hammer Saw across all classes)
+        data_b = json.loads(ga_json.read_text(encoding="utf-8"))
+        for block in data_b["classes"].values():
+            if "Hammer Saw" in block["best_per_weapon"]:
+                block["best_per_weapon"]["Hammer Saw"]["best"]["win_pct"] += 15.0
+
+        comp = compute_ab_comparison(
+            data_a, data_b, "Baseline A", "Candidate B", "unit_test_exp", notes_b=["Buffed Hammer Saw"]
+        )
+        hs = next(r for r in comp["weapon_summary"] if r["weapon"] == "Hammer Saw")
+        self.assertAlmostEqual(hs["delta_pp"], 15.0, places=1)
+        self.assertEqual(hs["sig"], "***")
+
+        md = build_ab_markdown(comp)
+        self.assertIn("A/B Rules Test Report: `unit_test_exp`", md)
+        self.assertIn("Hammer Saw", md)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            html_path = Path(tmp) / "ab_report.html"
+            build_ab_html(comp, html_path)
+            content = html_path.read_text(encoding="utf-8")
+            self.assertIn("A/B Rules Test: unit_test_exp", content)
+            self.assertIn("Hammer Saw", content)
+
+    def test_live_cli_ab_smoke_with_worktree_isolation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = [
+                sys.executable,
+                str(REPO_ROOT / "scripts" / "ab_test_rules.py"),
+                "--name", "smoke_cli_ab",
+                "--ref-a", "HEAD",
+                "--override", "Hammer Saw:Durability=6",
+                "--eval", "ga",
+                "--classes", "45",
+                "--generations", "2",
+                "--pop-size", "16",
+                "--bouts", "2",
+                "--final-bouts", "2",
+                "--workers", "4",
+                "--out-root", tmp,
+            ]
+            proc = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}")
+            out_dir = Path(tmp) / "smoke_cli_ab"
+            self.assertTrue((out_dir / "ab_comparison.json").exists())
+            self.assertTrue((out_dir / "ab_summary.md").exists())
+            self.assertTrue((out_dir / "ab_report.html").exists())
+            comp = json.loads((out_dir / "ab_comparison.json").read_text(encoding="utf-8"))
+            self.assertIn("45", comp["classes"])
+            self.assertTrue(any("Hammer Saw.Durability" in n for n in comp["notes_b"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

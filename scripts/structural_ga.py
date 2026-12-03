@@ -1795,6 +1795,10 @@ def seed_genomes_for_class(
             mutations=["seed"],
         )
         ok, errs = validate_genome(g, pools, max_overlap_ratio=0.55)
+        if not ok:
+            # Auto-trim overweight seeds (e.g. when A/B testing +weight card overrides)
+            if trim_to_weight(g, pools, rng):
+                ok, errs = validate_genome(g, pools, max_overlap_ratio=0.55)
         if ok:
             seeds.append(g)
 
