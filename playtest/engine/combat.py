@@ -92,9 +92,11 @@ def parse_weapon_spin_and_damage(outputs: str, keywords: str, text: str) -> Tupl
         if is_pure_throw:
             damage_map[s] = 0
             formula_desc = f"{outputs} (Deals 0 weapon damage; Throws only)"
-        elif outputs.upper() in ("XXW", "XXXW", "X*XW"):
-            damage_map[s] = s ** 2
-            formula_desc = "X^2 (XxX * W)"
+        elif re.match(r"^(W*)(?:XX|XXX|X\*X)(W+)$", outputs.upper()):
+            m = re.match(r"^(W*)(?:XX|XXX|X\*X)(W+)$", outputs.upper())
+            extra_w = len(m.group(1)) + max(0, len(m.group(2)) - 1)
+            damage_map[s] = (s ** 2) + extra_w
+            formula_desc = f"X^2 + {extra_w}" if extra_w > 0 else "X^2 (XxX * W)"
         elif re.match(r"^(W*)(\d*)X(W*)$", outputs):
             m = re.match(r"^(W*)(\d*)X(W*)$", outputs)
             prefix_w = len(m.group(1))

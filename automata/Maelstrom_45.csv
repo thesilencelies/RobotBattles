@@ -10,5 +10,5 @@ id,card,location,connections
 9,Snap Wheels,"chassis:250.0,140.0,90",
 10,Banebots T81 Heavy Wheels,"chassis:140.0,170.0,0",
 11,Banebots T81 Heavy Wheels,"chassis:240.0,170.0,0",
-12,Titanium Wedge,"chassis:100.0,20.0,90",
-13,Titanium Wedge,"chassis:260.0,20.0,90",
+12,Steel Wedge,"chassis:100.0,20.0,90",
+13,Titanium Horns,"chassis:260.0,20.0,90",

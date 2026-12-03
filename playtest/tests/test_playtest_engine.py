@@ -4203,11 +4203,11 @@ class TestPlaytestEngine(unittest.TestCase):
 
         by_name = load_all_cards()["by_name"]
 
-        # Verify wedge cards carry side-redirect text and updated weights (+1 each)
+        # Verify wedge cards carry side-redirect text and updated weights (6/7/8)
         expected_wedge_weights = {
-            "Titanium Wedge": 5,
-            "Steel Wedge": 6,
-            "AR500 Wedge": 7,
+            "Titanium Wedge": 6,
+            "Steel Wedge": 7,
+            "AR500 Wedge": 8,
         }
         for wname, wt in expected_wedge_weights.items():
             self.assertEqual(
@@ -4216,9 +4216,15 @@ class TestPlaytestEngine(unittest.TestCase):
             )
             self.assertEqual(int(by_name[wname]["weight"]), wt, f"{wname} weight mismatch")
 
-        # Verify Titanium Spinner Blade max spin (2) and Chonk Key Blade spin cost (8S)
+        # Verify updated weapon stats
         self.assertIn("Spin up (2)", by_name["Titanium Spinner Blade"].get("keywords", ""))
         self.assertEqual(by_name["Chonk Key Blade"].get("requirements", "").strip(), "SSSSSSSS")
+        self.assertEqual(by_name["Chonk Key Blade"].get("outputs", "").strip(), "XXWW")
+        self.assertIn("Spin up (3)", by_name["Chonk Key Blade"].get("keywords", ""))
+        self.assertEqual(by_name["Crushing Claw"].get("outputs", "").strip(), "WWWWWW")
+        self.assertEqual(by_name["Bloodsport Bar"].get("outputs", "").strip(), "2XWW")
+        self.assertIn("Spin up (3)", by_name["Vertical Spinner"].get("keywords", ""))
+        self.assertIn("by 3", by_name["Scarab Drum"].get("text", ""))
 
         # Verify vert (+2) vs non-vert/overhead durabilities
         expected_dur = {

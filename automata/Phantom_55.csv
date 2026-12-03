@@ -10,6 +10,6 @@ id,card,location,connections
 9,Banebots T81 Heavy Wheels,"chassis:240.0,170.0,0",
 10,High Grip Tires,"chassis:110.0,70.0,90",
 11,High Grip Tires,"chassis:250.0,70.0,90",
-12,Steel Wedge,"chassis:100.0,20.0,90",
-13,Steel Wedge,"chassis:260.0,20.0,90",
+12,Titanium Wedge,"chassis:100.0,20.0,90",
+13,Titanium Wedge,"chassis:260.0,20.0,90",
 14,UHMW Wraparound Armor,"chassis:180.0,240.0,90",

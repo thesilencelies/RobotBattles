@@ -46,8 +46,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 100.0, 170.0, 0),
             CardPlacement("10", "Snap Wheels", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
-            CardPlacement("12", "Titanium Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "Titanium Wedge", 260.0, 30.0, 0),
+            CardPlacement("12", "AR500 Wedge", 100.0, 30.0, 0),
+            CardPlacement("13", "Aluminum Plate", 260.0, 30.0, 0),
             CardPlacement("14", "Forks", 50.0, 40.0, 0),
             CardPlacement("15", "Forks", 320.0, 40.0, 0),
         ]
@@ -73,7 +73,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "Snap Wheels", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
             CardPlacement("12", "AR500 Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "TPU Plate", 270.0, 40.0, 0),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
         ]
     ))
@@ -104,7 +103,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("13", "Aluminum Plate", 270.0, 40.0, 0),
             CardPlacement("14", "Titanium Top Plate", 180.0, 200.0, 90),
             CardPlacement("15", "UHMW Wraparound Armor", 180.0, 240.0, 90),
-            CardPlacement("16", "TPU Plate", 20.0, 160.0, 0),
         ]
     ))
 
@@ -150,8 +148,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Snap Wheels", 250.0, 140.0, 90),
             CardPlacement("10", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
-            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Horns", 260.0, 20.0, 90),
         ]
     ))
 
@@ -173,7 +171,7 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("7", "22mm Beetle Gearmotor", 270.0, 150.0, 0),
             CardPlacement("8", "High Grip Tires", 70.0, 200.0, 0),
             CardPlacement("9", "High Grip Tires", 310.0, 200.0, 0),
-            CardPlacement("10", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("10", "Titanium Wedge", 110.0, 40.0, 0),
             CardPlacement("12", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("13", "Self righting arm", 180.0, 210.0, 90),
         ]
@@ -198,8 +196,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("7", "22mm Beetle Gearmotor", 240.0, 110.0, 0),
             CardPlacement("8", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
-            CardPlacement("10", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("11", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("10", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("11", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("12", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("13", "Aluminum Plate", 180.0, 180.0, 90),
         ]
@@ -224,8 +222,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("7", "22mm Beetle Gearmotor", 270.0, 150.0, 0),
             CardPlacement("8", "Banebots T81 Heavy Wheels", 70.0, 200.0, 0),
             CardPlacement("9", "Banebots T81 Heavy Wheels", 310.0, 200.0, 0),
-            CardPlacement("10", "Titanium Wedge", 110.0, 40.0, 0),
-            CardPlacement("11", "Titanium Wedge", 270.0, 40.0, 0),
+            CardPlacement("10", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("11", "Titanium Horns", 270.0, 40.0, 0),
             CardPlacement("12", "Titanium Top Plate", 180.0, 210.0, 90),
         ]
     ))
@@ -250,7 +248,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "TPU Plate", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("15", "TPU Plate", 90.0, 140.0, 0),
         ]
@@ -278,8 +275,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 100.0, 170.0, 0),
             CardPlacement("10", "Snap Wheels", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
-            CardPlacement("12", "Titanium Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "Titanium Wedge", 260.0, 30.0, 0),
+            CardPlacement("12", "Steel Wedge", 100.0, 30.0, 0),
+            CardPlacement("13", "Titanium Horns", 260.0, 30.0, 0),
         ]
     ))
 
@@ -306,7 +303,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "TPU Plate", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("15", "TPU Plate", 180.0, 180.0, 90),
         ]
@@ -337,7 +333,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("11", "High Grip Tires", 120.0, 180.0, 0),
             CardPlacement("12", "High Grip Tires", 260.0, 180.0, 0),
             CardPlacement("13", "AR500 Wedge", 110.0, 40.0, 0),
-            CardPlacement("14", "TPU Plate", 270.0, 40.0, 0),
             CardPlacement("15", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("16", "TPU Plate", 20.0, 160.0, 0),
         ]
@@ -368,7 +363,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
             CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
-            CardPlacement("15", "Aluminum Plate", 180.0, 180.0, 90),
         ]
     ))
 
@@ -398,7 +392,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
             CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
-            CardPlacement("15", "Aluminum Plate", 180.0, 180.0, 90),
         ]
     ))
 
@@ -426,8 +419,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "High Grip Tires", 250.0, 70.0, 90),
             CardPlacement("10", "Snap Wheels", 140.0, 170.0, 0),
             CardPlacement("11", "Snap Wheels", 240.0, 170.0, 0),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("15", "TPU Plate", 180.0, 180.0, 90),
         ]
@@ -460,7 +453,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "High Grip Tires", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
             CardPlacement("12", "AR500 Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "TPU Plate", 260.0, 30.0, 0),
             CardPlacement("14", "UHMW Wraparound Armor", 170.0, 200.0, 90),
         ]
     ))
@@ -485,7 +477,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
             CardPlacement("12", "AR500 Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "TPU Plate", 270.0, 40.0, 0),
             CardPlacement("14", "TPU Plate", 180.0, 240.0, 90),
         ]
     ))
@@ -512,8 +503,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "Titanium Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "Titanium Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Titanium Horns", 270.0, 40.0, 0),
         ]
     ))
 
@@ -537,7 +528,7 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "Snap Wheels", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "AR500 Wedge", 110.0, 40.0, 0),
+            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
             CardPlacement("14", "Aluminum Plate", 180.0, 250.0, 90),
         ]
     ))
@@ -559,8 +550,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("7", "22mm Beetle Gearmotor", 270.0, 150.0, 0),
             CardPlacement("8", "High Grip Tires", 70.0, 210.0, 0),
             CardPlacement("9", "High Grip Tires", 310.0, 210.0, 0),
-            CardPlacement("10", "Steel Wedge", 110.0, 40.0, 0),
-            CardPlacement("11", "Steel Wedge", 270.0, 40.0, 0),
+            CardPlacement("10", "Titanium Wedge", 110.0, 40.0, 0),
+            CardPlacement("11", "Titanium Wedge", 270.0, 40.0, 0),
         ]
     ))
 
@@ -583,11 +574,10 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("7", "22mm Beetle Gearmotor", 240.0, 110.0, 0),
             CardPlacement("8", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
-            CardPlacement("10", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("11", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("10", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("11", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("12", "Titanium Wedge", 180.0, 180.0, 90),
             CardPlacement("13", "UHMW Wraparound Armor", 180.0, 240.0, 90),
-            CardPlacement("14", "TPU Plate", 90.0, 140.0, 0),
         ]
     ))
 
@@ -610,8 +600,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("7", "22mm Beetle Gearmotor", 270.0, 150.0, 0),
             CardPlacement("8", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("9", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("10", "Steel Wedge", 110.0, 40.0, 0),
-            CardPlacement("11", "Steel Wedge", 270.0, 40.0, 0),
+            CardPlacement("10", "Titanium Wedge", 110.0, 40.0, 0),
+            CardPlacement("11", "Titanium Wedge", 270.0, 40.0, 0),
             CardPlacement("12", "Titanium Top Plate", 115.0, 215.0, 90),
             CardPlacement("13", "TPU Plate", 180.0, 250.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
@@ -638,8 +628,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Snap Wheels", 250.0, 70.0, 90),
             CardPlacement("10", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("15", "Titanium Top Plate", 180.0, 180.0, 90),
         ]
@@ -664,8 +654,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Snap Wheels", 250.0, 140.0, 90),
             CardPlacement("10", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
-            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Horns", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
         ]
     ))
@@ -693,7 +683,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "High Grip Tires", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
             CardPlacement("12", "AR500 Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "TPU Plate", 260.0, 30.0, 0),
             CardPlacement("14", "TPU Plate", 170.0, 200.0, 90),
         ]
     ))
@@ -720,8 +709,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 100.0, 170.0, 0),
             CardPlacement("10", "Snap Wheels", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
-            CardPlacement("12", "Titanium Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "Titanium Wedge", 260.0, 30.0, 0),
+            CardPlacement("12", "Steel Wedge", 100.0, 30.0, 0),
+            CardPlacement("13", "Titanium Horns", 260.0, 30.0, 0),
             CardPlacement("14", "UHMW Wraparound Armor", 170.0, 200.0, 90),
             CardPlacement("15", "TPU Plate", 20.0, 130.0, 180),
         ]
@@ -750,8 +739,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "Snap Wheels", 270.0, 110.0, 0),
             CardPlacement("11", "High Grip Tires", 120.0, 180.0, 0),
             CardPlacement("12", "High Grip Tires", 260.0, 180.0, 0),
-            CardPlacement("13", "Titanium Wedge", 110.0, 40.0, 0),
-            CardPlacement("14", "Titanium Wedge", 270.0, 40.0, 0),
+            CardPlacement("13", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("14", "Titanium Horns", 270.0, 40.0, 0),
             CardPlacement("15", "Titanium Top Plate", 115.0, 215.0, 90),
             CardPlacement("16", "UHMW Wraparound Armor", 180.0, 240.0, 90),
         ]
@@ -780,7 +769,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
             CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "TPU Plate", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
         ]
     ))
@@ -809,8 +797,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Snap Wheels", 250.0, 70.0, 90),
             CardPlacement("10", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
-            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Horns", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "UHMW Wraparound Armor", 180.0, 240.0, 90),
@@ -843,7 +831,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
             CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
             CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
-            CardPlacement("14", "Aluminum Plate", 180.0, 240.0, 90),
         ]
     ))
 
@@ -872,8 +859,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 100.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
-            CardPlacement("12", "Titanium Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "Titanium Wedge", 260.0, 30.0, 0),
+            CardPlacement("12", "Steel Wedge", 100.0, 30.0, 0),
+            CardPlacement("13", "Titanium Horns", 260.0, 30.0, 0),
             CardPlacement("14", "UHMW Wraparound Armor", 170.0, 200.0, 90),
             CardPlacement("15", "Titanium Top Plate", 20.0, 130.0, 180),
         ]
@@ -900,8 +887,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "Titanium Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "Titanium Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Titanium Horns", 270.0, 40.0, 0),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("15", "TPU Plate", 20.0, 160.0, 0),
         ]
@@ -928,8 +915,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "Steel Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Titanium Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Titanium Wedge", 270.0, 40.0, 0),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
         ]
     ))
@@ -958,8 +945,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "High Grip Tires", 70.0, 210.0, 0),
             CardPlacement("10", "Banebots Compliant Wheels", 310.0, 120.0, 0),
             CardPlacement("11", "High Grip Tires", 310.0, 210.0, 0),
-            CardPlacement("12", "Titanium Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "Titanium Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Titanium Horns", 270.0, 40.0, 0),
             CardPlacement("14", "TPU Plate", 180.0, 210.0, 90),
         ]
     ))
@@ -986,8 +973,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "Snap Wheels", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "Titanium Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "Titanium Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Titanium Horns", 270.0, 40.0, 0),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("17", "TPU Plate", 180.0, 250.0, 90),
@@ -1017,7 +1004,6 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
             CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "TPU Plate", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
         ]
     ))
@@ -1044,8 +1030,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Snap Wheels", 250.0, 70.0, 90),
             CardPlacement("10", "Banebots T81 Heavy Wheels", 140.0, 170.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
-            CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "AR500 Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "UHMW Wraparound Armor", 180.0, 240.0, 90),
@@ -1077,8 +1063,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "AR500 Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "AR500 Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Steel Wedge", 270.0, 40.0, 0),
         ]
     ))
 
@@ -1103,8 +1089,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 100.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
-            CardPlacement("12", "Titanium Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "Titanium Wedge", 260.0, 30.0, 0),
+            CardPlacement("12", "Steel Wedge", 100.0, 30.0, 0),
+            CardPlacement("13", "Titanium Horns", 260.0, 30.0, 0),
             CardPlacement("14", "UHMW Wraparound Armor", 170.0, 200.0, 90),
         ]
     ))
@@ -1130,8 +1116,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
         ]
     ))
@@ -1163,8 +1149,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "Banebots T81 Heavy Wheels", 270.0, 110.0, 0),
             CardPlacement("11", "High Grip Tires", 120.0, 180.0, 0),
             CardPlacement("12", "High Grip Tires", 260.0, 180.0, 0),
-            CardPlacement("13", "Steel Wedge", 110.0, 40.0, 0),
-            CardPlacement("14", "Steel Wedge", 270.0, 40.0, 0),
+            CardPlacement("13", "Titanium Wedge", 110.0, 40.0, 0),
+            CardPlacement("14", "Titanium Wedge", 270.0, 40.0, 0),
         ]
     ))
 
@@ -1191,8 +1177,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
         ]
@@ -1221,8 +1207,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
         ]
@@ -1250,8 +1236,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "AR500 Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Titanium Top Plate", 180.0, 180.0, 90),
         ]
     ))
@@ -1281,8 +1267,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 100.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
-            CardPlacement("12", "Steel Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "Steel Wedge", 260.0, 30.0, 0),
+            CardPlacement("12", "Titanium Wedge", 100.0, 30.0, 0),
+            CardPlacement("13", "Titanium Wedge", 260.0, 30.0, 0),
             CardPlacement("14", "Micro Servo", 145.0, 200.0, 90),
             CardPlacement("15", "Self righting arm", 210.0, 200.0, 90),
             CardPlacement("16", "Titanium Top Plate", 20.0, 130.0, 180),
@@ -1311,8 +1297,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "Steel Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Titanium Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Titanium Wedge", 270.0, 40.0, 0),
             CardPlacement("14", "Titanium Top Plate", 180.0, 200.0, 90),
             CardPlacement("15", "UHMW Wraparound Armor", 180.0, 240.0, 90),
         ]
@@ -1339,8 +1325,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "AR500 Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "AR500 Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Steel Wedge", 270.0, 40.0, 0),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "Titanium Top Plate", 115.0, 215.0, 90),
@@ -1370,8 +1356,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "High Grip Tires", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "High Grip Tires", 310.0, 210.0, 0),
-            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "Steel Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Titanium Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Titanium Wedge", 270.0, 40.0, 0),
             CardPlacement("14", "TPU Plate", 180.0, 210.0, 90),
         ]
     ))
@@ -1398,7 +1384,7 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "AR500 Wedge", 110.0, 40.0, 0),
+            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
             CardPlacement("13", "Aluminum Plate", 270.0, 40.0, 0),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
@@ -1426,8 +1412,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("15", "TPU Plate", 180.0, 180.0, 90),
         ]
@@ -1454,8 +1440,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "AR500 Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "UHMW Wraparound Armor", 180.0, 240.0, 90),
@@ -1484,8 +1470,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 70.0, 210.0, 0),
             CardPlacement("10", "High Grip Tires", 310.0, 120.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 310.0, 210.0, 0),
-            CardPlacement("12", "Steel Wedge", 110.0, 40.0, 0),
-            CardPlacement("13", "Steel Wedge", 270.0, 40.0, 0),
+            CardPlacement("12", "Titanium Wedge", 110.0, 40.0, 0),
+            CardPlacement("13", "Titanium Wedge", 270.0, 40.0, 0),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "Titanium Top Plate", 115.0, 215.0, 90),
@@ -1514,8 +1500,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 100.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 260.0, 80.0, 0),
             CardPlacement("11", "Banebots T81 Heavy Wheels", 260.0, 170.0, 0),
-            CardPlacement("12", "Steel Wedge", 100.0, 30.0, 0),
-            CardPlacement("13", "Steel Wedge", 260.0, 30.0, 0),
+            CardPlacement("12", "Titanium Wedge", 100.0, 30.0, 0),
+            CardPlacement("13", "Titanium Wedge", 260.0, 30.0, 0),
             CardPlacement("14", "UHMW Wraparound Armor", 170.0, 200.0, 90),
             CardPlacement("15", "Titanium Top Plate", 20.0, 130.0, 180),
         ]
@@ -1542,8 +1528,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Titanium Top Plate", 180.0, 180.0, 90),
             CardPlacement("15", "UHMW Wraparound Armor", 180.0, 240.0, 90),
             CardPlacement("16", "TPU Plate", 90.0, 140.0, 0),
@@ -1572,8 +1558,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "Banebots T81 Heavy Wheels", 270.0, 110.0, 0),
             CardPlacement("11", "High Grip Tires", 120.0, 180.0, 0),
             CardPlacement("12", "High Grip Tires", 260.0, 180.0, 0),
-            CardPlacement("13", "AR500 Wedge", 110.0, 40.0, 0),
-            CardPlacement("14", "AR500 Wedge", 270.0, 40.0, 0),
+            CardPlacement("13", "Steel Wedge", 110.0, 40.0, 0),
+            CardPlacement("14", "Steel Wedge", 270.0, 40.0, 0),
             CardPlacement("15", "Titanium Top Plate", 115.0, 215.0, 90),
         ]
     ))
@@ -1599,8 +1585,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "AR500 Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "Titanium Top Plate", 90.0, 140.0, 0),
@@ -1628,8 +1614,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "AR500 Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "AR500 Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "Titanium Top Plate", 90.0, 140.0, 0),
@@ -1657,8 +1643,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "Titanium Top Plate", 90.0, 140.0, 0),

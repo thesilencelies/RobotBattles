@@ -14,4 +14,3 @@ id,card,location,connections
 13,Aluminum Plate,"chassis:270.0,40.0,0",
 14,Titanium Top Plate,"chassis:180.0,200.0,90",
 15,UHMW Wraparound Armor,"chassis:180.0,240.0,90",
-16,TPU Plate,"chassis:20.0,160.0,0",

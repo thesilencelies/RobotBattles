@@ -35,11 +35,11 @@ class TestCombatSimulation(unittest.TestCase):
         self.assertEqual(d_map[3], 7)
         self.assertEqual(d_map[4], 9)
 
-        # Bloodsport Bar: 2XWWW, max spin 4 -> 2*4 + 2 = 10
+        # Bloodsport Bar: 2XWW, max spin 4 -> 2*4 + 1 = 9
         bb = by_name["Bloodsport Bar"]
         max_s, d_map, _ = parse_weapon_spin_and_damage(bb)
         self.assertEqual(max_s, 4)
-        self.assertEqual(d_map[4], 10)
+        self.assertEqual(d_map[4], 9)
 
         # Beater Bar: XWW -> X*W + W = X + 1
         beater = by_name["Beater Bar"]
@@ -57,14 +57,13 @@ class TestCombatSimulation(unittest.TestCase):
         self.assertEqual(d_map[2], 4)
         self.assertEqual(d_map[3], 6)
 
-        # Chonk Key Blade: XXW -> X^2 * W = X^2
+        # Chonk Key Blade: XXWW, max spin 3 -> X^2 + 1
         chonk = by_name["Chonk Key Blade"]
         max_s, d_map, _ = parse_weapon_spin_and_damage(chonk)
-        self.assertEqual(max_s, 4)
-        self.assertEqual(d_map[1], 1)
-        self.assertEqual(d_map[2], 4)
-        self.assertEqual(d_map[3], 9)
-        self.assertEqual(d_map[4], 16)
+        self.assertEqual(max_s, 3)
+        self.assertEqual(d_map[1], 2)
+        self.assertEqual(d_map[2], 5)
+        self.assertEqual(d_map[3], 10)
 
         # Four-Bar Lifter: 10W, deals 0 direct damage
         lifter = by_name["Four-Bar Lifter"]

@@ -8,6 +8,6 @@ id,card,location,connections
 7,22mm Beetle Gearmotor,"chassis:270.0,150.0,0",
 8,Banebots T81 Heavy Wheels,"chassis:70.0,200.0,0",
 9,Banebots T81 Heavy Wheels,"chassis:310.0,200.0,0",
-10,Titanium Wedge,"chassis:110.0,40.0,0",
-11,Titanium Wedge,"chassis:270.0,40.0,0",
+10,Steel Wedge,"chassis:110.0,40.0,0",
+11,Titanium Horns,"chassis:270.0,40.0,0",
 12,Titanium Top Plate,"chassis:180.0,210.0,90",
