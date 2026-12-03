@@ -572,17 +572,20 @@ class TestPlaytestEngine(unittest.TestCase):
         p_bot = match.player_robot
         a_bot = match.automaton_robot
 
-        # Ensure player robot has a wedge component hit with absorption=4 (double absorption = 8)
+        # Ensure player robot has a wedge component hit (upright wedge reduces base throw to 0)
         wedge_comp = ComponentHealth(
             id="wedge_1", name="Titanium Wedge", card_type="component",
-            max_durability=9, current_durability=9, absorption=4, requirements="",
+            max_durability=9, current_durability=9, absorption=0, requirements="",
             outputs="", keywords="wedge", text="", x=100, y=20, rotation=0,
             box=(100, 20, 144, 84), is_wedge=True,
         )
         p_bot.components["wedge_1"] = wedge_comp
 
+        # Standard spinner weapon with 6 base damage and 0 bonus throw
         auto_weapon = [c for c in a_bot.components.values() if c.card_type == "weapon"][0]
         auto_weapon.is_wedge = False
+        auto_weapon.outputs = "6W"
+        auto_weapon.text = ""
         auto_weapon.keywords = "Trigger;Self-right;Reset"
         a_bot.weapon_spin_counters[auto_weapon.id] = 4
 
@@ -599,7 +602,7 @@ class TestPlaytestEngine(unittest.TestCase):
             r2_active_hit=True,
         )
         logs = resolve_collision_combat(col, p_bot, a_bot, 1)
-        # Wedge was hit: double absorption (4 * 2 = 8 >= attack 6) reduces throw strength to 0!
+        # Wedge was hit: reduces base throw strength to 0 (no bonus throw, p_bot not raised -> not thrown!)
         # Opponent also becomes raised from wedge contact!
         self.assertTrue(any("Wedge was hit" in entry.message for entry in logs))
         self.assertFalse(any(f"{p_bot.name} is THROWN" in entry.message for entry in logs))
@@ -613,17 +616,22 @@ class TestPlaytestEngine(unittest.TestCase):
         p_bot = match.player_robot
         a_bot = match.automaton_robot
 
-        # Ensure player robot has a wedge component hit with absorption 4, and is raised!
+        # Player robot has a wedge component hit and is raised!
         wedge_comp = ComponentHealth(
             id="wedge_1", name="Titanium Wedge", card_type="component",
-            max_durability=9, current_durability=9, absorption=4, requirements="",
+            max_durability=9, current_durability=9, absorption=0, requirements="",
             outputs="", keywords="wedge", text="", x=100, y=20, rotation=0,
             box=(100, 20, 144, 84), is_wedge=True,
         )
         p_bot.components["wedge_1"] = wedge_comp
         p_bot.is_raised = True
 
+        # Non-bonus 6W weapon hits the wedge: wedge reduces base throw to 0,
+        # and because p_bot is RAISED (+2) and attacks with 0 base throw still throw, p_bot is thrown with strength 2 (not 8)!
         auto_weapon = [c for c in a_bot.components.values() if c.card_type == "weapon"][0]
+        auto_weapon.is_wedge = False
+        auto_weapon.outputs = "6W"
+        auto_weapon.text = ""
         a_bot.weapon_spin_counters[auto_weapon.id] = 4
 
         col = CollisionEvent(
@@ -639,13 +647,11 @@ class TestPlaytestEngine(unittest.TestCase):
             r2_active_hit=True,
         )
         logs = resolve_collision_combat(col, p_bot, a_bot, 1)
-        # Wedge was hit: Wedge retains double absorption while RAISED (8 abs vs 6 throw -> 0 throw strength -> not thrown!)
-        self.assertFalse(any("does not double absorption while RAISED" in entry.message for entry in logs))
-        self.assertTrue(any("double absorption (8 vs throw 6) reduces throw strength to 0!" in entry.message for entry in logs))
-        self.assertFalse(any(f"{p_bot.name} is THROWN" in entry.message for entry in logs))
+        self.assertTrue(any("base throw reduced to 0" in entry.message for entry in logs))
+        self.assertTrue(any("throw strength is now 2" in entry.message for entry in logs))
 
     def test_wedge_does_not_work_when_inverted(self):
-        """Tests that wedges do not prevent throws while inverted unless the component is invertible."""
+        """Tests that wedges do not reduce base throw to 0 while inverted unless the component is invertible."""
         from playtest.engine.combat import resolve_collision_combat
         from playtest.engine.types import CollisionEvent
         csv_text = read_saved_robot("Vyper_Spinner.csv")
@@ -656,7 +662,7 @@ class TestPlaytestEngine(unittest.TestCase):
         # Ensure player robot has a non-invertible wedge component hit, and is inverted!
         wedge_comp = ComponentHealth(
             id="wedge_1", name="Steel Wedge", card_type="component",
-            max_durability=11, current_durability=11, absorption=3, requirements="",
+            max_durability=11, current_durability=11, absorption=1, requirements="",
             outputs="", keywords="wedge", text="", x=100, y=20, rotation=0,
             box=(100, 20, 144, 84), is_wedge=True, is_invertible=False,
         )
@@ -665,6 +671,8 @@ class TestPlaytestEngine(unittest.TestCase):
 
         auto_weapon = [c for c in a_bot.components.values() if c.card_type == "weapon"][0]
         auto_weapon.is_wedge = False
+        auto_weapon.outputs = "6W"
+        auto_weapon.text = ""
         auto_weapon.keywords = "Trigger;Self-right;Reset"
         a_bot.weapon_spin_counters[auto_weapon.id] = 4
 
@@ -681,7 +689,7 @@ class TestPlaytestEngine(unittest.TestCase):
             r2_active_hit=True,
         )
         logs = resolve_collision_combat(col, p_bot, a_bot, 1)
-        # Because p_bot is inverted and wedge is not invertible, wedge does NOT prevent throw!
+        # Because p_bot is inverted and wedge is not invertible, wedge does NOT reduce base throw to 0!
         self.assertTrue(any("does not function while INVERTED" in entry.message for entry in logs))
         self.assertTrue(any(f"{p_bot.name} is THROWN" in entry.message for entry in logs))
 
@@ -694,6 +702,7 @@ class TestPlaytestEngine(unittest.TestCase):
         auto_weapon.was_used_this_turn = False
         a_bot.weapon_spin_counters[auto_weapon.id] = 4
         p_bot.is_inverted = True
+        p_bot.is_raised = False
         logs2 = resolve_collision_combat(col, p_bot, a_bot, 2)
         self.assertTrue(any("Wedge was hit" in entry.message for entry in logs2))
         self.assertFalse(any(f"{p_bot.name} is THROWN" in entry.message for entry in logs2))
@@ -1531,17 +1540,22 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertTrue(any("THROWN" in m for m in log_msgs1))
         self.assertNotEqual(a_bot.pose.y, orig_a_y)
 
-        # Reset opponent pose and player weapon spin
+        # Reset opponent pose, upright state, and player weapon spin
         a_bot.pose = Pose(x=400.0, y=380.0, theta=180.0)
+        a_bot.is_inverted = False
+        a_bot.is_raised = False
+        a_bot.components[wedge_id].is_destroyed = False
+        a_bot.components[wedge_id].is_damaged = False
+        a_bot.components[wedge_id].current_durability = a_bot.components[wedge_id].max_durability
         w_comp.outputs = "5W"
+        w_comp.text = ""
         w_comp.is_active = True
         w_comp.was_used_this_turn = False
         p_bot.weapon_spin_counters[w_comp.id] = 1
         w_comp.spin_counters = 1
 
         # Case 2: Contact is directly on the wedge itself (wedge takes the damage).
-        # Wedge effect applies (double absorption 3 * 2 = 6 >= 5 attack): robot is NOT thrown!
-        a_bot.components[wedge_id].absorption = 3
+        # Upright Wedge reduces base throw strength to 0 -> robot is NOT thrown!
         col2 = CollisionEvent(
             time_t=0.5,
             contact_point=(400.0, 395.0),
@@ -1561,7 +1575,7 @@ class TestPlaytestEngine(unittest.TestCase):
         logs2 = resolve_collision_combat(col2, p_bot, a_bot, round_num=1)
         log_msgs2 = [l.message for l in logs2]
         self.assertTrue(any("Wedge was hit —" in m for m in log_msgs2))
-        self.assertTrue(any(f"{a_bot.name} is not thrown" in m for m in log_msgs2))
+        self.assertTrue(any("base throw reduced to 0" in m for m in log_msgs2))
         self.assertFalse(any(f"{a_bot.name} is THROWN" in m for m in log_msgs2))
         # Post-collision separation removed: robots remain in contact
         self.assertTrue(check_robots_in_contact(p_bot, a_bot))
@@ -2197,31 +2211,35 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertFalse(any("reduced by 2" in entry.message for entry in logs_raised))
         self.assertTrue(any("Strength 6" in entry.message for entry in logs_raised))
 
-        # Rule: Raised increases throw strength received by +2 (when base throw > 0)
+        # Rule: Raised increases throw strength received by +2
         p_bot.is_raised = False
         a_bot.is_raised = True
+        a_bot.is_inverted = False
         for c in a_bot.components.values():
             c.is_damaged = False
             c.is_destroyed = False
             c.current_durability = c.max_durability
             c.absorption = 0
+            c.is_wedge = False  # direct hit to non-wedge target for base 6 + 2 = 8
         wpn.is_active = True
         p_bot.weapon_spin_counters[wpn.id] = 3
         wpn.was_used_this_turn = False
         logs_recv = resolve_collision_combat(col, p_bot, a_bot, round_num=3)
         self.assertTrue(any("+2 throw strength after active contact (throw strength is now 8)" in entry.message for entry in logs_recv))
 
-        # Rule: Raised does NOT trigger a throw when base throw strength is 0
+        # Rule: Attacks with 0 base throw after absorption STILL throw (Raised +2 gives throw strength 2!)
+        a_bot.is_raised = True
         for c in a_bot.components.values():
             c.is_damaged = False
             c.is_destroyed = False
             c.current_durability = c.max_durability
-            c.absorption = 10  # 10 >= 6 attack
+            c.absorption = 10  # 10 >= 6 attack -> base_throw = 0, then Raised +2 -> throw strength 2
         wpn.is_active = True
         p_bot.weapon_spin_counters[wpn.id] = 3
         wpn.was_used_this_turn = False
         logs_zero = resolve_collision_combat(col, p_bot, a_bot, round_num=4)
-        self.assertFalse(any("is THROWN" in entry.message for entry in logs_zero))
+        self.assertTrue(any("+2 throw strength after active contact (throw strength is now 2)" in entry.message for entry in logs_zero))
+        self.assertTrue(any("is THROWN" in entry.message for entry in logs_zero))
 
     def test_feedback_propagation_rounding_up(self):
         """
@@ -3854,7 +3872,7 @@ class TestPlaytestEngine(unittest.TestCase):
             c.absorption = 0
         target_cid = [cid for cid, c in a_bot.components.items() if not c.is_wedge and ("wheel" in c.name.lower() or "tire" in c.name.lower())][0]
 
-        # Case 1: absorption = 4 -> 4 attack + 2 throw bonus = 6; 6 - 4 abs = 2 throw strength
+        # Case 1: absorption = 4 -> base_throw = max(0, 4 - 4) = 0; +2 bonus throw = 2 throw strength
         a_bot.components[target_cid].absorption = 4
         col1 = CollisionEvent(
             time_t=0.5,
@@ -3872,9 +3890,10 @@ class TestPlaytestEngine(unittest.TestCase):
         log_msgs1 = [l.message for l in logs1]
         self.assertTrue(any("THROWN! (Strength 2" in m for m in log_msgs1))
 
-        # Case 2: absorption = 6 -> 4 attack + 2 throw bonus = 6; 6 - 6 abs = 0 throw strength (no throw)
+        # Case 2: absorption = 6 -> base_throw = max(0, 4 - 6) = 0; +2 bonus throw STILL throws (Strength 2)!
         w_comp.was_used_this_turn = False
         p_bot.weapon_spin_counters[w_comp.id] = 1
+        a_bot.is_raised = False
         a_bot.components[target_cid].current_durability = 10
         a_bot.components[target_cid].is_damaged = False
         a_bot.components[target_cid].is_destroyed = False
@@ -3893,8 +3912,8 @@ class TestPlaytestEngine(unittest.TestCase):
         )
         logs2 = resolve_collision_combat(col2, p_bot, a_bot, round_num=2)
         log_msgs2 = [l.message for l in logs2]
-        self.assertFalse(any(f"{a_bot.name} is THROWN" in m for m in log_msgs2))
-        self.assertTrue(any("absorbs 6 to reduce throw strength (was 6, now 0)" in m for m in log_msgs2))
+        self.assertTrue(any("THROWN! (Strength 2" in m for m in log_msgs2))
+        self.assertTrue(any("base 0 + bonus 2 -> 2" in m for m in log_msgs2))
 
     def test_raised_robot_wedge_inflicts_raised(self):
         """
@@ -4358,6 +4377,63 @@ class TestPlaytestEngine(unittest.TestCase):
             self.assertTrue(b1.is_raised)
             self.assertFalse(b2.is_raised)
             self.assertTrue(any("Ground Game Clash" in e.message for e in logs))
+
+    def test_wedge_zero_base_throw_and_four_bar_lifter_bonus_throw(self):
+        """
+        Verifies:
+        1. Wedges have tiered absorption (Titanium=0, Steel=1, AR500=1) and reduce base throw strength to 0.
+        2. Four-Bar Lifter has 0 base damage (0 outputs, 0 recoil) and +6 bonus throw strength,
+           throwing right through an upright wedge with strength 6 (or 8 if defender is raised).
+        3. Scarab Drum (3 dmg, +3 bonus throw) hitting an intact upright wedge still throws with strength 3.
+        """
+        from builder.server.data import load_all_cards
+        from playtest.engine.types import CollisionEvent
+
+        by_name = load_all_cards()["by_name"]
+        self.assertEqual(int(by_name["Titanium Wedge"]["absorption"]), 0)
+        self.assertEqual(int(by_name["Steel Wedge"]["absorption"]), 1)
+        self.assertEqual(int(by_name["AR500 Wedge"]["absorption"]), 1)
+        self.assertEqual((by_name["Four-Bar Lifter"].get("outputs") or "").strip(), "")
+        self.assertIn("Increases throw strength by 6", by_name["Four-Bar Lifter"].get("text", ""))
+
+        # Four-Bar Lifter hitting an intact upright AR500 Wedge -> base_throw=0, +6 bonus -> Strength 6 (and 0 damage)
+        csv_flip = read_saved_robot("Vyper_flipper.csv")
+        match = create_match(csv_flip, "Vyper_Spinner", "Flipper")
+        p_bot = match.player_robot
+        a_bot = match.automaton_robot
+        lifter = [c for c in p_bot.components.values() if c.name == "Four-Bar Lifter"][0]
+        lifter.is_wedge = False  # isolate defender wedge test
+        a_bot.components["ar_wedge"] = ComponentHealth(
+            id="ar_wedge", name="AR500 Wedge", card_type="component",
+            max_durability=7, current_durability=7, absorption=1, requirements="",
+            outputs="", keywords="wedge", text="", x=100, y=20, rotation=0,
+            box=(100, 20, 144, 84), is_wedge=True,
+        )
+        col = CollisionEvent(
+            time_t=0.5, contact_point=(400.0, 400.0),
+            robot1_octant="Front", robot2_octant="Front",
+            robot1_components=[lifter.id], robot2_components=["ar_wedge"],
+            contact_type="ACTIVE", description="Four-Bar Lifter vs AR500 Wedge",
+            r1_active_hit=True, r2_active_hit=False,
+        )
+        logs = resolve_collision_combat(col, p_bot, a_bot, round_num=1)
+        self.assertTrue(any("dealing 0 dmg" in e.message for e in logs))
+        self.assertTrue(any("Strength 6" in e.message for e in logs))
+        self.assertFalse(any("Recoil Feedback" in e.message for e in logs))
+
+        # Scarab Drum (3 dmg, +3 bonus throw) hitting an intact upright AR500 Wedge -> base=0, +3 bonus -> Strength 3!
+        a_bot.is_inverted = False
+        a_bot.is_raised = False
+        a_bot.components["ar_wedge"].is_damaged = False
+        a_bot.components["ar_wedge"].is_destroyed = False
+        a_bot.components["ar_wedge"].current_durability = 7
+        lifter.name = "Scarab Drum"
+        lifter.outputs = "WWW"
+        lifter.keywords = "Invertible"
+        lifter.text = "Increases Throw strength by 3"
+        lifter.was_used_this_turn = False
+        logs_scarab = resolve_collision_combat(col, p_bot, a_bot, round_num=2)
+        self.assertTrue(any("Strength 3" in e.message for e in logs_scarab))
 
 
 if __name__ == "__main__":

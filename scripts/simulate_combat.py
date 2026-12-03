@@ -489,16 +489,19 @@ def simulate_throw_shock(
     Rules:
       - Throw damage equals throw strength.
       - Base throw strength received is attack damage minus absorption of hit component (minimum 0).
-      - Wedge components have double absorption against weapon contact.
+      - Intact upright Wedge components reduce base throw strength to 0 (if destroyed, absorbs durability).
     """
     if hit_on_wedge:
         wedges = [c for c in robot.components.values() if c.is_wedge]
         if wedges:
             w = wedges[0]
-            eff_abs = w.durability if throw_strength >= w.durability else w.absorption * 2
+            # Destroyed if incoming >= 2 * durability (absorbs durability); intact wedge reduces base throw to 0
+            if throw_strength >= 2 * w.durability:
+                base_throw = max(0, throw_strength - w.durability)
+            else:
+                base_throw = 0
         else:
-            eff_abs = 8  # Fallback double absorption for standard wedge (4 * 2)
-        base_throw = max(0, throw_strength - eff_abs)
+            base_throw = 0
     else:
         base_throw = throw_strength
 

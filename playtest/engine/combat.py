@@ -130,7 +130,7 @@ def get_weapon_attack_strength(comp: ComponentHealth, spin_level: int) -> int:
         w_cnt = comp.outputs.upper().count("W")
         if w_cnt > 0:
             return w_cnt
-        return 5
+        return 0
 
     _, max_spin, d_map, _ = parse_weapon_spin_and_damage(comp.outputs, comp.keywords, comp.text)
     if max_spin == 0:
@@ -1557,12 +1557,15 @@ def _resolve_single_weapon_attack(
                 ))
 
         # Base throw strength calculation:
-        # Rule: Any additions/bonuses to throw strength are added, and then absorption of the hit component reduces throw strength (minimum 0).
+        # Rule: Base throw strength is attack strength minus hit component absorption (minimum 0),
+        # or reduced directly to 0 when hitting an intact upright Wedge (does not work while inverted).
         # Rule: If a component is destroyed, it absorbs damage equal to its durability instead of its absorption.
-        # Rule: Wedge has double absorption against weapon contact (does not work while inverted). Wedges are not cancelled while raised.
+        # Rule: Any bonuses to throw strength (weapon text, Raised +2) are then added on top of base throw;
+        # attacks with 0 base throw after absorption/wedge still throw if total throw strength > 0.
         is_wedge = False
         if t_comp.is_destroyed:
             eff_abs = t_comp.max_durability
+            base_throw = max(0, atk_str - eff_abs)
         else:
             is_wedge = t_comp.is_wedge and (not defender.is_inverted or t_comp.is_invertible)
             if t_comp.is_wedge and (defender.is_inverted and not t_comp.is_invertible):
@@ -1570,33 +1573,35 @@ def _resolve_single_weapon_attack(
                     round=round_num, phase="collision",
                     message=f"🛡️ {defender.name}'s {t_comp.name} was hit, but does not function while INVERTED!",
                 ))
-            eff_abs = t_comp.absorption * 2 if is_wedge else t_comp.absorption
+            eff_abs = t_comp.absorption
+            base_throw = 0 if is_wedge else max(0, atk_str - eff_abs)
 
-        raw_throw = atk_str
+        bonus_throw = 0
         m_throw = re.search(r"increase[s]?\s+throw\s+strength\s+by\s+(\d+|x)\b", weapon.text, re.IGNORECASE)
         if m_throw:
             val_str = m_throw.group(1).lower()
-            raw_throw += spin if val_str == "x" else int(val_str)
-        elif "double the throw strength" in weapon.text.lower():
-            raw_throw *= 2
+            bonus_throw = spin if val_str == "x" else int(val_str)
 
-        comp_throw = max(0, raw_throw - eff_abs)
-        if eff_abs > 0 and raw_throw > 0:
-            if is_wedge:
+        if "double the throw strength" in weapon.text.lower():
+            comp_throw = (base_throw + bonus_throw) * 2
+        else:
+            comp_throw = base_throw + bonus_throw
+
+        if is_wedge:
+            logs.append(CombatLogEntry(
+                round=round_num, phase="collision",
+                message=f"🛡️ {defender.name}'s Wedge was hit — base throw reduced to 0 (bonus throw +{bonus_throw} -> throw strength {comp_throw})!",
+            ))
+            if comp_throw == 0:
                 logs.append(CombatLogEntry(
                     round=round_num, phase="collision",
-                    message=f"🛡️ {defender.name}'s Wedge was hit — double absorption ({eff_abs} vs throw {raw_throw}) reduces throw strength to {comp_throw}!",
+                    message=f"🛡️ {defender.name}'s Wedge was hit — base throw negated (0 before raised bonuses)!",
                 ))
-                if comp_throw == 0:
-                    logs.append(CombatLogEntry(
-                        round=round_num, phase="collision",
-                        message=f"🛡️ {defender.name}'s Wedge was hit — {defender.name} is not thrown!",
-                    ))
-            else:
-                logs.append(CombatLogEntry(
-                    round=round_num, phase="collision",
-                    message=f"  [Absorption] {t_comp.name} absorbs {eff_abs} to reduce throw strength (was {raw_throw}, now {comp_throw}).",
-                ))
+        elif eff_abs > 0 and atk_str > 0:
+            logs.append(CombatLogEntry(
+                round=round_num, phase="collision",
+                message=f"  [Absorption] {t_comp.name} absorbs {eff_abs} from base throw {atk_str} (base {base_throw} + bonus {bonus_throw} -> {comp_throw}).",
+            ))
 
         comp_throw_strs.append(comp_throw)
 
@@ -1996,15 +2001,23 @@ def resolve_collision_combat(
                     for fl in fb_logs:
                         logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Recoil Feedback] {fl}"))
 
-        # Ground Game rule: A raised robot receives an additional throw strength of 2 after any active contact
-        # (only if throw strength is already > 0; does not trigger a throw where there isn't one).
-        if r1.is_raised and throw_str_1 > 0:
+        # Ground Game rule: A raised robot receives an additional throw strength of 2 after any active
+        # non-overhead weapon attack — even if base throw was reduced to 0 by absorption or a wedge.
+        r1_has_throw_attack = any(
+            wid in r1.components and not r1.components[wid].is_overhead
+            for wid, _, _ in r1_atk_results
+        )
+        r2_has_throw_attack = any(
+            wid in r2.components and not r2.components[wid].is_overhead
+            for wid, _, _ in r2_atk_results
+        )
+        if r1.is_raised and (throw_str_1 > 0 or r2_has_throw_attack):
             throw_str_1 += 2
             logs.append(CombatLogEntry(
                 round=round_num, phase="collision",
                 message=f"🔱 {r1.name} is RAISED: receives +2 throw strength after active contact (throw strength is now {throw_str_1})!",
             ))
-        if r2.is_raised and throw_str_2 > 0:
+        if r2.is_raised and (throw_str_2 > 0 or r1_has_throw_attack):
             throw_str_2 += 2
             logs.append(CombatLogEntry(
                 round=round_num, phase="collision",
@@ -2046,6 +2059,16 @@ def resolve_collision_combat(
                     r1_trig_results.append((wid, atk_def, thr_def))
                 total_trig_atk = sum(a for _, a, _ in r1_trig_results)
                 thr2_def = max([t for _, _, t in r1_trig_results], default=0)
+                r1_trig_throw_attack = any(
+                    wid in r1.components and not r1.components[wid].is_overhead
+                    for wid, _, _ in r1_trig_results
+                )
+                if r2.is_raised and (thr2_def > 0 or r1_trig_throw_attack):
+                    thr2_def += 2
+                    logs.append(CombatLogEntry(
+                        round=round_num, phase="collision",
+                        message=f"🔱 {r2.name} is RAISED: receives +2 throw strength after trigger attack (throw strength is now {thr2_def})!",
+                    ))
                 if total_trig_atk > 0:
                     fb = total_trig_atk // 2
                     for wid, _, _ in r1_trig_results:
@@ -2080,6 +2103,16 @@ def resolve_collision_combat(
                     r2_trig_results.append((wid, atk_def, thr_def))
                 total_trig_atk = sum(a for _, a, _ in r2_trig_results)
                 thr1_def = max([t for _, _, t in r2_trig_results], default=0)
+                r2_trig_throw_attack = any(
+                    wid in r2.components and not r2.components[wid].is_overhead
+                    for wid, _, _ in r2_trig_results
+                )
+                if r1.is_raised and (thr1_def > 0 or r2_trig_throw_attack):
+                    thr1_def += 2
+                    logs.append(CombatLogEntry(
+                        round=round_num, phase="collision",
+                        message=f"🔱 {r1.name} is RAISED: receives +2 throw strength after trigger attack (throw strength is now {thr1_def})!",
+                    ))
                 if total_trig_atk > 0:
                     fb = total_trig_atk // 2
                     for wid, _, _ in r2_trig_results:

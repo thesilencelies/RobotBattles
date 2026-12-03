@@ -246,7 +246,7 @@ Components may have keywords that define specific mechanical rules and interacti
   \keywordbadge{kw_fragile}{Fragile} & If this component takes weapon damage \inlineIcon{\resourceW} it is destroyed as if it had a durability of 1 \\
   \keywordbadge{kw_spin_up}{Spin up X} & Add a spin counter at turn start (max X); cleared on attack, hitting a wall or becoming inactive. \\
   \keywordbadge{kw_forks}{Forks} & If the opposing robot is in line with the forks during contact, they become raised for this contact; forks always raise wedges (does not work while inverted)  \\
-  \keywordbadge{kw_wedge}{Wedge} & If this component makes contact, the opponent becomes raised for this contact and this component has double absorption against weapon contact (does not work while inverted) \\
+  \keywordbadge{kw_wedge}{Wedge} & If this component makes contact, the opponent becomes raised for this contact and base throw strength against this component is reduced to 0 (does not work while inverted) \\
   \keywordbadge{kw_invertible}{Invertible} & Component functions normally while inverted. \\
   \keywordbadge{kw_self_right}{Self-right} & Inverts upright at turn end without contact if active. \\
   \keywordbadge{kw_reset}{Reset} & This weapon is inactive the turn after it is used. (this does not cause the robot to be considered knocked out if it is also a self righter) \\
@@ -1138,7 +1138,7 @@ Inert contact occurs when non-weapon chassis surfaces make contact (or weapons c
 When weapons collide with an opponent:
 \begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
   \item All weapons involved in the contact are assumed to hit, and they deal weapon damage \inlineIcon{\resourceW} according to their damage level to the single outermost component contacted (damage does not penetrate inwards), unless a weapon has \textbf{Overhead} (which hits a random component along the contact line instead of the outermost and causes no throw) or \textbf{Trigger} (which only attacks if the contact has not been removed by a throw).
-  \item Then both robots are thrown away from the contact. The throw strength received is equal to the weapon damage \inlineIcon{\resourceW} plus any bonuses to throw strength, minus the absorption of the hit component (minimum 0).
+  \item Then both robots are thrown away from the contact. Base throw strength is equal to weapon damage \inlineIcon{\resourceW} minus the absorption of the hit component (minimum 0), or 0 if hitting an upright wedge. Any bonuses to throw strength (such as weapon text or \textbf{Raised}) are then added on top; attacks whose base throw is reduced to 0 by absorption or a wedge still throw if their total throw strength is greater than 0.
   \item Thrown distance is the roll of a six-sided die or the throw strength, whichever is lower (measured in grid squares away from contact).
   \item \textbf{Random Rotation After a Throw:} Thrown robot orientation is determined by rolling a six-sided die (d6):
   \begin{center}
@@ -1167,7 +1167,7 @@ Similarly if a weapon contacts multiple components at once, each component is da
 \begin{tabularx}{\textwidth}{l X}
   \textbf{Contact Type} & \textbf{Resolution Mechanism} \\
   \midrule
-  \textbf{Active Contact} & Weapon strikes component $\rightarrow$ Deals weapon damage \inlineIcon{\resourceW} to outermost component contacted $\rightarrow$ Throw strength equals weapon damage \inlineIcon{\resourceW} plus bonuses to throw strength minus absorption of hit component (minimum 0) $\rightarrow$ Weapons take feedback equal to half combined attack strength $\rightarrow$ Thrown distance in grid squares is lower of die roll or throw strength $\rightarrow$ Thrown robot orientation determined by d6 roll ($45^\circ$/$90^\circ$/$180^\circ$/None) $\rightarrow$ Throw damage equals throw strength. If robots remain in contact, proceed with inertial contact. \\
+  \textbf{Active Contact} & Weapon strikes component $\rightarrow$ Deals weapon damage \inlineIcon{\resourceW} to outermost component contacted $\rightarrow$ Base throw strength equals weapon damage \inlineIcon{\resourceW} minus absorption of hit component (minimum 0), or 0 against an upright wedge, plus bonuses to throw strength (attacks with 0 base throw after absorption/wedge still throw if total throw strength $> 0$) $\rightarrow$ Weapons take feedback equal to half combined attack strength $\rightarrow$ Thrown distance in grid squares is lower of die roll or throw strength $\rightarrow$ Thrown robot orientation determined by d6 roll ($45^\circ$/$90^\circ$/$180^\circ$/None) $\rightarrow$ Throw damage equals throw strength. If robots remain in contact, proceed with inertial contact. \\
   \addlinespace[3pt]
   \textbf{Inert Contact} & Moving robot pushes stationary robot along remaining steps of current Action Card while the stationary robot maintains its orientation $\rightarrow$ Static robot pushed back until not overlapping $\rightarrow$ Pushed into wall halts at perimeter while pushing robot is deflected back one space $\rightarrow$ Robots conclude movement adjacent on the grid. \\
 \end{tabularx}
@@ -1175,7 +1175,7 @@ Similarly if a weapon contacts multiple components at once, each component is da
 
 \subsection{The Ground Game}
 
-Wedges and forks can both inflict the raised status on opponents when they hit. A robot is only raised for the action it makes contact; while a robot is raised, any time it would push another robot instead it is moved back from the contact. When a raised robot receives an active throw, the throw strength is increased by 2. \textbf{Raised just increases throw strength received; it does not trigger a throw where there is not already one} (for example, in inert pushing or when weapon damage does not exceed absorption). The throw strength of a raised robot's own attacks is reduced by 2.
+Wedges and forks can both inflict the raised status on opponents when they hit. A robot is only raised for the action it makes contact; while a robot is raised, any time it would push another robot instead it is moved back from the contact. When a raised robot receives an active non-overhead attack, the throw strength is increased by 2 (even if base throw after absorption or a wedge was 0; \textbf{inert pushing still does not trigger a throw}). The throw strength of a raised robot's own attacks is reduced by 2.
 
 Forks always raise wedges. Otherwise, when both robots would be raised in the same contact (wedge vs.\ wedge or forks vs.\ forks), randomly choose one by rolling a dice: that one is raised and the other isn't.
 
@@ -1380,7 +1380,7 @@ to each component that supplies it, shared equally if there are multiple compone
 \small
 \begin{itemize}[leftmargin=*, itemsep=1.5pt, topsep=1pt, parsep=0pt]
   \item \textbf{Direct Weapon Damage \inlineIcon{\resourceW}:} Weapon damage \inlineIcon{\resourceW} applies only to the single outermost component hit; excess damage does not penetrate inwards (throw shock covers internals).
-  \item \textbf{Damage Conditions:} A component is \textbf{Damaged} if it takes damage equal to or greater than its durability, and \textbf{Destroyed} if it takes damage equal to or greater than twice its durability. Absorption on destruction is equal to its durability. Absorption reduces throw strength received during attacks (applied after bonuses to throw strength).
+  \item \textbf{Damage Conditions:} A component is \textbf{Damaged} if it takes damage equal to or greater than its durability, and \textbf{Destroyed} if it takes damage equal to or greater than twice its durability. Absorption on destruction is equal to its durability. Absorption reduces base throw strength received during attacks (applied before bonuses to throw strength; upright wedges reduce base throw to 0).
   \item \textbf{Throw Distance \& Damage:} Thrown distance in grid squares is the lower of a die roll (d6) or the throw strength. Thrown robot orientation is determined by the d6 random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or none). Throw damage is always equal to the throw strength.
   \item \textbf{Ending Positions:} Robots conclude in their adjacent positions where movement ends.
   \item \textbf{Wall Collisions:} Driving into a wall stops the robot. When a robot would occupy any tile past a wall (say due to rotating) it is pushed into the arena until all of it is inside the arena. If a robot would be pushed into a wall, it stops at the wall and the pushing robot is deflected back one space instead. If an active weapon touches a wall, all spin counters are removed.
