@@ -10,6 +10,6 @@ id,card,location,connections
 9,Banebots T81 Heavy Wheels,"chassis:100.0,170.0,0",
 10,High Grip Tires,"chassis:260.0,80.0,0",
 11,Banebots T81 Heavy Wheels,"chassis:260.0,170.0,0",
-12,Titanium Wedge,"chassis:100.0,30.0,0",
-13,Titanium Wedge,"chassis:260.0,30.0,0",
+12,AR500 Wedge,"chassis:100.0,30.0,0",
+13,TPU Plate,"chassis:260.0,30.0,0",
 14,TPU Plate,"chassis:170.0,200.0,90",

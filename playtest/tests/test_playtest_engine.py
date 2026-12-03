@@ -4193,18 +4193,32 @@ class TestPlaytestEngine(unittest.TestCase):
     def test_weapon_template_priority_over_side_redirect_and_trigger_exclusion(self):
         """
         Verifies:
-        1. Crossed non-trigger weapon template is hit BEFORE UHMW Wraparound side-redirect armor.
+        1. Crossed non-trigger weapon template is hit BEFORE UHMW Wraparound / Wedge side-redirect armor.
         2. Trigger weapon templates are excluded from weapon-on-weapon contact assignment.
-        3. Wedges no longer carry side-redirect text, and non-overhead Line/Bar/Prongs weapons have +2 durability.
+        3. Wedges carry side-redirect text with updated weights (5/6/7), Titanium Spinner Blade max spin is 2,
+           Chonk Key Blade requires 8S, and non-overhead Line/Bar/Prongs weapons have +2 durability.
         """
         from builder.server.data import load_all_cards
         from playtest.engine.collision import find_components_along_contact_line, is_uhmw_wraparound_armor
 
         by_name = load_all_cards()["by_name"]
 
-        # Verify wedge cards no longer have side-redirect text
-        for wname in ("Titanium Wedge", "Steel Wedge", "AR500 Wedge"):
-            self.assertEqual((by_name[wname].get("text") or "").strip(), "")
+        # Verify wedge cards carry side-redirect text and updated weights (+1 each)
+        expected_wedge_weights = {
+            "Titanium Wedge": 5,
+            "Steel Wedge": 6,
+            "AR500 Wedge": 7,
+        }
+        for wname, wt in expected_wedge_weights.items():
+            self.assertEqual(
+                (by_name[wname].get("text") or "").strip(),
+                "attacks that hit this components side hit this instead",
+            )
+            self.assertEqual(int(by_name[wname]["weight"]), wt, f"{wname} weight mismatch")
+
+        # Verify Titanium Spinner Blade max spin (2) and Chonk Key Blade spin cost (8S)
+        self.assertIn("Spin up (2)", by_name["Titanium Spinner Blade"].get("keywords", ""))
+        self.assertEqual(by_name["Chonk Key Blade"].get("requirements", "").strip(), "SSSSSSSS")
 
         # Verify vert (+2) vs non-vert/overhead durabilities
         expected_dur = {
