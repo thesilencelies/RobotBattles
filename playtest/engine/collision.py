@@ -197,18 +197,34 @@ def get_robot_miniature_parts(
         act_poly = transform_polygon(act_poly_local, px, py, theta)
         act_polys = [transform_polygon(ap, px, py, theta) for ap in act_polys_local]
 
-        weapon_parts.append({"cid": cid, "polygon": w_polys[0], "polygons": w_polys})
+        weapon_parts.append({
+            "cid": cid,
+            "polygon": w_polys[0],
+            "polygons": w_polys,
+            "is_trigger": bool(comp.is_trigger),
+        })
         # Rule: weapons that have reset cannot attack while they are inactive due to reset
         if comp.is_active and not comp.is_resetting and not (comp.is_reset and not comp.is_active):
-            active_weapon_parts.append({"cid": cid, "polygon": act_poly, "polygons": act_polys})
+            active_weapon_parts.append({
+                "cid": cid,
+                "polygon": act_poly,
+                "polygons": act_polys,
+                "is_trigger": bool(comp.is_trigger),
+            })
 
     all_body_polygons = [chassis_poly] + [p for wp in weapon_parts for p in wp["polygons"]]
+    # Rule: Trigger weapon templates are kept out of the way when not triggered and do not count
+    # for weapon-on-weapon contact assignment.
+    non_trigger_body_polygons = [chassis_poly] + [
+        p for wp in weapon_parts if not wp.get("is_trigger") for p in wp["polygons"]
+    ]
 
     return {
         "chassis_polygon": chassis_poly,
         "weapon_parts": weapon_parts,
         "active_weapon_parts": active_weapon_parts,
         "all_body_polygons": all_body_polygons,
+        "non_trigger_body_polygons": non_trigger_body_polygons,
     }
 
 
@@ -354,30 +370,6 @@ def find_components_along_contact_line(
     lx, ly = world_to_local_point(contact_pt[0], contact_pt[1], robot_x, robot_y, robot_theta)
     mx, my = local_miniature_to_mat_point(lx, ly, robot.chassis_template)
 
-    # Rule: UHM wraparound armor should be hit instead of any other component on its side of the robot when that side is hit.
-    if abs(ly) >= abs(lx):
-        contact_side = "back" if ly > 0 else "front"
-    else:
-        contact_side = "right" if lx > 0 else "left"
-
-    uhmw_armors = [
-        c for c in active_comps
-        if is_uhmw_wraparound_armor(c) and (
-            get_component_side(c, robot.chassis_template) == contact_side or get_component_side(c, robot.chassis_template) in (octant or "").lower()
-        )
-    ]
-    if uhmw_armors:
-        if len(uhmw_armors) == 1:
-            return [uhmw_armors[0].id]
-        closest_armor = min(
-            uhmw_armors,
-            key=lambda c: math.hypot(
-                mx - max(c.box[0], min(c.box[2], mx)),
-                my - max(c.box[1], min(c.box[3], my))
-            )
-        )
-        return [closest_armor.id]
-
     # Inward ray in local miniature coordinates from (lx, ly) towards robot center (0.0, 0.0)
     ldx = -lx
     ldy = -ly
@@ -385,9 +377,14 @@ def find_components_along_contact_line(
     lux, luy = (ldx / ldist, ldy / ldist) if ldist > 1e-4 else (0.0, -1.0)
 
     # Rule: "When working out what component is hit, if a template is crossed that weapon is the component hit in that contact."
+    # Checked BEFORE side-redirect armor so weapon-on-weapon contacts properly hit the crossed weapon.
+    # Rule: "Templates of weapons with Trigger don't count for weapon-on-weapon contact assignment
+    # (they are not active due to trigger, so are assumed to be kept out of the way)."
     active_weapons = [
         c for c in active_comps
-        if c.card_type == "weapon" and (not robot.is_inverted or c.is_invertible)
+        if c.card_type == "weapon"
+        and (not robot.is_inverted or c.is_invertible)
+        and not (is_weapon_contact and c.is_trigger)
     ]
     if skip_without_wedge_fork_drive:
         active_weapons = [c for c in active_weapons if is_wedge_fork_or_drive(c)]
@@ -418,6 +415,30 @@ def find_components_along_contact_line(
                     hit_wpn_cids.append(w_comp.id)
         if hit_wpn_cids:
             return hit_wpn_cids
+
+    # Rule: UHM wraparound armor should be hit instead of any other component on its side of the robot when that side is hit.
+    if abs(ly) >= abs(lx):
+        contact_side = "back" if ly > 0 else "front"
+    else:
+        contact_side = "right" if lx > 0 else "left"
+
+    uhmw_armors = [
+        c for c in active_comps
+        if is_uhmw_wraparound_armor(c) and (
+            get_component_side(c, robot.chassis_template) == contact_side or get_component_side(c, robot.chassis_template) in (octant or "").lower()
+        )
+    ]
+    if uhmw_armors:
+        if len(uhmw_armors) == 1:
+            return [uhmw_armors[0].id]
+        closest_armor = min(
+            uhmw_armors,
+            key=lambda c: math.hypot(
+                mx - max(c.box[0], min(c.box[2], mx)),
+                my - max(c.box[1], min(c.box[3], my))
+            )
+        )
+        return [closest_armor.id]
 
     # Ray pointing inward toward chassis center on A3 mat
     tname = (robot.chassis_template or "Square").capitalize()
@@ -507,12 +528,14 @@ def detect_collision(
         parts1 = get_robot_miniature_parts(r1, p1.x, p1.y, p1.theta)
         parts2 = get_robot_miniature_parts(r2, p2.x, p2.y, p2.theta)
 
-        # Check collision across all body polygons
+        # Check collision across body polygons (Trigger templates do not collide with enemy Trigger templates;
+        # a weapon overlaps an enemy if it hits enemy chassis or enemy non-trigger weapons)
         has_contact = False
         contact_pt = (0.0, 0.0)
 
         for polyA in parts1["all_body_polygons"]:
-            for polyB in parts2["all_body_polygons"]:
+            target_polys_2 = parts2["non_trigger_body_polygons"] if polyA != parts1["chassis_polygon"] else parts2["all_body_polygons"]
+            for polyB in target_polys_2:
                 if polygons_intersect(polyA, polyB):
                     has_contact = True
                     contact_pt = find_polygon_contact_center(polyA, polyB)
@@ -544,7 +567,7 @@ def detect_collision(
                 w_targets: List[str] = []
                 w_hit = False
                 for sub_poly in sub_polys:
-                    intersecting_polys = [polyB for polyB in parts2["all_body_polygons"] if polygons_intersect(sub_poly, polyB)]
+                    intersecting_polys = [polyB for polyB in parts2["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyB)]
                     if intersecting_polys:
                         w_hit = True
                         wpn_contact_pt = find_polygon_contact_center(sub_poly, intersecting_polys[0])
@@ -573,7 +596,7 @@ def detect_collision(
                 w_targets: List[str] = []
                 w_hit = False
                 for sub_poly in sub_polys:
-                    intersecting_polys = [polyA for polyA in parts1["all_body_polygons"] if polygons_intersect(sub_poly, polyA)]
+                    intersecting_polys = [polyA for polyA in parts1["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyA)]
                     if intersecting_polys:
                         w_hit = True
                         wpn_contact_pt = find_polygon_contact_center(sub_poly, intersecting_polys[0])
@@ -663,12 +686,14 @@ def check_robots_in_contact(r1: RobotState, r2: RobotState) -> bool:
     """
     Checks whether any body polygons (chassis or weapons) of r1 and r2
     are currently intersecting in their current poses.
+    Trigger weapon templates do not count for weapon-on-weapon contact.
     """
     parts1 = get_robot_miniature_parts(r1, r1.pose.x, r1.pose.y, r1.pose.theta)
     parts2 = get_robot_miniature_parts(r2, r2.pose.x, r2.pose.y, r2.pose.theta)
 
     for polyA in parts1["all_body_polygons"]:
-        for polyB in parts2["all_body_polygons"]:
+        target_polys_2 = parts2["non_trigger_body_polygons"] if polyA != parts1["chassis_polygon"] else parts2["all_body_polygons"]
+        for polyB in target_polys_2:
             if polygons_intersect(polyA, polyB):
                 return True
     return False
@@ -676,22 +701,23 @@ def check_robots_in_contact(r1: RobotState, r2: RobotState) -> bool:
 
 def check_weapon_template_overlap(r1: RobotState, r2: RobotState) -> bool:
     """
-    Checks if any weapon template of r1 overlaps r2 (its chassis or weapon templates),
+    Checks if any weapon template of r1 overlaps r2 (its chassis or non-trigger weapon templates),
     or if any weapon template of r2 overlaps r1, in their current poses.
     Rule: 'a collision also happens if a weapon template overlaps the opposing robot after the movement.'
+    Rule: 'Templates of weapons with Trigger don't count for weapon-on-weapon contact assignment.'
     """
     parts1 = get_robot_miniature_parts(r1, r1.pose.x, r1.pose.y, r1.pose.theta)
     parts2 = get_robot_miniature_parts(r2, r2.pose.x, r2.pose.y, r2.pose.theta)
 
     for wp1 in parts1["weapon_parts"]:
         for wpoly1 in wp1.get("polygons", [wp1["polygon"]]):
-            for polyB in parts2["all_body_polygons"]:
+            for polyB in parts2["non_trigger_body_polygons"]:
                 if polygons_intersect(wpoly1, polyB):
                     return True
 
     for wp2 in parts2["weapon_parts"]:
         for wpoly2 in wp2.get("polygons", [wp2["polygon"]]):
-            for polyA in parts1["all_body_polygons"]:
+            for polyA in parts1["non_trigger_body_polygons"]:
                 if polygons_intersect(wpoly2, polyA):
                     return True
 

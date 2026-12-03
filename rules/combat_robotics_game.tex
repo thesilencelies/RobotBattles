@@ -251,7 +251,7 @@ Components may have keywords that define specific mechanical rules and interacti
   \keywordbadge{kw_self_right}{Self-right} & Inverts upright at turn end without contact if active. \\
   \keywordbadge{kw_reset}{Reset} & This weapon is inactive the turn after it is used. (this does not cause the robot to be considered knocked out if it is also a self righter) \\
   \keywordbadge{kw_overhead}{Overhead} & This weapon hits a random component along the contact line instead of the outermost. Does not cause a throw. \\
-  \keywordbadge{kw_trigger}{Trigger} & If an opposing weapon makes contact, this weapon only attacks if the contact has not been removed by a throw. \\
+  \keywordbadge{kw_trigger}{Trigger} & If an opposing weapon makes contact, this weapon only attacks if the contact has not been removed by a throw. Its template does not count for weapon-on-weapon contact assignment (assumed kept out of the way when not triggered). \\
   \bottomrule
 \end{tabularx}
 \end{center}
@@ -920,7 +920,7 @@ If a collision results in a robot being thrown, the thrown robot's remaining act
 
 If the parts of either robot that is touching is the weapon's active area (the marked strike zone on the chassis), then the contact is an \textbf{Active Contact}. Otherwise, it is an \textbf{Inert Contact}.
 
-The first remaining component on the robot along the line corresponding to the contact point is the component hit. When working out what component is hit, if a weapon's active area is crossed, that weapon is the component hit in that contact.
+The first remaining component on the robot along the line corresponding to the contact point is the component hit. When working out what component is hit, if a weapon's active area is crossed, that weapon is the component hit in that contact (before any side-redirect armor). Templates of weapons with the \textit{Trigger} keyword do not count for weapon-on-weapon contact assignment, as they are not active due to trigger and are assumed to be kept out of the way.
 
 \begin{figure}[H]
   \centering

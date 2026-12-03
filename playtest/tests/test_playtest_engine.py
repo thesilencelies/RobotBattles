@@ -4190,6 +4190,80 @@ class TestPlaytestEngine(unittest.TestCase):
             v_list = validate_weapon_template_clearance(p_rob["placed_cards"], ch_tpl, by_name=by_name)
             self.assertEqual(v_list, [], f"Saved automaton {Path(csv_path).name} failed clearance: {v_list}")
 
+    def test_weapon_template_priority_over_side_redirect_and_trigger_exclusion(self):
+        """
+        Verifies:
+        1. Crossed non-trigger weapon template is hit BEFORE UHMW Wraparound side-redirect armor.
+        2. Trigger weapon templates are excluded from weapon-on-weapon contact assignment.
+        3. Wedges no longer carry side-redirect text, and non-overhead Line/Bar/Prongs weapons have +2 durability.
+        """
+        from builder.server.data import load_all_cards
+        from playtest.engine.collision import find_components_along_contact_line, is_uhmw_wraparound_armor
+
+        by_name = load_all_cards()["by_name"]
+
+        # Verify wedge cards no longer have side-redirect text
+        for wname in ("Titanium Wedge", "Steel Wedge", "AR500 Wedge"):
+            self.assertEqual((by_name[wname].get("text") or "").strip(), "")
+
+        # Verify vert (+2) vs non-vert/overhead durabilities
+        expected_dur = {
+            "Vertical Spinner": 6,
+            "Single Tooth Disc": 6,
+            "Beater Bar": 6,
+            "Cronos Scythe": 5,
+            "Four-Bar Lifter": 7,
+            "Lifter Claw": 6,
+            "Scarab Drum": 8,
+            "Crushing Claw": 6,
+            "Hammer Saw": 4,
+            "Horizontal Spinner": 6,
+            "Bloodsport Bar": 6,
+            "Chonk Key Blade": 8,
+        }
+        for wname, dur in expected_dur.items():
+            self.assertEqual(int(by_name[wname]["durability"]), dur, f"{wname} durability mismatch")
+
+        # 1. Non-trigger weapon template crossed -> hits weapon even if UHMW Wraparound Armor is on front
+        bot = build_robot_state(
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Horizontal Spinner","chassis:190.0,-10.0,0",\n'
+            '3,"UHMW Wraparound Armor","chassis:100.0,20.0,90",\n',
+            "b1", "B1", (400.0, 400.0, 0.0),
+        )
+        self.assertTrue(is_uhmw_wraparound_armor(bot.components["3"]))
+        hit_cids = find_components_along_contact_line(
+            robot=bot,
+            contact_pt=(400.0, 340.0),
+            robot_x=400.0, robot_y=400.0, robot_theta=0.0,
+            octant="Front",
+            is_weapon_contact=True,
+        )
+        self.assertEqual(hit_cids, ["2"], "Crossed non-trigger weapon template must take priority over front wraparound armor")
+
+        # 2. Trigger weapon template crossed during weapon-on-weapon contact -> ignored, falls through to front armor
+        trig_bot = build_robot_state(
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Four-Bar Lifter","chassis:190.0,-10.0,0",\n'
+            '3,"UHMW Wraparound Armor","chassis:100.0,20.0,90",\n',
+            "b2", "B2", (400.0, 400.0, 0.0),
+        )
+        self.assertTrue(trig_bot.components["2"].is_trigger)
+        hit_trig_cids = find_components_along_contact_line(
+            robot=trig_bot,
+            contact_pt=(400.0, 350.0),
+            robot_x=400.0, robot_y=400.0, robot_theta=0.0,
+            octant="Front",
+            is_weapon_contact=True,
+        )
+        self.assertEqual(
+            hit_trig_cids,
+            ["3"],
+            "Trigger weapon template must NOT count for weapon-on-weapon contact assignment",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
