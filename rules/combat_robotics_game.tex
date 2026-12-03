@@ -245,7 +245,7 @@ Components may have keywords that define specific mechanical rules and interacti
   \midrule
   \keywordbadge{kw_fragile}{Fragile} & If this component takes weapon damage \inlineIcon{\resourceW} it is destroyed as if it had a durability of 1 \\
   \keywordbadge{kw_spin_up}{Spin up X} & Add a spin counter at turn start (max X); cleared on attack, hitting a wall or becoming inactive. \\
-  \keywordbadge{kw_forks}{Forks} & If the opposing robot is in line with the forks during contact, they become raised for this contact (does not work while inverted)  \\
+  \keywordbadge{kw_forks}{Forks} & If the opposing robot is in line with the forks during contact, they become raised for this contact; forks always raise wedges (does not work while inverted)  \\
   \keywordbadge{kw_wedge}{Wedge} & If this component makes contact, the opponent becomes raised for this contact and this component has double absorption against weapon contact (does not work while inverted) \\
   \keywordbadge{kw_invertible}{Invertible} & Component functions normally while inverted. \\
   \keywordbadge{kw_self_right}{Self-right} & Inverts upright at turn end without contact if active. \\
@@ -1177,7 +1177,7 @@ Similarly if a weapon contacts multiple components at once, each component is da
 
 Wedges and forks can both inflict the raised status on opponents when they hit. A robot is only raised for the action it makes contact; while a robot is raised, any time it would push another robot instead it is moved back from the contact. When a raised robot receives an active throw, the throw strength is increased by 2. \textbf{Raised just increases throw strength received; it does not trigger a throw where there is not already one} (for example, in inert pushing or when weapon damage does not exceed absorption). The throw strength of a raised robot's own attacks is reduced by 2.
 
-When both robots would be raised in the same contact, randomly choose one by rolling a dice: that one is raised and the other isn't.
+Forks always raise wedges. Otherwise, when both robots would be raised in the same contact (wedge vs.\ wedge or forks vs.\ forks), randomly choose one by rolling a dice: that one is raised and the other isn't.
 
 \clearpage
 

@@ -1828,22 +1828,38 @@ def resolve_collision_combat(
     r2_would_raise_r1 = r2_forks_lift or r2_wedge_lift
 
     if r1_would_raise_r2 and r2_would_raise_r1:
-        # Rule: "When both robots would be raised in the same contact, randomly choose one by rolling a dice: that one is raised and the other isn't."
-        die_roll = random.randint(1, 6)
-        if die_roll <= 3:
-            r1.is_raised = True
-            r2.is_raised = False
-            logs.append(CombatLogEntry(
-                round=round_num, phase="collision",
-                message=f"🎲 Ground Game Clash: Both robots contested ground game! Dice roll ({die_roll}) selects {r1.name} to be RAISED ({r2.name} stays grounded). ({r1.name} is RAISED for this action: any time it would push another robot instead it is moved back from contact)",
-            ))
-        else:
+        # Rule: "Forks always raise wedges; otherwise, when both robots would be raised in the same contact,
+        # randomly choose one by rolling a dice: that one is raised and the other isn't."
+        if r1_forks_lift and not r2_forks_lift:
             r2.is_raised = True
             r1.is_raised = False
             logs.append(CombatLogEntry(
                 round=round_num, phase="collision",
-                message=f"🎲 Ground Game Clash: Both robots contested ground game! Dice roll ({die_roll}) selects {r2.name} to be RAISED ({r1.name} stays grounded). ({r2.name} is RAISED for this action: any time it would push another robot instead it is moved back from contact)",
+                message=f"🔱 Ground Game: {r1.name}'s Forks always raise {r2.name}'s Wedge! ({r2.name} is RAISED for this action: any time it would push another robot instead it is moved back from contact)",
             ))
+        elif r2_forks_lift and not r1_forks_lift:
+            r1.is_raised = True
+            r2.is_raised = False
+            logs.append(CombatLogEntry(
+                round=round_num, phase="collision",
+                message=f"🔱 Ground Game: {r2.name}'s Forks always raise {r1.name}'s Wedge! ({r1.name} is RAISED for this action: any time it would push another robot instead it is moved back from contact)",
+            ))
+        else:
+            die_roll = random.randint(1, 6)
+            if die_roll <= 3:
+                r1.is_raised = True
+                r2.is_raised = False
+                logs.append(CombatLogEntry(
+                    round=round_num, phase="collision",
+                    message=f"🎲 Ground Game Clash: Both robots contested ground game! Dice roll ({die_roll}) selects {r1.name} to be RAISED ({r2.name} stays grounded). ({r1.name} is RAISED for this action: any time it would push another robot instead it is moved back from contact)",
+                ))
+            else:
+                r2.is_raised = True
+                r1.is_raised = False
+                logs.append(CombatLogEntry(
+                    round=round_num, phase="collision",
+                    message=f"🎲 Ground Game Clash: Both robots contested ground game! Dice roll ({die_roll}) selects {r2.name} to be RAISED ({r1.name} stays grounded). ({r2.name} is RAISED for this action: any time it would push another robot instead it is moved back from contact)",
+                ))
     elif r1_would_raise_r2:
         r2.is_raised = True
         cause = "Forks lift" if r1_forks_lift else "Wedge lifts"

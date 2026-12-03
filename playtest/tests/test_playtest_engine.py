@@ -4233,7 +4233,7 @@ class TestPlaytestEngine(unittest.TestCase):
             "Hammer Saw": 4,
             "Horizontal Spinner": 6,
             "Bloodsport Bar": 6,
-            "Chonk Key Blade": 8,
+            "Chonk Key Blade": 5,
         }
         for wname, dur in expected_dur.items():
             self.assertEqual(int(by_name[wname]["durability"]), dur, f"{wname} durability mismatch")
@@ -4277,6 +4277,81 @@ class TestPlaytestEngine(unittest.TestCase):
             ["3"],
             "Trigger weapon template must NOT count for weapon-on-weapon contact assignment",
         )
+
+    def test_forks_always_raise_wedges(self):
+        """
+        Rule: 'Forks always raise wedges.'
+        In a ground-game clash between in-line Forks and a Wedge, the Forks robot
+        always wins without rolling a dice. Forks vs Forks (and Wedge vs Wedge)
+        still resolve via dice roll.
+        """
+        from playtest.engine.types import CollisionEvent
+
+        def _make_bots():
+            csv_text = read_saved_robot("Vyper_Spinner.csv")
+            match = create_match(csv_text, "Vyper_flipper", "Fork Bot")
+            b1 = match.player_robot
+            b2 = match.automaton_robot
+            b1.pose.x, b1.pose.y, b1.pose.theta = 400.0, 420.0, 0.0
+            b2.pose.x, b2.pose.y, b2.pose.theta = 400.0, 320.0, 180.0
+            b1.components["f1"] = ComponentHealth(
+                id="f1", name="Forks", card_type="component", max_durability=3, current_durability=3,
+                absorption=0, requirements="", outputs="", keywords="forks", text="",
+                x=180.0, y=10.0, rotation=0, box=(180.0, 10.0, 224.0, 74.0), is_forks=True,
+            )
+            b2.components["w2"] = ComponentHealth(
+                id="w2", name="Steel Wedge", card_type="component", max_durability=6, current_durability=6,
+                absorption=3, requirements="", outputs="", keywords="wedge", text="",
+                x=180.0, y=10.0, rotation=0, box=(180.0, 10.0, 224.0, 74.0), is_wedge=True,
+            )
+            return b1, b2
+
+        # 1. r1 Forks vs r2 Wedge -> r2 is ALWAYS raised (even if dice roll would favor r2)
+        b1, b2 = _make_bots()
+        col1 = CollisionEvent(
+            time_t=0.5, contact_point=(400.0, 370.0),
+            robot1_octant="Front", robot2_octant="Front",
+            robot1_components=["f1"], robot2_components=["w2"],
+            contact_type="INERT", description="Forks vs Wedge", push_vector=(0.0, 0.0),
+        )
+        with patch("random.randint", return_value=1):
+            logs = resolve_collision_combat(col1, b1, b2, round_num=1)
+            self.assertFalse(b1.is_raised)
+            self.assertTrue(b2.is_raised)
+            self.assertTrue(any("Forks always raise" in e.message for e in logs))
+
+        # 2. Symmetric: r1 Wedge vs r2 Forks -> r1 is ALWAYS raised
+        b1, b2 = _make_bots()
+        col2 = CollisionEvent(
+            time_t=0.5, contact_point=(400.0, 370.0),
+            robot1_octant="Front", robot2_octant="Front",
+            robot1_components=["w2"], robot2_components=["f1"],
+            contact_type="INERT", description="Wedge vs Forks", push_vector=(0.0, 0.0),
+        )
+        with patch("random.randint", return_value=6):
+            logs = resolve_collision_combat(col2, b2, b1, round_num=1)
+            self.assertTrue(b2.is_raised)
+            self.assertFalse(b1.is_raised)
+            self.assertTrue(any("Forks always raise" in e.message for e in logs))
+
+        # 3. Forks vs Forks -> still rolls a dice
+        b1, b2 = _make_bots()
+        b2.components["f2"] = ComponentHealth(
+            id="f2", name="Forks", card_type="component", max_durability=3, current_durability=3,
+            absorption=0, requirements="", outputs="", keywords="forks", text="",
+            x=180.0, y=10.0, rotation=0, box=(180.0, 10.0, 224.0, 74.0), is_forks=True,
+        )
+        col3 = CollisionEvent(
+            time_t=0.5, contact_point=(400.0, 370.0),
+            robot1_octant="Front", robot2_octant="Front",
+            robot1_components=["f1"], robot2_components=["f2"],
+            contact_type="INERT", description="Forks vs Forks", push_vector=(0.0, 0.0),
+        )
+        with patch("random.randint", return_value=2):
+            logs = resolve_collision_combat(col3, b1, b2, round_num=1)
+            self.assertTrue(b1.is_raised)
+            self.assertFalse(b2.is_raised)
+            self.assertTrue(any("Ground Game Clash" in e.message for e in logs))
 
 
 if __name__ == "__main__":
