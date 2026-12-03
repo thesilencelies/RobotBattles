@@ -344,6 +344,319 @@ def run_variant_evaluation(
 
 
 # ---------------------------------------------------------------------------
+# Cross-Ruleset Head-to-Head Evaluation (Top-K from A vs Top-K from B)
+# ---------------------------------------------------------------------------
+
+
+def extract_top_performers(data: Dict[str, Any], wc: str, top_k: int) -> List[Dict[str, Any]]:
+    """
+    Extracts top `top_k` highest win-rate performers (combining evolved + seeds, deduplicated
+    by structural/bot name) for weight class `wc` from GA or tournament JSON.
+    """
+    fmt = _detect_format(data)
+    if fmt == "ga":
+        block = data["classes"].get(str(wc))
+        if not block:
+            return []
+        combined = list(block.get("evolved", [])) + list(block.get("seeds", []))
+        combined.sort(key=lambda g: float(g.get("win_pct", 0.0)), reverse=True)
+        out: List[Dict[str, Any]] = []
+        seen_names: Set[str] = set()
+        seen_csv: Set[str] = set()
+        for g in combined:
+            nm = g["name"]
+            csv_txt = g.get("csv_text", "")
+            if nm in seen_names or (csv_txt and csv_txt in seen_csv):
+                continue
+            seen_names.add(nm)
+            if csv_txt:
+                seen_csv.add(csv_txt)
+            out.append({
+                "name": nm,
+                "primary_weapon": g.get("primary_weapon", "?"),
+                "home_win_pct": round(float(g.get("win_pct", 0.0)), 2),
+                "automata_style": g.get("automata_style"),
+                "csv_text": csv_txt,
+                "is_seed": bool(g.get("is_seed", False)),
+            })
+            if len(out) >= top_k:
+                break
+        return out
+
+    # Tournament format
+    from builder.server.data import load_all_cards, parse_robot_csv, read_saved_robot
+
+    key = f"weight_{wc}"
+    if key not in data:
+        return []
+    by = load_all_cards()["by_name"]
+    out = []
+    for row in data[key].get("standings", []):
+        if row.get("is_baseline"):
+            continue
+        raw = read_saved_robot(row["name"])
+        if not raw:
+            continue
+        parsed = parse_robot_csv(raw)
+        weaps = [c["card"] for c in parsed["placed_cards"] if by.get(c["card"], {}).get("type") == "weapon"]
+        out.append({
+            "name": row["name"],
+            "primary_weapon": weaps[0] if weaps else "?",
+            "home_win_pct": round(float(row.get("win_pct", 0.0)), 2),
+            "automata_style": None,
+            "csv_text": raw,
+            "is_seed": True,
+        })
+        if len(out) >= top_k:
+            break
+    return out
+
+
+def run_cross_matrix_in_worktree(
+    work_dir: Path,
+    roster_a: List[Dict[str, Any]],
+    roster_b: List[Dict[str, Any]],
+    bouts_per_pair: int,
+    seed: int,
+    workers: int,
+    max_rounds: int = 20,
+) -> Dict[str, Any]:
+    """
+    Runs every robot in `roster_a` vs every robot in `roster_b` (`bouts_per_pair` each,
+    alternating starting sides) inside `work_dir`'s exact engine and card definitions.
+    """
+    runner_code = r"""
+import concurrent.futures, json, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd()))
+from scripts.robot_evolution import _simulate_pair_worker
+
+payload = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+roster_a = payload["roster_a"]
+roster_b = payload["roster_b"]
+bouts = int(payload["bouts_per_pair"])
+seed = int(payload["seed"])
+workers = int(payload["workers"])
+max_rounds = int(payload["max_rounds"])
+
+tasks = []
+meta = []
+for i, ra in enumerate(roster_a):
+    for j, rb in enumerate(roster_b):
+        # Prefix IDs so identical names across A/B never collide in winner attribution
+        na = f"A::{ra['name']}"
+        nb = f"B::{rb['name']}"
+        tasks.append((
+            ra["csv_text"], na,
+            rb["csv_text"], nb,
+            bouts, max_rounds,
+            seed + i * 1009 + j * 97,
+            ra.get("automata_style"),
+            rb.get("automata_style"),
+        ))
+        meta.append((i, j, na, nb))
+
+matrix = [[None for _ in roster_b] for _ in roster_a]
+tot_a_pts = 0.0
+tot_b_pts = 0.0
+tot_bouts = 0
+
+if workers <= 1:
+    results = list(map(_simulate_pair_worker, tasks))
+else:
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as ex:
+        results = list(ex.map(_simulate_pair_worker, tasks, chunksize=2))
+
+for (i, j, na, nb), pair_res in zip(meta, results):
+    wa = wb = dr = 0
+    da = db = 0.0
+    for r in pair_res:
+        da += r.destruction_dealt_a
+        db += r.destruction_dealt_b
+        if r.winner == na:
+            wa += 1
+        elif r.winner == nb:
+            wb += 1
+        else:
+            dr += 1
+    n = max(1, len(pair_res))
+    a_pts = wa + 0.5 * dr
+    b_pts = wb + 0.5 * dr
+    tot_a_pts += a_pts
+    tot_b_pts += b_pts
+    tot_bouts += n
+    matrix[i][j] = {
+        "wins_a": wa,
+        "wins_b": wb,
+        "draws": dr,
+        "bouts": n,
+        "win_pct_a": round(a_pts / n * 100.0, 2),
+        "win_pct_b": round(b_pts / n * 100.0, 2),
+        "dest_a": round(da / n, 2),
+        "dest_b": round(db / n, 2),
+    }
+
+per_a = []
+for i, ra in enumerate(roster_a):
+    b_tot = sum(matrix[i][j]["bouts"] for j in range(len(roster_b)))
+    pts = sum(matrix[i][j]["wins_a"] + 0.5 * matrix[i][j]["draws"] for j in range(len(roster_b)))
+    per_a.append({
+        "name": ra["name"],
+        "weapon": ra["primary_weapon"],
+        "win_pct": round(pts / max(1, b_tot) * 100.0, 2),
+        "bouts": b_tot,
+    })
+
+per_b = []
+for j, rb in enumerate(roster_b):
+    b_tot = sum(matrix[i][j]["bouts"] for i in range(len(roster_a)))
+    pts = sum(matrix[i][j]["wins_b"] + 0.5 * matrix[i][j]["draws"] for i in range(len(roster_a)))
+    per_b.append({
+        "name": rb["name"],
+        "weapon": rb["primary_weapon"],
+        "win_pct": round(pts / max(1, b_tot) * 100.0, 2),
+        "bouts": b_tot,
+    })
+
+out = {
+    "a_win_pct": round(tot_a_pts / max(1, tot_bouts) * 100.0, 2),
+    "b_win_pct": round(tot_b_pts / max(1, tot_bouts) * 100.0, 2),
+    "a_points": tot_a_pts,
+    "b_points": tot_b_pts,
+    "total_bouts": tot_bouts,
+    "per_bot_a": per_a,
+    "per_bot_b": per_b,
+    "matrix": matrix,
+}
+print(json.dumps(out))
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+        json.dump({
+            "roster_a": roster_a,
+            "roster_b": roster_b,
+            "bouts_per_pair": bouts_per_pair,
+            "seed": seed,
+            "workers": workers,
+            "max_rounds": max_rounds,
+        }, tf)
+        payload_path = tf.name
+
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-c", runner_code, payload_path],
+            cwd=str(work_dir),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        lines = [ln for ln in proc.stdout.strip().splitlines() if ln.strip()]
+        return json.loads(lines[-1])
+    finally:
+        Path(payload_path).unlink(missing_ok=True)
+
+
+def run_cross_ruleset_evaluation(
+    dir_a: Path,
+    dir_b: Path,
+    data_a: Dict[str, Any],
+    data_b: Dict[str, Any],
+    classes: Sequence[str],
+    top_k: int,
+    bouts_per_pair: int,
+    seed: int,
+    workers: int,
+) -> Dict[str, Any]:
+    """
+    Runs Top-K performers from Variant A vs Top-K performers from Variant B under BOTH
+    Ruleset A and Ruleset B, returning the 2x2 meta-adaptation matrix and pairwise tables.
+    """
+    per_class: Dict[str, Any] = {}
+    agg_b_pts_under_a = 0.0
+    agg_bouts_under_a = 0
+    agg_b_pts_under_b = 0.0
+    agg_bouts_under_b = 0
+
+    for idx, wc in enumerate(classes):
+        ra = extract_top_performers(data_a, wc, top_k)
+        rb = extract_top_performers(data_b, wc, top_k)
+        if not ra or not rb:
+            continue
+
+        print(
+            f"\n[Cross-Ruleset | {wc}kg] Pit Top-{len(ra)} (Ruleset A) vs Top-{len(rb)} (Ruleset B) "
+            f"x {bouts_per_pair} bouts/pair under BOTH rulesets..."
+        )
+        under_a = run_cross_matrix_in_worktree(
+            dir_a, ra, rb, bouts_per_pair, seed + idx * 5003 + 11, workers
+        )
+        under_b = run_cross_matrix_in_worktree(
+            dir_b, ra, rb, bouts_per_pair, seed + idx * 5003 + 11, workers
+        )
+
+        # Shift = how much Roster B's win% vs Roster A improves when moving from Ruleset A -> Ruleset B
+        shift_pp = round(under_b["b_win_pct"] - under_a["b_win_pct"], 2)
+        z, pval = two_prop_z_test(
+            under_a["b_win_pct"], under_a["total_bouts"],
+            under_b["b_win_pct"], under_b["total_bouts"],
+        )
+        ci_under_a = wilson_ci_95(under_a["b_points"], under_a["total_bouts"])
+        ci_under_b = wilson_ci_95(under_b["b_points"], under_b["total_bouts"])
+
+        agg_b_pts_under_a += under_a["b_points"]
+        agg_bouts_under_a += under_a["total_bouts"]
+        agg_b_pts_under_b += under_b["b_points"]
+        agg_bouts_under_b += under_b["total_bouts"]
+
+        print(
+            f"  [{wc}kg] Under Ruleset A: Roster A {under_a['a_win_pct']:.1f}% vs Roster B {under_a['b_win_pct']:.1f}% | "
+            f"Under Ruleset B: Roster A {under_b['a_win_pct']:.1f}% vs Roster B {under_b['b_win_pct']:.1f}% | "
+            f"Ruleset Shift: {shift_pp:+.1f} pp {significance_stars(pval)}"
+        )
+
+        per_class[str(wc)] = {
+            "roster_a": [{"name": x["name"], "weapon": x["primary_weapon"], "home_win_pct": x["home_win_pct"]} for x in ra],
+            "roster_b": [{"name": x["name"], "weapon": x["primary_weapon"], "home_win_pct": x["home_win_pct"]} for x in rb],
+            "under_ruleset_a": {**under_a, "b_ci95": [round(ci_under_a[0], 1), round(ci_under_a[1], 1)]},
+            "under_ruleset_b": {**under_b, "b_ci95": [round(ci_under_b[0], 1), round(ci_under_b[1], 1)]},
+            "ruleset_shift_pp": shift_pp,
+            "z": round(z, 2),
+            "p_value": round(pval, 5),
+            "sig": significance_stars(pval),
+        }
+
+    agg_b_under_a = round(agg_b_pts_under_a / max(1, agg_bouts_under_a) * 100.0, 2)
+    agg_b_under_b = round(agg_b_pts_under_b / max(1, agg_bouts_under_b) * 100.0, 2)
+    agg_shift = round(agg_b_under_b - agg_b_under_a, 2)
+    z_agg, p_agg = two_prop_z_test(agg_b_under_a, agg_bouts_under_a, agg_b_under_b, agg_bouts_under_b)
+
+    if agg_b_under_b > 50.0 and agg_b_under_a < 50.0 and p_agg < 0.05:
+        verdict = "GENUINE META SHIFT (each ruleset's top performers beat the other on their home ruleset)"
+    elif abs(agg_shift) >= 4.0 and p_agg < 0.05:
+        verdict = "SIGNIFICANT RULESET SENSITIVITY (switching rulesets significantly changes matchup outcomes)"
+    else:
+        verdict = "LOW RULESET SENSITIVITY (top performers perform similarly across both rulesets)"
+
+    return {
+        "top_k": top_k,
+        "bouts_per_pair": bouts_per_pair,
+        "verdict": verdict,
+        "aggregate": {
+            "a_vs_b_under_a_pct": round(100.0 - agg_b_under_a, 2),
+            "b_vs_a_under_a_pct": agg_b_under_a,
+            "a_vs_b_under_b_pct": round(100.0 - agg_b_under_b, 2),
+            "b_vs_a_under_b_pct": agg_b_under_b,
+            "ruleset_shift_pp": agg_shift,
+            "total_bouts_per_ruleset": agg_bouts_under_a,
+            "z": round(z_agg, 2),
+            "p_value": round(p_agg, 5),
+            "sig": significance_stars(p_agg),
+        },
+        "per_class": per_class,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Unified Normalization & Side-by-Side Statistical Comparison
 # ---------------------------------------------------------------------------
 
@@ -476,6 +789,7 @@ def compute_ab_comparison(
     experiment_name: str,
     notes_a: Sequence[str] = (),
     notes_b: Sequence[str] = (),
+    cross_ruleset: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     fmt_a = _detect_format(data_a)
     fmt_b = _detect_format(data_b)
@@ -609,6 +923,7 @@ def compute_ab_comparison(
         "weapon_summary": weapon_summary,
         "structural_diffs": structural_diffs,
         "champions": champions,
+        "cross_ruleset": cross_ruleset,
     }
 
 
@@ -704,6 +1019,39 @@ def build_ab_markdown(comp: Dict[str, Any]) -> str:
                 else:
                     cells.append("—")
             lines.append(f"| {flabel} | " + " | ".join(cells) + " |")
+
+    cr = comp.get("cross_ruleset")
+    if cr and cr.get("per_class"):
+        agg = cr["aggregate"]
+        lines.extend([
+            "",
+            f"## Cross-Ruleset Head-to-Head (Top-{cr['top_k']} Performers: Roster A vs Roster B)",
+            "",
+            f"**Verdict:** {cr['verdict']}",
+            "",
+            "| Weight Class | Under Ruleset A (A vs B) | Under Ruleset B (A vs B) | Roster B Shift (A → B) |",
+            "|---|---:|---:|---:|",
+        ])
+        for c in classes:
+            pc = cr["per_class"].get(c)
+            if not pc:
+                continue
+            ua = pc["under_ruleset_a"]
+            ub = pc["under_ruleset_b"]
+            lines.append(
+                f"| **{c} kg** | A **{ua['a_win_pct']:.1f}%** / B {ua['b_win_pct']:.1f}% | "
+                f"A {ub['a_win_pct']:.1f}% / B **{ub['b_win_pct']:.1f}%** | "
+                f"**{pc['ruleset_shift_pp']:+.1f} pp** {pc['sig']} |"
+            )
+        lines.append(
+            f"| **ALL CLASSES** | A **{agg['a_vs_b_under_a_pct']:.1f}%** / B {agg['b_vs_a_under_a_pct']:.1f}% | "
+            f"A {agg['a_vs_b_under_b_pct']:.1f}% / B **{agg['b_vs_a_under_b_pct']:.1f}%** | "
+            f"**{agg['ruleset_shift_pp']:+.1f} pp** {agg['sig']} |"
+        )
+        lines.append("")
+        lines.append(
+            f"*Each cell reflects {cr['bouts_per_pair']} bouts/pair ({agg['total_bouts_per_ruleset']} total bouts per ruleset), alternating sides.*"
+        )
 
     return "\n".join(lines) + "\n"
 
@@ -826,6 +1174,87 @@ def build_ab_html(comp: Dict[str, Any], out_path: Path) -> None:
             + "</ul></div>"
         )
 
+    # Cross-ruleset 2x2 head-to-head heatmaps
+    cr_html = ""
+    cr = comp.get("cross_ruleset")
+    if cr and cr.get("per_class"):
+        agg = cr["aggregate"]
+        summary_rows = []
+        detail_blocks = []
+
+        def _heat_td(pct_a: float) -> str:
+            # Greenish if A wins (>55), blueish/purple if B wins (<45), slate if even
+            if pct_a >= 60:
+                bg = "#14532d"
+            elif pct_a >= 52:
+                bg = "#166534"
+            elif pct_a <= 40:
+                bg = "#312e81"
+            elif pct_a <= 48:
+                bg = "#1e3a8a"
+            else:
+                bg = "#1e293b"
+            return f"<td style='background:{bg};text-align:center;font-weight:600'>{pct_a:.0f}%</td>"
+
+        for c in classes:
+            pc = cr["per_class"].get(c)
+            if not pc:
+                continue
+            ua = pc["under_ruleset_a"]
+            ub = pc["under_ruleset_b"]
+            summary_rows.append(
+                f"<tr><td><strong>{c} kg</strong></td>"
+                f"<td>A <strong>{ua['a_win_pct']:.1f}%</strong> vs B {ua['b_win_pct']:.1f}%</td>"
+                f"<td>A {ub['a_win_pct']:.1f}% vs B <strong>{ub['b_win_pct']:.1f}%</strong></td>"
+                f"<td>{_delta_span(pc['ruleset_shift_pp'])} pp <span class='sig'>{pc['sig']}</span></td></tr>"
+            )
+
+            ra = pc["roster_a"]
+            rb = pc["roster_b"]
+
+            def _matrix_table(title: str, mdata: Dict[str, Any]) -> str:
+                hdr = "<tr><th>A \\ B (A Win%)</th>" + "".join(
+                    f"<th>{html.escape(b['name'])}<br><span class='muted'>{html.escape(b['weapon'])}</span></th>"
+                    for b in rb
+                ) + "<th>Avg</th></tr>"
+                rows_h = []
+                for i, a in enumerate(ra):
+                    cells = "".join(_heat_td(mdata["matrix"][i][j]["win_pct_a"]) for j in range(len(rb)))
+                    avg_a = mdata["per_bot_a"][i]["win_pct"]
+                    rows_h.append(
+                        f"<tr><td><strong>{html.escape(a['name'])}</strong><br>"
+                        f"<span class='muted'>{html.escape(a['weapon'])}</span></td>"
+                        f"{cells}<td><strong>{avg_a:.1f}%</strong></td></tr>"
+                    )
+                return f"<div><h4>{html.escape(title)}</h4><table>{hdr}{''.join(rows_h)}</table></div>"
+
+            lbl_a = comp["label_a"]
+            lbl_b = comp["label_b"]
+            detail_blocks.append(
+                f"<div style='margin-top:16px;'><h3>{c} kg Head-to-Head (Rows = Roster A, Cols = Roster B; cell = Roster A Win%)</h3>"
+                f"<div class='grid2'>"
+                f"{_matrix_table(f'Played Under Ruleset A ({lbl_a})', ua)}"
+                f"{_matrix_table(f'Played Under Ruleset B ({lbl_b})', ub)}"
+                f"</div></div>"
+            )
+
+        summary_rows.append(
+            f"<tr style='background:#1e293b'><td><strong>ALL CLASSES</strong></td>"
+            f"<td>A <strong>{agg['a_vs_b_under_a_pct']:.1f}%</strong> vs B {agg['b_vs_a_under_a_pct']:.1f}%</td>"
+            f"<td>A {agg['a_vs_b_under_b_pct']:.1f}% vs B <strong>{agg['b_vs_a_under_b_pct']:.1f}%</strong></td>"
+            f"<td>{_delta_span(agg['ruleset_shift_pp'])} pp <span class='sig'>{agg['sig']}</span></td></tr>"
+        )
+        cr_html = (
+            f"<section class='card'>"
+            f"<h2>Cross-Ruleset Head-to-Head (Top-{cr['top_k']} Performers: Roster A vs Roster B)</h2>"
+            f"<p class='notes'><strong>Verdict:</strong> {html.escape(cr['verdict'])} "
+            f"({cr['bouts_per_pair']} bouts/pair · {agg['total_bouts_per_ruleset']} bouts per ruleset)</p>"
+            f"<table><tr><th>Weight Class</th><th>Played Under Ruleset A</th><th>Played Under Ruleset B</th><th>Roster B Shift (A → B)</th></tr>"
+            f"{''.join(summary_rows)}</table>"
+            f"{''.join(detail_blocks)}"
+            f"</section>"
+        )
+
     doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>A/B Test: {html.escape(comp['experiment_name'])}</title>
 <style>
@@ -871,6 +1300,7 @@ Classes: {', '.join(f'{c} kg' for c in classes)}</p>
   <p class="muted" style="margin-top:10px;">Significance (two-proportion z-test): * p &lt; 0.05, ** p &lt; 0.01, *** p &lt; 0.001.</p>
 </section>
 {s_html}
+{cr_html}
 <section class="card">
   <h2>Champions Side-by-Side</h2>
   {''.join(champ_blocks)}
@@ -916,14 +1346,20 @@ def main() -> None:
     parser.add_argument("--final-bouts", type=int, default=8, help="Final benchmark bouts/opp (default: 8)")
     parser.add_argument("--seed", type=int, default=42, help="Matched RNG seed for both variants")
     parser.add_argument("--workers", type=int, default=None, help="Parallel CPU workers")
+    parser.add_argument("--cross-top-k", type=int, default=5, help="Top-K performers from each ruleset to pit head-to-head under both rulesets (0 to disable, default: 5)")
+    parser.add_argument("--cross-bouts", type=int, default=12, help="Bouts per pair in cross-ruleset head-to-head (default: 12)")
+    parser.add_argument("--reuse-a", type=str, default=None, help="Reuse an existing Variant A results JSON while still running Variant B and cross-ruleset eval")
+    parser.add_argument("--reuse-b", type=str, default=None, help="Reuse an existing Variant B results JSON while still running cross-ruleset eval")
     parser.add_argument("--out-root", type=str, default="scripts/output/ab_tests", help="Output root directory")
     args = parser.parse_args()
 
-    out_dir = Path(args.out_root) / args.name
+    out_dir = (Path(args.out_root) / args.name).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     workers = args.workers or max(1, os.cpu_count() or 8)
 
-    # Mode 3: Direct JSON comparison
+    cross_ruleset: Optional[Dict[str, Any]] = None
+
+    # Mode 3: Direct JSON comparison (optionally with cross-ruleset eval if refs supplied)
     if args.compare_a and args.compare_b:
         data_a = json.loads(Path(args.compare_a).read_text(encoding="utf-8"))
         data_b = json.loads(Path(args.compare_b).read_text(encoding="utf-8"))
@@ -962,21 +1398,43 @@ def main() -> None:
             dir_a, is_wt_a = create_isolated_checkout(ref_a, tmp_path, "A")
             dir_b, is_wt_b = create_isolated_checkout(ref_b, tmp_path, "B")
             try:
-                data_a, notes_a = run_variant_evaluation(
-                    dir_a, args.eval, args.classes, args.generations, args.pop_size,
-                    args.bouts, args.final_bouts, args.seed, workers, out_dir, "A",
-                )
-                data_b, notes_b = run_variant_evaluation(
-                    dir_b, args.eval, args.classes, args.generations, args.pop_size,
-                    args.bouts, args.final_bouts, args.seed, workers, out_dir, "B",
-                    card_overrides=spec_overrides, patch_file=patch_file,
-                )
+                if args.reuse_a:
+                    data_a = json.loads(Path(args.reuse_a).read_text(encoding="utf-8"))
+                    notes_a = [f"Reused Variant A results from {args.reuse_a}"]
+                else:
+                    data_a, notes_a = run_variant_evaluation(
+                        dir_a, args.eval, args.classes, args.generations, args.pop_size,
+                        args.bouts, args.final_bouts, args.seed, workers, out_dir, "A",
+                    )
+                if args.reuse_b:
+                    data_b = json.loads(Path(args.reuse_b).read_text(encoding="utf-8"))
+                    notes_b = [f"Reused Variant B results from {args.reuse_b}"]
+                    if spec_overrides:
+                        notes_b.extend(apply_card_overrides_to_dir(dir_b, spec_overrides))
+                    if patch_file is not None:
+                        subprocess.run(["git", "apply", str(patch_file.resolve())], cwd=str(dir_b), check=True, capture_output=True, text=True)
+                else:
+                    data_b, notes_b = run_variant_evaluation(
+                        dir_b, args.eval, args.classes, args.generations, args.pop_size,
+                        args.bouts, args.final_bouts, args.seed, workers, out_dir, "B",
+                        card_overrides=spec_overrides, patch_file=patch_file,
+                    )
+                if args.cross_top_k > 0:
+                    shared_cls = [str(c) for c in args.classes]
+                    cross_ruleset = run_cross_ruleset_evaluation(
+                        dir_a, dir_b, data_a, data_b, shared_cls,
+                        top_k=args.cross_top_k,
+                        bouts_per_pair=args.cross_bouts,
+                        seed=args.seed + 55555,
+                        workers=workers,
+                    )
             finally:
                 cleanup_isolated_checkout(dir_a, is_wt_a)
                 cleanup_isolated_checkout(dir_b, is_wt_b)
 
     comp = compute_ab_comparison(
-        data_a, data_b, label_a, label_b, args.name, notes_a=notes_a, notes_b=notes_b
+        data_a, data_b, label_a, label_b, args.name,
+        notes_a=notes_a, notes_b=notes_b, cross_ruleset=cross_ruleset,
     )
 
     json_path = out_dir / "ab_comparison.json"

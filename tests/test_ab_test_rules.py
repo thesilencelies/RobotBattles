@@ -98,6 +98,8 @@ class TestABTestRules(unittest.TestCase):
                 "--pop-size", "16",
                 "--bouts", "2",
                 "--final-bouts", "2",
+                "--cross-top-k", "2",
+                "--cross-bouts", "2",
                 "--workers", "4",
                 "--out-root", tmp,
             ]
@@ -110,6 +112,15 @@ class TestABTestRules(unittest.TestCase):
             comp = json.loads((out_dir / "ab_comparison.json").read_text(encoding="utf-8"))
             self.assertIn("45", comp["classes"])
             self.assertTrue(any("Hammer Saw.Durability" in n for n in comp["notes_b"]))
+            cr = comp.get("cross_ruleset")
+            self.assertIsNotNone(cr)
+            self.assertIn("45", cr["per_class"])
+            self.assertEqual(len(cr["per_class"]["45"]["under_ruleset_a"]["matrix"]), 2)
+            self.assertEqual(len(cr["per_class"]["45"]["under_ruleset_b"]["matrix"]), 2)
+            md_txt = (out_dir / "ab_summary.md").read_text(encoding="utf-8")
+            html_txt = (out_dir / "ab_report.html").read_text(encoding="utf-8")
+            self.assertIn("Cross-Ruleset Head-to-Head", md_txt)
+            self.assertIn("Cross-Ruleset Head-to-Head", html_txt)
 
 
 if __name__ == "__main__":
