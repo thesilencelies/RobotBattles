@@ -1,0 +1,7 @@
+{
+  "label_a": "HEAD (With weapon impact feedback)",
+  "label_b": "Candidate (No weapon impact feedback)",
+  "ref_a": "HEAD",
+  "ref_b": "HEAD",
+  "patch_file": "scripts/ab_experiments/no_weapon_impact_feedback.patch"
+}

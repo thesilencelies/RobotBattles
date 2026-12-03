@@ -1,0 +1,52 @@
+diff --git a/playtest/engine/combat.py b/playtest/engine/combat.py
+index 7a0c1b2..e5d94a1 100644
+--- a/playtest/engine/combat.py
++++ b/playtest/engine/combat.py
+@@ -2011,18 +2011,7 @@ def resolve_collision_combat(
+ 
+         # Recoil feedback: weapons receive feedback equal to half the combined attack strength in the contact
+         # "and each receives the full feedback"
+-        total_contact_atk = sum(atk for _, atk, _ in r1_atk_results) + sum(atk for _, atk, _ in r2_atk_results)
+-        if total_contact_atk > 0:
+-            recoil_fb = total_contact_atk // 2
+-            if recoil_fb > 0:
+-                for wid, _, _ in r1_atk_results:
+-                    fb_logs = resolve_feedback_propagation(r1, wid, recoil_fb, phase="recoil_feedback", steps=steps)
+-                    for fl in fb_logs:
+-                        logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Recoil Feedback] {fl}"))
+-                for wid, _, _ in r2_atk_results:
+-                    fb_logs = resolve_feedback_propagation(r2, wid, recoil_fb, phase="recoil_feedback", steps=steps)
+-                    for fl in fb_logs:
+-                        logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Recoil Feedback] {fl}"))
++        # [A/B EXPERIMENT] Weapon impact feedback removed altogether.
+ 
+         # Ground Game rule: A raised robot receives an additional throw strength of 2 after any active
+         # non-overhead weapon attack — even if base throw was reduced to 0 by absorption or a wedge.
+@@ -2092,12 +2081,7 @@ def resolve_collision_combat(
+                         round=round_num, phase="collision",
+                         message=f"🔱 {r2.name} is RAISED: receives +2 throw strength after trigger attack (throw strength is now {thr2_def})!",
+                     ))
+-                if total_trig_atk > 0:
+-                    fb = total_trig_atk // 2
+-                    for wid, _, _ in r1_trig_results:
+-                        fb_logs = resolve_feedback_propagation(r1, wid, fb, phase="recoil_feedback", steps=steps)
+-                        for fl in fb_logs:
+-                            logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Recoil Feedback] {fl}"))
++                # [A/B EXPERIMENT] Trigger weapon impact feedback removed altogether.
+                 if thr2_def > 0:
+                     _execute_throw(r2, thr2_def, col.contact_point, round_num, logs, steps, hit_octant=col.robot2_octant)
+ 
+@@ -2136,12 +2120,7 @@ def resolve_collision_combat(
+                         round=round_num, phase="collision",
+                         message=f"🔱 {r1.name} is RAISED: receives +2 throw strength after trigger attack (throw strength is now {thr1_def})!",
+                     ))
+-                if total_trig_atk > 0:
+-                    fb = total_trig_atk // 2
+-                    for wid, _, _ in r2_trig_results:
+-                        fb_logs = resolve_feedback_propagation(r2, wid, fb, phase="recoil_feedback", steps=steps)
+-                        for fl in fb_logs:
+-                            logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Recoil Feedback] {fl}"))
++                # [A/B EXPERIMENT] Trigger weapon impact feedback removed altogether.
+                 if thr1_def > 0:
+                     _execute_throw(r1, thr1_def, col.contact_point, round_num, logs, steps, hit_octant=col.robot1_octant)
+ 
