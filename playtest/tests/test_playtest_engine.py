@@ -1648,7 +1648,7 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertGreater(len(recoil_steps), 0)
 
     def test_increases_throw_strength_by_2(self):
-        """Rule: Weapon text 'Increases throw strength by 2' adds +2 to throw strength, not x2."""
+        """Rule: Keyword 'Throws (2)' adds +2 to throw strength unless raised, not x2."""
         csv_text = read_saved_robot("Vyper_Spinner.csv")
         match = create_match(csv_text, "Vyper_flipper", "Player Bot")
         p_bot = match.player_robot
@@ -1657,11 +1657,11 @@ class TestPlaytestEngine(unittest.TestCase):
         p_bot.pose = Pose(x=400.0, y=410.0, theta=0.0)
         a_bot.pose = Pose(x=400.0, y=380.0, theta=180.0)
 
-        # Configure player weapon with 4 attack strength and 'Increases throw strength by 2'
+        # Configure player weapon with 4 attack strength and 'Throws (2)'
         w_comp = [c for c in p_bot.components.values() if c.card_type == "weapon"][0]
         w_comp.outputs = "4W"
-        w_comp.keywords = "Spin up (2)"
-        w_comp.text = "Increases throw strength by 2"
+        w_comp.keywords = "Spin up (2);Throws (2)"
+        w_comp.text = ""
         w_comp.is_active = True
         p_bot.weapon_spin_counters[w_comp.id] = 1
 
@@ -3861,8 +3861,8 @@ class TestPlaytestEngine(unittest.TestCase):
 
         w_comp = [c for c in p_bot.components.values() if c.card_type == "weapon"][0]
         w_comp.outputs = "4W"
-        w_comp.keywords = "Spin up (2)"
-        w_comp.text = "Increases throw strength by 2"
+        w_comp.keywords = "Spin up (2);Throws (2)"
+        w_comp.text = ""
         w_comp.is_active = True
         p_bot.weapon_spin_counters[w_comp.id] = 1
 
@@ -4002,7 +4002,7 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertTrue(can_robot_uninvert_to_regain_drive(bot_with_p))
 
     def test_beater_bar_increases_throw_strength_by_x(self):
-        """Rule: 'Increases throw strength by X' adds the weapon's current spin counter X."""
+        """Rule: Keyword 'Throws (X)' adds the weapon's current spin counter X unless raised."""
         from playtest.engine.combat import _resolve_single_weapon_attack
         from playtest.engine.types import CollisionEvent
 
@@ -4012,6 +4012,7 @@ class TestPlaytestEngine(unittest.TestCase):
         a_bot = match.automaton_robot
 
         beater = next(c for c in p_bot.components.values() if c.name == "Beater Bar")
+        self.assertIn("Throws (X)", beater.keywords)
         p_bot.weapon_spin_counters[beater.id] = 3
         beater.was_used_this_turn = False
         beater.is_active = True
@@ -4036,9 +4037,25 @@ class TestPlaytestEngine(unittest.TestCase):
             attacker=p_bot, defender=a_bot, weapon=beater, col=col,
             defender_ray_cids=["t_plain"], round_num=1, logs=logs,
         )
-        # Beater Bar outputs XWW at spin 3 -> atk_str = 4, plus throw bonus X (=3) -> 7
+        # Beater Bar outputs XWW at spin 3 -> atk_str = 4, plus Throws (X) (=3) -> 7
         self.assertEqual(atk_str, 4)
         self.assertEqual(throw_str, 7)
+
+        # When attacker is raised, Throws (X) does not apply -> throw_str = base 4 only
+        p_bot.is_raised = True
+        p_bot.weapon_spin_counters[beater.id] = 3
+        beater.was_used_this_turn = False
+        target.is_damaged = False
+        target.is_destroyed = False
+        target.current_durability = 10
+        logs_raised = []
+        atk_str_r, throw_str_r = _resolve_single_weapon_attack(
+            attacker=p_bot, defender=a_bot, weapon=beater, col=col,
+            defender_ray_cids=["t_plain"], round_num=2, logs=logs_raised,
+        )
+        self.assertEqual(atk_str_r, 4)
+        self.assertEqual(throw_str_r, 4)
+        self.assertTrue(any("Throws (3) bonus does not apply" in e.message for e in logs_raised))
 
     def test_wide_chassis_doubles_flip_strength_on_side_hit(self):
         """Rule: Nautiloid Drum Chassis has 'flip strength is doubled for hits on the side' (4 -> 8)."""
@@ -4243,7 +4260,7 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertEqual(by_name["Crushing Claw"].get("outputs", "").strip(), "WWWWWW")
         self.assertEqual(by_name["Bloodsport Bar"].get("outputs", "").strip(), "2XWW")
         self.assertIn("Spin up (3)", by_name["Vertical Spinner"].get("keywords", ""))
-        self.assertIn("by 3", by_name["Scarab Drum"].get("text", ""))
+        self.assertIn("Throws (3)", by_name["Scarab Drum"].get("keywords", ""))
 
         # Verify vert (+2) vs non-vert/overhead durabilities
         expected_dur = {
@@ -4382,10 +4399,14 @@ class TestPlaytestEngine(unittest.TestCase):
         """
         Verifies:
         1. Wedges have tiered absorption (Titanium=0, Steel=1, AR500=1) and reduce base throw strength to 0.
-        2. Four-Bar Lifter has 0 base damage (0 outputs, 0 recoil) and +6 bonus throw strength,
-           throwing right through an upright wedge with strength 6 (or 8 if defender is raised).
-        3. Scarab Drum (3 dmg, +3 bonus throw) hitting an intact upright wedge still throws with strength 3.
+        2. Bonus throw strength is now in the 'Throws (X)' keyword on all bonus-throw weapons:
+           'Unless raised, add X to this attack's throw strength.'
+        3. When hitting an intact upright wedge without winning the ground game, the attacker is raised,
+           so Throws (X) does NOT apply (0 base + 0 bonus -> no throw!).
+        4. When NOT raised (e.g. winning wedge-vs-wedge ground game or hitting a non-wedge), Throws (X)
+           DOES apply (Four-Bar Lifter throws with 6 + 2 raised = 8, or 6 vs unraised; Scarab Drum throws with 3 + 2 = 5).
         """
+        from unittest.mock import patch
         from builder.server.data import load_all_cards
         from playtest.engine.types import CollisionEvent
 
@@ -4394,15 +4415,20 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertEqual(int(by_name["Steel Wedge"]["absorption"]), 1)
         self.assertEqual(int(by_name["AR500 Wedge"]["absorption"]), 1)
         self.assertEqual((by_name["Four-Bar Lifter"].get("outputs") or "").strip(), "")
-        self.assertIn("Increases throw strength by 6", by_name["Four-Bar Lifter"].get("text", ""))
+        self.assertIn("Throws (6)", by_name["Four-Bar Lifter"].get("keywords", ""))
+        self.assertIn("Throws (2)", by_name["Vertical Spinner"].get("keywords", ""))
+        self.assertIn("Throws (2)", by_name["Single Tooth Disc"].get("keywords", ""))
+        self.assertIn("Throws (X)", by_name["Beater Bar"].get("keywords", ""))
+        self.assertIn("Throws (2)", by_name["Cronos Scythe"].get("keywords", ""))
+        self.assertIn("Throws (3)", by_name["Scarab Drum"].get("keywords", ""))
+        for wname in ("Vertical Spinner", "Single Tooth Disc", "Beater Bar", "Cronos Scythe", "Four-Bar Lifter", "Scarab Drum"):
+            self.assertNotIn("throw strength", (by_name[wname].get("text") or "").lower())
 
-        # Four-Bar Lifter hitting an intact upright AR500 Wedge -> base_throw=0, +6 bonus -> Strength 6 (and 0 damage)
         csv_flip = read_saved_robot("Vyper_flipper.csv")
         match = create_match(csv_flip, "Vyper_Spinner", "Flipper")
         p_bot = match.player_robot
         a_bot = match.automaton_robot
         lifter = [c for c in p_bot.components.values() if c.name == "Four-Bar Lifter"][0]
-        lifter.is_wedge = False  # isolate defender wedge test
         a_bot.components["ar_wedge"] = ComponentHealth(
             id="ar_wedge", name="AR500 Wedge", card_type="component",
             max_durability=7, current_durability=7, absorption=1, requirements="",
@@ -4416,12 +4442,31 @@ class TestPlaytestEngine(unittest.TestCase):
             contact_type="ACTIVE", description="Four-Bar Lifter vs AR500 Wedge",
             r1_active_hit=True, r2_active_hit=False,
         )
-        logs = resolve_collision_combat(col, p_bot, a_bot, round_num=1)
-        self.assertTrue(any("dealing 0 dmg" in e.message for e in logs))
-        self.assertTrue(any("Strength 6" in e.message for e in logs))
-        self.assertFalse(any("Recoil Feedback" in e.message for e in logs))
 
-        # Scarab Drum (3 dmg, +3 bonus throw) hitting an intact upright AR500 Wedge -> base=0, +3 bonus -> Strength 3!
+        # Case 1: Attacker has no wedge/forks -> AR500 Wedge raises attacker -> Throws (6) suppressed -> no throw!
+        lifter.is_wedge = False
+        logs_raised_atk = resolve_collision_combat(col, p_bot, a_bot, round_num=1)
+        self.assertTrue(p_bot.is_raised)
+        self.assertTrue(any("dealing 0 dmg" in e.message for e in logs_raised_atk))
+        self.assertTrue(any("Throws (6) bonus does not apply" in e.message for e in logs_raised_atk))
+        self.assertFalse(any("is THROWN" in e.message for e in logs_raised_atk))
+        self.assertFalse(any("Recoil Feedback" in e.message for e in logs_raised_atk))
+
+        # Case 2: Four-Bar Lifter keeps its Wedge and wins wedge-vs-wedge ground game (die_roll=5 raises defender)
+        # -> attacker is NOT raised, defender IS raised -> base 0 + Throws (6) + Raised (+2) = Strength 8!
+        p_bot.is_raised = False
+        a_bot.is_raised = False
+        lifter.is_wedge = True
+        lifter.was_used_this_turn = False
+        with patch("random.randint", return_value=5):
+            logs_won_gg = resolve_collision_combat(col, p_bot, a_bot, round_num=2)
+        self.assertFalse(p_bot.is_raised)
+        self.assertTrue(a_bot.is_raised)
+        self.assertTrue(any("Strength 8" in e.message for e in logs_won_gg))
+
+        # Case 3: Scarab Drum (3 dmg, Throws (3)) hitting intact upright AR500 Wedge without winning ground game
+        # -> AR500 Wedge raises attacker -> base 0 + Throws (3) suppressed -> no throw!
+        p_bot.is_raised = False
         a_bot.is_inverted = False
         a_bot.is_raised = False
         a_bot.components["ar_wedge"].is_damaged = False
@@ -4429,11 +4474,35 @@ class TestPlaytestEngine(unittest.TestCase):
         a_bot.components["ar_wedge"].current_durability = 7
         lifter.name = "Scarab Drum"
         lifter.outputs = "WWW"
-        lifter.keywords = "Invertible"
-        lifter.text = "Increases Throw strength by 3"
+        lifter.keywords = "Invertible;Throws (3)"
+        lifter.text = ""
+        lifter.is_wedge = False
         lifter.was_used_this_turn = False
-        logs_scarab = resolve_collision_combat(col, p_bot, a_bot, round_num=2)
-        self.assertTrue(any("Strength 3" in e.message for e in logs_scarab))
+        logs_scarab_raised = resolve_collision_combat(col, p_bot, a_bot, round_num=3)
+        self.assertTrue(p_bot.is_raised)
+        self.assertTrue(any("Throws (3) bonus does not apply" in e.message for e in logs_scarab_raised))
+        self.assertFalse(any("is THROWN" in e.message for e in logs_scarab_raised))
+
+        # Case 4: Scarab Drum hitting a non-wedge component (attacker NOT raised) -> base 3 + Throws (3) = Strength 6!
+        a_bot.components["plain_plate"] = ComponentHealth(
+            id="plain_plate", name="Aluminum Plate", card_type="component",
+            max_durability=4, current_durability=4, absorption=0, requirements="",
+            outputs="", keywords="", text="", x=100, y=20, rotation=0,
+            box=(100, 20, 144, 84), is_wedge=False,
+        )
+        col_plain = CollisionEvent(
+            time_t=0.5, contact_point=(400.0, 400.0),
+            robot1_octant="Front", robot2_octant="Front",
+            robot1_components=[lifter.id], robot2_components=["plain_plate"],
+            contact_type="ACTIVE", description="Scarab Drum vs Aluminum Plate",
+            r1_active_hit=True, r2_active_hit=False,
+        )
+        p_bot.is_raised = False
+        a_bot.is_raised = False
+        lifter.was_used_this_turn = False
+        logs_scarab_ok = resolve_collision_combat(col_plain, p_bot, a_bot, round_num=4)
+        self.assertFalse(p_bot.is_raised)
+        self.assertTrue(any("Strength 6" in e.message for e in logs_scarab_ok))
 
 
 if __name__ == "__main__":

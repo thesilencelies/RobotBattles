@@ -131,6 +131,10 @@ GLOSSARY: dict[str, tuple[tuple[str, ...], str]] = {
         ("reset",),
         "Reset: this weapon is inactive the turn after it is used. (this does not cause the robot to be considered stuck if it is also a self righter)",
     ),
+    "Throws": (
+        ("throws",),
+        "Throws (X): unless raised, add X to this attack's throw strength",
+    ),
 }
 
 # Weapon template metadata

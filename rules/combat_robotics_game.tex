@@ -252,6 +252,7 @@ Components may have keywords that define specific mechanical rules and interacti
   \keywordbadge{kw_reset}{Reset} & This weapon is inactive the turn after it is used. (this does not cause the robot to be considered knocked out if it is also a self righter) \\
   \keywordbadge{kw_overhead}{Overhead} & This weapon hits a random component along the contact line instead of the outermost. Does not cause a throw. \\
   \keywordbadge{kw_trigger}{Trigger} & If an opposing weapon makes contact, this weapon only attacks if the contact has not been removed by a throw. Its template does not count for weapon-on-weapon contact assignment (assumed kept out of the way when not triggered). \\
+  \keywordbadge{kw_throws}{Throws X} & Unless raised, add X to this attack's throw strength. \\
   \bottomrule
 \end{tabularx}
 \end{center}
@@ -1138,7 +1139,7 @@ Inert contact occurs when non-weapon chassis surfaces make contact (or weapons c
 When weapons collide with an opponent:
 \begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
   \item All weapons involved in the contact are assumed to hit, and they deal weapon damage \inlineIcon{\resourceW} according to their damage level to the single outermost component contacted (damage does not penetrate inwards), unless a weapon has \textbf{Overhead} (which hits a random component along the contact line instead of the outermost and causes no throw) or \textbf{Trigger} (which only attacks if the contact has not been removed by a throw).
-  \item Then both robots are thrown away from the contact. Base throw strength is equal to weapon damage \inlineIcon{\resourceW} minus the absorption of the hit component (minimum 0), or 0 if hitting an upright wedge. Any bonuses to throw strength (such as weapon text or \textbf{Raised}) are then added on top; attacks whose base throw is reduced to 0 by absorption or a wedge still throw if their total throw strength is greater than 0.
+  \item Then both robots are thrown away from the contact. Base throw strength is equal to weapon damage \inlineIcon{\resourceW} minus the absorption of the hit component (minimum 0), or 0 if hitting an upright wedge. Any bonuses to throw strength (such as \textbf{Throws X} or \textbf{Raised}) are then added on top; attacks whose base throw is reduced to 0 by absorption or a wedge still throw if their total throw strength is greater than 0.
   \item Thrown distance is the roll of a six-sided die or the throw strength, whichever is lower (measured in grid squares away from contact).
   \item \textbf{Random Rotation After a Throw:} Thrown robot orientation is determined by rolling a six-sided die (d6):
   \begin{center}

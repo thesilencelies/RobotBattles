@@ -120,6 +120,18 @@ def parse_weapon_spin_and_damage(outputs: str, keywords: str, text: str) -> Tupl
     return spin_rate, max_spin, damage_map, formula_desc
 
 
+def parse_throws_bonus(keywords: str, spin_level: int) -> Optional[int]:
+    """
+    Parses the 'Throws (X)' / 'Throws X' keyword from a weapon's keywords string.
+    Returns the integer bonus throw strength (using spin_level when X is 'X'), or None if absent.
+    """
+    m = re.search(r"\bthrows\s*\(?\s*(\d+|x)\s*\)?", keywords or "", re.IGNORECASE)
+    if not m:
+        return None
+    val_str = m.group(1).lower()
+    return spin_level if val_str == "x" else int(val_str)
+
+
 def get_weapon_attack_strength(comp: ComponentHealth, spin_level: int) -> int:
     """Returns total attack strength (for damage, throw strength, and feedback)."""
     text_lower = comp.text.lower()
@@ -1530,6 +1542,23 @@ def _resolve_single_weapon_attack(
         if uhmw_intercepted:
             target_cids = uhmw_intercepted
 
+    # Keyword: Throws (X) — "Unless raised, add X to this attack's throw strength."
+    throws_kw_val = parse_throws_bonus(weapon.keywords, spin)
+    bonus_throw = 0
+    if throws_kw_val is not None:
+        if attacker.is_raised:
+            logs.append(CombatLogEntry(
+                round=round_num, phase="collision",
+                message=f"🔱 {attacker.name} is RAISED: {weapon.name}'s Throws ({throws_kw_val}) bonus does not apply!",
+            ))
+        else:
+            bonus_throw = throws_kw_val
+    else:
+        m_throw = re.search(r"increase[s]?\s+throw\s+strength\s+by\s+(\d+|x)\b", weapon.text, re.IGNORECASE)
+        if m_throw:
+            val_str = m_throw.group(1).lower()
+            bonus_throw = spin if val_str == "x" else int(val_str)
+
     # Apply damage to each contacted component and calculate throw strength against each
     # Rule: "For weapons with multiple points of contact they can both hit the same thing, but they only deal damage once."
     comp_throw_strs: List[int] = []
@@ -1560,7 +1589,7 @@ def _resolve_single_weapon_attack(
         # Rule: Base throw strength is attack strength minus hit component absorption (minimum 0),
         # or reduced directly to 0 when hitting an intact upright Wedge (does not work while inverted).
         # Rule: If a component is destroyed, it absorbs damage equal to its durability instead of its absorption.
-        # Rule: Any bonuses to throw strength (weapon text, Raised +2) are then added on top of base throw;
+        # Rule: Any bonuses to throw strength (Throws (X) unless raised, Raised +2) are then added on top of base throw;
         # attacks with 0 base throw after absorption/wedge still throw if total throw strength > 0.
         is_wedge = False
         if t_comp.is_destroyed:
@@ -1575,12 +1604,6 @@ def _resolve_single_weapon_attack(
                 ))
             eff_abs = t_comp.absorption
             base_throw = 0 if is_wedge else max(0, atk_str - eff_abs)
-
-        bonus_throw = 0
-        m_throw = re.search(r"increase[s]?\s+throw\s+strength\s+by\s+(\d+|x)\b", weapon.text, re.IGNORECASE)
-        if m_throw:
-            val_str = m_throw.group(1).lower()
-            bonus_throw = spin if val_str == "x" else int(val_str)
 
         if "double the throw strength" in weapon.text.lower():
             comp_throw = (base_throw + bonus_throw) * 2

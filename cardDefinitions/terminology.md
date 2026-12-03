@@ -27,6 +27,7 @@ Components may have any of the following keywords
 | Reset | This weapon is inactive the turn after it is used. (this does not cause the robot to be considered knocked out if it is also a self righter) |
 | Overhead | This weapon hits a random component along the contact line instead of the outermost. Does not cause a throw. |
 | Trigger | If an opposing weapon makes contact this weapon does not attack. |
+| Throws X | Unless raised, add X to this attack's throw strength. |
 
 
 # Todo in the future;
