@@ -1515,7 +1515,13 @@ def crossover_genomes(
     """
     by_name = pools.by_name
     child = parent_a.clone()
-    child.origin_seed = f"{parent_a.origin_seed}x{parent_b.origin_seed}"
+    # Keep origin_seed concise across deep multi-generation crossovers (deduplicated root seeds, max 4)
+    ancestors = []
+    for raw_seed in (parent_a.origin_seed, parent_b.origin_seed):
+        for tok in raw_seed.split("x"):
+            if tok and tok not in ancestors:
+                ancestors.append(tok)
+    child.origin_seed = "x".join(ancestors[:4])
     chassis_tpl = by_name[child.chassis_name]["template"]
 
     # Transplant Parent B's armor & ground-game cards (wedges, forks, top plate, UHMW, plates)
