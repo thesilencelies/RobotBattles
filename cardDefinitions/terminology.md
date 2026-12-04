@@ -28,6 +28,7 @@ Components may have any of the following keywords
 | Overhead | This weapon hits a random component along the contact line instead of the outermost. Does not cause a throw. |
 | Trigger | If an opposing weapon makes contact this weapon does not attack. |
 | Throws X | Unless raised, add X to this attack's throw strength. |
+| Side | This component is considered to extend across the full side it is on. |
 
 
 # Todo in the future;

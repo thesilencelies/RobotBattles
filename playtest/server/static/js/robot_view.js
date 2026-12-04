@@ -526,8 +526,10 @@ export class RobotViewRenderer {
 
     const isOverhead = comp.is_overhead || (comp.keywords && comp.keywords.toLowerCase().includes("overhead"));
     const isTrigger = comp.is_trigger || (comp.keywords && comp.keywords.toLowerCase().includes("trigger"));
+    const isSide = comp.is_side || (comp.keywords && comp.keywords.toLowerCase().split(";").map(s => s.trim()).includes("side"));
     const overheadTag = isOverhead ? `<span class="badge badge-purple" style="background:#8b5cf6;color:#fff;">🎯 OVERHEAD</span>` : "";
     const triggerTag = isTrigger ? `<span class="badge badge-amber" style="background:#f59e0b;color:#000;font-weight:bold;">⚡ TRIGGER</span>` : "";
+    const sideTag = isSide ? `<span class="badge badge-green" style="background:#1a974a;color:#fff;font-weight:bold;">🛡️ SIDE</span>` : "";
 
     // Upstream Suppliers
     const suppliers = (robot.supply_graph[comp.id] || [])
@@ -559,6 +561,7 @@ export class RobotViewRenderer {
             ${spinTag}
             ${overheadTag}
             ${triggerTag}
+            ${sideTag}
           </div>
         </div>
 

@@ -71,6 +71,7 @@ class ComponentHealth:
     was_used_this_turn: bool = False
     is_overhead: bool = False
     is_trigger: bool = False
+    is_side: bool = False
     template: str = ""
     spin_counters: int = 0
 
@@ -102,6 +103,7 @@ class ComponentHealth:
             "reset_supplied": self.reset_supplied,
             "is_overhead": self.is_overhead,
             "is_trigger": self.is_trigger,
+            "is_side": self.is_side,
             "template": self.template,
             "spin_counters": self.spin_counters,
         }

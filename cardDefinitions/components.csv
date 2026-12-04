@@ -23,10 +23,10 @@ High Grip Tires,2,3,SSS,DDDD,3,1,,,components/wheels_and_drive/turnabot-30mm-hig
 Aluminum Plate,2,1,,,4,2,,,components/mechanicals_and_armor/viper-horizontal-spinner-armor-panels.png,itgresa.com
 TPU Plate,1,0,,,2,2,,,components/mechanicals_and_armor/repeat-robotics-scalar-tpu-chassis.png,itgresa.com
 Titanium Top Plate,3,3,,,4,2,,overhead attacks hit this component instead unless inverted,components/mechanicals_and_armor/just-cuz-robotics-ssp-kit-titanium-lid.png,itgresa.com
-UHMW Wraparound Armor,3,2,,,4,2,,attacks that hit this components side hit this instead,components/mechanicals_and_armor/saifu-wraparound-armor.png,itgresa.com
-Titanium Wedge,6,5,,,5,0,wedge,attacks that hit this components side hit this instead,components/mechanicals_and_armor/baby-nautiloid-titanium-wedge.png,itgresa.com
-Steel Wedge,7,3,,,6,1,wedge,attacks that hit this components side hit this instead,components/mechanicals_and_armor/vertical-spinner-bent-steel-wedge.png,itgresa.com
-AR500 Wedge,8,4,,,7,1,wedge,attacks that hit this components side hit this instead,components/mechanicals_and_armor/just-cuz-robotics-ssp-kit-ar500-wedge.png,itgresa.com
+UHMW Wraparound Armor,3,2,,,4,2,side,,components/mechanicals_and_armor/saifu-wraparound-armor.png,itgresa.com
+Titanium Wedge,6,5,,,5,0,wedge;side,,components/mechanicals_and_armor/baby-nautiloid-titanium-wedge.png,itgresa.com
+Steel Wedge,7,3,,,6,1,wedge;side,,components/mechanicals_and_armor/vertical-spinner-bent-steel-wedge.png,itgresa.com
+AR500 Wedge,8,4,,,7,1,wedge;side,,components/mechanicals_and_armor/just-cuz-robotics-ssp-kit-ar500-wedge.png,itgresa.com
 Forks,2,1,,,3,0,forks,,components/mechanicals_and_armor/black-frost-front-forks.png,itgresa.com
 Titanium Horns,3,3,,,5,2,forks,,components/mechanicals_and_armor/saifu-symmetrical-titanium-horns.png,itgresa.com
 Belt,0,0,XS,XS,2,2,fragile,,components/mechanicals_and_armor/fingertech-s3m-timing-belt.png,itgresa.com

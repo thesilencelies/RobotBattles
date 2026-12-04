@@ -27,9 +27,7 @@ from .field import (
 from .collision import (
     check_robot_forks_in_line,
     check_robots_in_contact,
-    get_component_side,
     get_weapon_wall_contacts,
-    is_uhmw_wraparound_armor,
     polygons_intersect,
     world_to_local_point,
 )
@@ -1519,28 +1517,6 @@ def _resolve_single_weapon_attack(
                 target_cids = [cid for cid in defender_ray_cids if cid in defender.components]
             else:
                 target_cids = [list(defender.components.keys())[0]] if defender.components else []
-
-        # Rule: UHM wraparound armor should be hit instead of any other component on its side of the robot when that side is hit.
-        uhmw_intercepted: List[str] = []
-        for target_id in target_cids:
-            t_comp = defender.components.get(target_id)
-            if t_comp and not is_uhmw_wraparound_armor(t_comp):
-                t_side = get_component_side(t_comp)
-                matching_armor = next(
-                    (c for c in defender.components.values()
-                     if is_uhmw_wraparound_armor(c) and not c.is_destroyed and get_component_side(c) == t_side
-                     and "does not get hit by weapons" not in (c.text or "").lower()),
-                    None
-                )
-                if matching_armor:
-                    if matching_armor.id not in uhmw_intercepted:
-                        uhmw_intercepted.append(matching_armor.id)
-                else:
-                    uhmw_intercepted.append(target_id)
-            else:
-                uhmw_intercepted.append(target_id)
-        if uhmw_intercepted:
-            target_cids = uhmw_intercepted
 
     # Keyword: Throws (X) — "Unless raised, add X to this attack's throw strength."
     throws_kw_val = parse_throws_bonus(weapon.keywords, spin)

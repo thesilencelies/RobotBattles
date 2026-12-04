@@ -203,45 +203,57 @@ def test_rule2_find_components_along_contact_line_intercepts():
 
 
 def test_rule2_weapon_attack_intercepted_by_uhmw():
-    back_comp = make_comp("b1", "Battery", "component", 210.0, 240.0, durability=3, absorption=0)
+    back_comp = make_comp("b1", "Battery", "component", 260.0, 210.0, durability=3, absorption=0)
     front_comp = make_comp("f1", "Front Plate", "armor", 210.0, 50.0, durability=5, absorption=2)
-    uhmw = make_comp("uhmw", "UHMW Wraparound Armor", "armor", 210.0, 250.0, durability=5, absorption=2, text="Attacks that hit this components side hit this instead.")
+    uhmw = make_comp("uhmw", "UHMW Wraparound Armor", "armor", 120.0, 240.0, durability=5, absorption=2, keywords="side")
 
     defender = make_bot("def", "Defender", Pose(400.0, 400.0, 0.0), {"b1": back_comp, "f1": front_comp, "uhmw": uhmw})
 
     weapon = make_comp("w", "Hammer", "weapon", 210.0, 50.0, outputs="6W", is_active=True)
-    attacker = make_bot("atk", "Attacker", Pose(400.0, 350.0, 0.0), {"w": weapon})
+    attacker = make_bot("atk", "Attacker", Pose(400.0, 450.0, 0.0), {"w": weapon})
 
     dummy_col = CollisionEvent(
         time_t=0.5,
-        contact_point=(400.0, 400.0),
+        contact_point=(420.0, 436.0),
         robot1_octant="Front",
         robot2_octant="Back",
         robot1_components=["w"],
-        robot2_components=["b1"],
+        robot2_components=["uhmw"],
         contact_type="ACTIVE",
         description="Active hit"
     )
 
-    # 1. Attack targeting back_comp is intercepted by UHMW armor
+    # 1. Back-right attack (aligned with Battery at x=260, away from UHMW card at x=120) hits UHMW's extended Side bar first
+    back_targets = find_components_along_contact_line(
+        defender, (420.0, 436.0), defender.pose.x, defender.pose.y, defender.pose.theta, "Back", is_weapon_contact=True
+    )
+    assert back_targets == ["uhmw"]
     logs = []
-    _resolve_single_weapon_attack(attacker, defender, weapon, dummy_col, ["b1"], round_num=1, logs=logs)
+    _resolve_single_weapon_attack(attacker, defender, weapon, dummy_col, back_targets, round_num=1, logs=logs)
     assert uhmw.current_durability < 5
     assert uhmw.is_damaged
-    assert back_comp.current_durability == 3, "Battery should take no damage because UHMW intercepted"
+    assert back_comp.current_durability == 3, "Battery behind UHMW Side bar should take no damage"
 
-    # 2. Attack targeting front_comp is NOT intercepted by back UHMW armor
+    # 2. Front attack is NOT intercepted by back UHMW armor
+    front_targets = find_components_along_contact_line(
+        defender, (400.0, 364.0), defender.pose.x, defender.pose.y, defender.pose.theta, "Front", is_weapon_contact=True
+    )
+    assert front_targets == ["f1"]
     weapon.was_used_this_turn = False
     logs = []
-    _resolve_single_weapon_attack(attacker, defender, weapon, dummy_col, ["f1"], round_num=2, logs=logs)
+    _resolve_single_weapon_attack(attacker, defender, weapon, dummy_col, front_targets, round_num=2, logs=logs)
     assert front_comp.current_durability < 5
     assert front_comp.is_damaged
 
-    # 3. If UHMW armor is destroyed, it no longer intercepts
+    # 3. If UHMW armor is destroyed, its Side bar no longer protects the Battery behind it
     uhmw.is_destroyed = True
+    back_targets_after = find_components_along_contact_line(
+        defender, (420.0, 436.0), defender.pose.x, defender.pose.y, defender.pose.theta, "Back", is_weapon_contact=True
+    )
+    assert "b1" in back_targets_after
     weapon.was_used_this_turn = False
     logs = []
-    _resolve_single_weapon_attack(attacker, defender, weapon, dummy_col, ["b1"], round_num=3, logs=logs)
+    _resolve_single_weapon_attack(attacker, defender, weapon, dummy_col, back_targets_after, round_num=3, logs=logs)
     assert back_comp.current_durability < 3, "Battery should now take damage since UHMW is destroyed"
 
 

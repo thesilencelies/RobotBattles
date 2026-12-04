@@ -135,6 +135,10 @@ GLOSSARY: dict[str, tuple[tuple[str, ...], str]] = {
         ("throws",),
         "Throws (X): unless raised, add X to this attack's throw strength",
     ),
+    "Side": (
+        ("side",),
+        "Side: this component is considered to extend across the full side it is on",
+    ),
 }
 
 # Weapon template metadata

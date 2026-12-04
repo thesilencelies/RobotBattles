@@ -4230,27 +4230,39 @@ class TestPlaytestEngine(unittest.TestCase):
     def test_weapon_template_priority_over_side_redirect_and_trigger_exclusion(self):
         """
         Verifies:
-        1. Crossed non-trigger weapon template is hit BEFORE UHMW Wraparound / Wedge side-redirect armor.
+        1. Crossed non-trigger weapon template is hit BEFORE UHMW Wraparound / Wedge Side armor,
+           including full combat resolution (_resolve_single_weapon_attack / resolve_collision_combat).
         2. Trigger weapon templates are excluded from weapon-on-weapon contact assignment.
-        3. Wedges carry side-redirect text with updated weights (5/6/7), Titanium Spinner Blade max spin is 2,
+        3. UHMW Wraparound Armor and Wedges carry the 'side' keyword (replacing the old redirect text)
+           with updated weights (6/7/8), Titanium Spinner Blade max spin is 2,
            Chonk Key Blade requires 8S, and non-overhead Line/Bar/Prongs weapons have +2 durability.
         """
         from builder.server.data import load_all_cards
-        from playtest.engine.collision import find_components_along_contact_line, is_uhmw_wraparound_armor
+        from playtest.engine.collision import (
+            detect_collision,
+            find_components_along_contact_line,
+            is_side_component,
+            is_uhmw_wraparound_armor,
+        )
+        from playtest.engine.combat import resolve_collision_combat
+        from playtest.engine.types import TrajectoryPoint
 
         by_name = load_all_cards()["by_name"]
 
-        # Verify wedge cards carry side-redirect text and updated weights (6/7/8)
+        # Verify UHMW Wraparound Armor and wedge cards carry the 'side' keyword and no legacy redirect text
+        self.assertIn("side", [k.strip().lower() for k in (by_name["UHMW Wraparound Armor"].get("keywords") or "").split(";")])
+        self.assertEqual((by_name["UHMW Wraparound Armor"].get("text") or "").strip(), "")
+
         expected_wedge_weights = {
             "Titanium Wedge": 6,
             "Steel Wedge": 7,
             "AR500 Wedge": 8,
         }
         for wname, wt in expected_wedge_weights.items():
-            self.assertEqual(
-                (by_name[wname].get("text") or "").strip(),
-                "attacks that hit this components side hit this instead",
-            )
+            kw_tokens = [k.strip().lower() for k in (by_name[wname].get("keywords") or "").split(";")]
+            self.assertIn("wedge", kw_tokens, f"{wname} missing wedge keyword")
+            self.assertIn("side", kw_tokens, f"{wname} missing side keyword")
+            self.assertEqual((by_name[wname].get("text") or "").strip(), "")
             self.assertEqual(int(by_name[wname]["weight"]), wt, f"{wname} weight mismatch")
 
         # Verify updated weapon stats
@@ -4281,7 +4293,7 @@ class TestPlaytestEngine(unittest.TestCase):
         for wname, dur in expected_dur.items():
             self.assertEqual(int(by_name[wname]["durability"]), dur, f"{wname} durability mismatch")
 
-        # 1. Non-trigger weapon template crossed -> hits weapon even if UHMW Wraparound Armor is on front
+        # 1. Non-trigger weapon template crossed -> hits weapon even if UHMW Wraparound Armor / Wedge is on front
         bot = build_robot_state(
             'id,card,location,connections\n'
             '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
@@ -4289,6 +4301,8 @@ class TestPlaytestEngine(unittest.TestCase):
             '3,"UHMW Wraparound Armor","chassis:100.0,20.0,90",\n',
             "b1", "B1", (400.0, 400.0, 0.0),
         )
+        self.assertTrue(bot.components["3"].is_side)
+        self.assertTrue(is_side_component(bot.components["3"]))
         self.assertTrue(is_uhmw_wraparound_armor(bot.components["3"]))
         hit_cids = find_components_along_contact_line(
             robot=bot,
@@ -4297,13 +4311,57 @@ class TestPlaytestEngine(unittest.TestCase):
             octant="Front",
             is_weapon_contact=True,
         )
-        self.assertEqual(hit_cids, ["2"], "Crossed non-trigger weapon template must take priority over front wraparound armor")
+        self.assertEqual(hit_cids, ["2"], "Crossed non-trigger weapon template must take priority over front Side armor")
 
-        # 2. Trigger weapon template crossed during weapon-on-weapon contact -> ignored, falls through to front armor
+        # 1b. End-to-end weapon-on-weapon collision + combat resolution MUST damage defender's weapon, NOT front Side armor/wedge
+        attacker = build_robot_state(
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Horizontal Spinner","chassis:190.0,-10.0,0",\n',
+            "atk", "Attacker", (400.0, 260.0, 180.0),
+        )
+        defender = build_robot_state(
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Horizontal Spinner","chassis:190.0,-10.0,0",\n'
+            '3,"AR500 Wedge","chassis:100.0,20.0,90",\n'
+            '4,"UHMW Wraparound Armor","chassis:180.0,240.0,90",\n',
+            "def", "Defender", (400.0, 400.0, 0.0),
+        )
+        attacker.components["2"].is_active = True
+        attacker.weapon_spin_counters["2"] = 3  # 2*3 + 2 = 8 dmg
+        defender.components["2"].is_active = True
+        defender.weapon_spin_counters["2"] = 1
+
+        traj_atk = [
+            TrajectoryPoint(400.0, 220.0, 180.0, 0.0),
+            TrajectoryPoint(400.0, 260.0, 180.0, 0.5),
+            TrajectoryPoint(400.0, 300.0, 180.0, 1.0),
+        ]
+        traj_def = [TrajectoryPoint(400.0, 400.0, 0.0, 0.0)]
+        col = detect_collision(attacker, traj_atk, defender, traj_def)
+        self.assertIsNotNone(col)
+        self.assertEqual(col.r1_weapon_targets.get("2"), ["2"], "Weapon-on-weapon collision must target defender's weapon")
+        resolve_collision_combat(col, attacker, defender, round_num=1)
+        self.assertTrue(
+            defender.components["2"].is_damaged or defender.components["2"].is_destroyed,
+            "Defender's weapon must take damage on weapon-on-weapon hit",
+        )
+        self.assertFalse(
+            defender.components["3"].is_damaged or defender.components["3"].is_destroyed,
+            "Front AR500 Wedge (Side) must NOT intercept a weapon-on-weapon hit",
+        )
+        self.assertFalse(
+            defender.components["4"].is_damaged or defender.components["4"].is_destroyed,
+            "Back UHMW Wraparound Armor (Side) must NOT take damage from a front hit",
+        )
+
+        # 2. Trigger weapon template crossed during weapon-on-weapon contact -> ignored, falls through to front Side bar
+        # Four-Bar Lifter card is placed at y=30 (behind UHMW's bar at y=20..64), while its Line template protrudes out front
         trig_bot = build_robot_state(
             'id,card,location,connections\n'
             '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
-            '2,"Four-Bar Lifter","chassis:190.0,-10.0,0",\n'
+            '2,"Four-Bar Lifter","chassis:190.0,30.0,0",\n'
             '3,"UHMW Wraparound Armor","chassis:100.0,20.0,90",\n',
             "b2", "B2", (400.0, 400.0, 0.0),
         )
@@ -4320,6 +4378,87 @@ class TestPlaytestEngine(unittest.TestCase):
             ["3"],
             "Trigger weapon template must NOT count for weapon-on-weapon contact assignment",
         )
+
+        # 3. Side extended-bar geometry:
+        #    - Hit on the opposite side of front (away from weapon template) hits the Side bar (armor)
+        #    - Hit on a card physically IN FRONT of the Side bar hits that outer card first
+        #    - Hit on a card at the SAME depth as the Side bar hits both (ambiguous)
+        #    - Hit from the back hits back Side armor, NOT a front Circle weapon
+        side_bot = build_robot_state(
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Vertical Spinner","chassis:190.0,24.0,0",\n'
+            '3,"UHMW Wraparound Armor","chassis:100.0,24.0,90",\n'
+            '4,"Aluminum Plate","chassis:260.0,90.0,90",\n'
+            '5,"UHMW Wraparound Armor","chassis:180.0,236.0,90",\n',
+            "b3", "B3", (400.0, 400.0, 0.0),
+        )
+        # 3a. Hit on front-right (x=+22mm in mini coords -> mx≈290, away from Line template at x=0) hits front UHMW Side bar (3), NOT Aluminum Plate (4) behind it
+        hit_bar_cids = find_components_along_contact_line(
+            robot=side_bot,
+            contact_pt=(422.0, 360.0),
+            robot_x=400.0, robot_y=400.0, robot_theta=0.0,
+            octant="Front-Right",
+            is_weapon_contact=True,
+        )
+        self.assertEqual(hit_bar_cids, ["3"], "Front hit away from weapon template must hit the extended Side bar")
+
+        # 3b. Hit dead-center front crosses Vertical Spinner's Line template -> hits weapon (2)
+        hit_wpn_cids = find_components_along_contact_line(
+            robot=side_bot,
+            contact_pt=(400.0, 350.0),
+            robot_x=400.0, robot_y=400.0, robot_theta=0.0,
+            octant="Front",
+            is_weapon_contact=True,
+        )
+        self.assertEqual(hit_wpn_cids, ["2"], "Front hit crossing Line weapon template must hit the weapon")
+
+        # 3c. Back hit against robot with front Circle weapon + back UHMW hits back UHMW, not front weapon
+        circle_bot = build_robot_state(
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"Horizontal Spinner","chassis:190.0,-10.0,0",\n'
+            '3,"UHMW Wraparound Armor","chassis:180.0,236.0,90",\n',
+            "b4", "B4", (400.0, 400.0, 0.0),
+        )
+        hit_back_cids = find_components_along_contact_line(
+            robot=circle_bot,
+            contact_pt=(400.0, 436.0),
+            robot_x=400.0, robot_y=400.0, robot_theta=0.0,
+            octant="Back",
+            is_weapon_contact=True,
+        )
+        self.assertEqual(hit_back_cids, ["3"], "Back hit must hit back Side armor, not tunnel to front Circle weapon")
+
+        # 3d. Card physically in front of a Side bar is hit first; card at the same depth as Side bar ties (both hit)
+        depth_bot = build_robot_state(
+            'id,card,location,connections\n'
+            '1,"Viper Wedge Chassis","chassis:0,0,0",\n'
+            '2,"UHMW Wraparound Armor","chassis:100.0,50.0,90",\n'
+            '3,"Aluminum Plate","chassis:250.0,24.0,90",\n'
+            '4,"TPU Plate","chassis:250.0,50.0,90",\n',
+            "b5", "B5", (400.0, 400.0, 0.0),
+        )
+        # Hit front-right onto Aluminum Plate (y=24) in front of UHMW bar (y=50) -> hits Aluminum Plate (3) only
+        hit_outer = find_components_along_contact_line(
+            robot=depth_bot,
+            contact_pt=(420.0, 360.0),
+            robot_x=400.0, robot_y=400.0, robot_theta=0.0,
+            octant="Front-Right",
+            is_weapon_contact=True,
+        )
+        self.assertEqual(hit_outer, ["3"], "Card physically in front of Side bar must be hit first")
+
+        # Destroy Aluminum Plate -> now TPU Plate (y=50) and UHMW bar (y=50) are at exact same depth -> both hit
+        depth_bot.components["3"].is_destroyed = True
+        hit_same_depth = find_components_along_contact_line(
+            robot=depth_bot,
+            contact_pt=(420.0, 360.0),
+            robot_x=400.0, robot_y=400.0, robot_theta=0.0,
+            octant="Front-Right",
+            is_weapon_contact=True,
+        )
+        self.assertEqual(set(hit_same_depth), {"2", "4"}, "Cards at the exact same depth as Side bar must both make contact")
 
     def test_forks_always_raise_wedges(self):
         """

@@ -139,6 +139,7 @@ def build_robot_state(
         box = compute_card_box(x, y, rot)
 
         kw = str(cdata.get("keywords", "")).lower()
+        kw_tokens = [k.strip() for k in kw.split(";") if k.strip()]
 
         dur = int(cdata.get("durability", 5))
         absorb = int(cdata.get("absorption", 0))
@@ -168,6 +169,7 @@ def build_robot_state(
             was_used_this_turn=False,
             is_overhead="overhead" in kw,
             is_trigger="trigger" in kw,
+            is_side="side" in kw_tokens,
             template=str(cdata.get("template", "")),
             spin_counters=0,
         )

@@ -326,10 +326,52 @@ def get_component_side(comp: ComponentHealth, chassis_template: str = "Square") 
         return "right" if dx > 0 else "left"
 
 
-def is_uhmw_wraparound_armor(comp: ComponentHealth) -> bool:
+CHASSIS_MAT_BOUNDS: Dict[str, Tuple[float, float, float, float]] = {
+    "Square": (100.0, 24.0, 320.0, 280.0),
+    "Triangle": (30.0, 14.0, 390.0, 295.0),
+    "Wide": (12.0, 65.0, 408.0, 235.0),
+}
+
+
+def is_side_component(comp: ComponentHealth) -> bool:
+    """
+    Returns True if the component has the 'Side' keyword ('this component is
+    considered to extend across the full side it is on'), or legacy wraparound
+    side-redirect text.
+    """
+    if getattr(comp, "is_side", False):
+        return True
+    kw_tokens = [k.strip().lower() for k in (comp.keywords or "").split(";") if k.strip()]
+    if "side" in kw_tokens:
+        return True
     nm = (comp.name or "").lower()
     txt = (comp.text or "").lower().replace("'", "")
     return ("wraparound" in nm and "uhm" in nm) or ("attacks that hit this components side hit this instead" in txt)
+
+
+def is_uhmw_wraparound_armor(comp: ComponentHealth) -> bool:
+    """Backward-compatible alias for is_side_component."""
+    return is_side_component(comp)
+
+
+def get_effective_component_box(
+    comp: ComponentHealth, chassis_template: str = "Square"
+) -> Tuple[float, float, float, float]:
+    """
+    Returns the component's effective bounding box on the A3 chassis mat.
+    Rule (Side): 'this component is considered to extend across the full side it is on'.
+    For a Side component, this yields a bar of the same depth/height as the card
+    extending across the full chassis width (front/back) or length (left/right).
+    """
+    bmin_x, bmin_y, bmax_x, bmax_y = comp.box
+    if not is_side_component(comp):
+        return comp.box
+    tname = (chassis_template or "Square").capitalize()
+    cmin_x, cmin_y, cmax_x, cmax_y = CHASSIS_MAT_BOUNDS.get(tname, CHASSIS_MAT_BOUNDS["Square"])
+    side = get_component_side(comp, chassis_template)
+    if side in ("front", "back"):
+        return (min(cmin_x, bmin_x), bmin_y, max(cmax_x, bmax_x), bmax_y)
+    return (bmin_x, min(cmin_y, bmin_y), bmax_x, max(cmax_y, bmax_y))
 
 
 def find_components_along_contact_line(
@@ -351,7 +393,7 @@ def find_components_along_contact_line(
     Rule: 'Where ambiguous, both components make contact.'
     Rule: 'Similarly if a weapon contacts multiple components at once, each component is damaged...'
     Rule: 'unless inverted this component's attacks skip past components without wedge, fork or drive'
-    Rule: 'UHM wraparound armor should be hit instead of any other component on its side of the robot when that side is hit.'
+    Rule (Side): 'this component is considered to extend across the full side it is on' (a full-side bar at card depth).
     Rule: 'does not get hit by weapons' (e.g. Hammer Saw) - cannot be targeted by incoming weapon attacks.
     """
     if active_cid and active_cid in robot.components and not robot.components[active_cid].is_destroyed:
@@ -369,15 +411,59 @@ def find_components_along_contact_line(
 
     lx, ly = world_to_local_point(contact_pt[0], contact_pt[1], robot_x, robot_y, robot_theta)
     mx, my = local_miniature_to_mat_point(lx, ly, robot.chassis_template)
+    origin_y, scale_x, scale_y = get_mat_to_mini_scales(robot.chassis_template)
 
-    # Inward ray in local miniature coordinates from (lx, ly) towards robot center (0.0, 0.0)
+    # Inward ray in local miniature coordinates from outside through (lx, ly) towards robot center (0.0, 0.0)
     ldx = -lx
     ldy = -ly
     ldist = math.hypot(ldx, ldy)
     lux, luy = (ldx / ldist, ldy / ldist) if ldist > 1e-4 else (0.0, -1.0)
 
+    far_mini = 300.0
+    far_lx = lx - far_mini * lux
+    far_ly = ly - far_mini * luy
+
+    # Equivalent inward ray on the A3 mat from outside through (mx, my) toward (MAT_CENTER_X, origin_y)
+    dx = MAT_CENTER_X - mx
+    dy = origin_y - my
+    dist = math.hypot(dx, dy)
+    ux, uy = (dx / dist, dy / dist) if dist > 1e-4 else (0.0, -1.0)
+
+    far_mat = 1000.0
+    far_mx = mx - far_mat * ux
+    far_my = my - far_mat * uy
+
+    def dist_point_to_box(px: float, py: float, box: Tuple[float, float, float, float]) -> float:
+        clamped_x = max(box[0], min(box[2], px))
+        clamped_y = max(box[1], min(box[3], py))
+        return math.hypot(px - clamped_x, py - clamped_y)
+
+    # Compute effective boxes (Side components extend across their full side at their exact card depth)
+    comp_candidates = active_comps
+    if skip_without_wedge_fork_drive:
+        filtered_comps = [c for c in active_comps if is_wedge_fork_or_drive(c)]
+        if filtered_comps:
+            comp_candidates = filtered_comps
+
+    comp_hits: List[Tuple[float, float, ComponentHealth]] = []
+    for c in comp_candidates:
+        eff_box = get_effective_component_box(c, robot.chassis_template)
+        t_mat = ray_aabb_distance(far_mx, far_my, ux, uy, eff_box)
+        if t_mat is not None and t_mat >= 0.0:
+            mini_box = (
+                (eff_box[0] - MAT_CENTER_X) * scale_x,
+                (eff_box[1] - origin_y) * scale_y,
+                (eff_box[2] - MAT_CENTER_X) * scale_x,
+                (eff_box[3] - origin_y) * scale_y,
+            )
+            t_mini = ray_aabb_distance(far_lx, far_ly, lux, luy, mini_box)
+            if t_mini is None:
+                t_mini = far_mini
+            comp_hits.append((t_mini, t_mat, c))
+
+    min_comp_t_mini = min((item[0] for item in comp_hits), default=None)
+
     # Rule: "When working out what component is hit, if a template is crossed that weapon is the component hit in that contact."
-    # Checked BEFORE side-redirect armor so weapon-on-weapon contacts properly hit the crossed weapon.
     # Rule: "Templates of weapons with Trigger don't count for weapon-on-weapon contact assignment
     # (they are not active due to trigger, so are assumed to be kept out of the way)."
     active_weapons = [
@@ -398,8 +484,8 @@ def find_components_along_contact_line(
         best_t: Optional[float] = None
         for poly in geom.get("polygons", [geom["polygon"]]):
             w_poly_local = [rotate_point_around(p, offset, w_comp.rotation) for p in poly]
-            t_enter = ray_polygon_distance(lx, ly, lux, luy, w_poly_local)
-            if t_enter is not None and t_enter <= ldist + 5.0:
+            t_enter = ray_polygon_distance(far_lx, far_ly, lux, luy, w_poly_local)
+            if t_enter is not None and t_enter <= far_mini + ldist + 5.0:
                 if best_t is None or t_enter < best_t:
                     best_t = t_enter
         if best_t is not None:
@@ -408,71 +494,30 @@ def find_components_along_contact_line(
     if crossed_weapon_templates:
         crossed_weapon_templates.sort(key=lambda item: item[0])
         min_wt = crossed_weapon_templates[0][0]
-        hit_wpn_cids: List[str] = []
-        for t_val, w_comp in crossed_weapon_templates:
-            if abs(t_val - min_wt) <= 1.5:
-                if w_comp.id not in hit_wpn_cids:
-                    hit_wpn_cids.append(w_comp.id)
-        if hit_wpn_cids:
-            return hit_wpn_cids
+        # Weapon template wins if crossed at or before the outermost component along the incoming line
+        if min_comp_t_mini is None or min_wt <= min_comp_t_mini + 1.5:
+            hit_wpn_cids: List[str] = []
+            for t_val, w_comp in crossed_weapon_templates:
+                if abs(t_val - min_wt) <= 1.5:
+                    if w_comp.id not in hit_wpn_cids:
+                        hit_wpn_cids.append(w_comp.id)
+            if hit_wpn_cids:
+                return hit_wpn_cids
 
-    # Rule: UHM wraparound armor should be hit instead of any other component on its side of the robot when that side is hit.
-    if abs(ly) >= abs(lx):
-        contact_side = "back" if ly > 0 else "front"
+    if comp_hits:
+        intersections: List[Tuple[float, ComponentHealth]] = sorted(
+            [(t_mat, c) for _, t_mat, c in comp_hits],
+            key=lambda item: item[0],
+        )
     else:
-        contact_side = "right" if lx > 0 else "left"
-
-    uhmw_armors = [
-        c for c in active_comps
-        if is_uhmw_wraparound_armor(c) and (
-            get_component_side(c, robot.chassis_template) == contact_side or get_component_side(c, robot.chassis_template) in (octant or "").lower()
+        closest_comps = sorted(
+            comp_candidates,
+            key=lambda c: dist_point_to_box(mx, my, get_effective_component_box(c, robot.chassis_template)),
         )
-    ]
-    if uhmw_armors:
-        if len(uhmw_armors) == 1:
-            return [uhmw_armors[0].id]
-        closest_armor = min(
-            uhmw_armors,
-            key=lambda c: math.hypot(
-                mx - max(c.box[0], min(c.box[2], mx)),
-                my - max(c.box[1], min(c.box[3], my))
-            )
-        )
-        return [closest_armor.id]
-
-    # Ray pointing inward toward chassis center on A3 mat
-    tname = (robot.chassis_template or "Square").capitalize()
-    origin_y = 225.0 if tname == "Triangle" else MAT_CENTER_Y
-    dx = MAT_CENTER_X - mx
-    dy = origin_y - my
-    dist = math.hypot(dx, dy)
-    ux, uy = (dx / dist, dy / dist) if dist > 1e-4 else (0.0, -1.0)
-
-    def dist_point_to_box(px: float, py: float, box: Tuple[float, float, float, float]) -> float:
-        clamped_x = max(box[0], min(box[2], px))
-        clamped_y = max(box[1], min(box[3], py))
-        return math.hypot(px - clamped_x, py - clamped_y)
-
-    intersections: List[Tuple[float, ComponentHealth]] = []
-    for c in active_comps:
-        if c.box[0] <= mx <= c.box[2] and c.box[1] <= my <= c.box[3]:
-            intersections.append((0.0, c))
-        else:
-            t_enter = ray_aabb_distance(mx, my, ux, uy, c.box)
-            if t_enter is not None and t_enter >= 0:
-                intersections.append((t_enter, c))
-
-    intersections.sort(key=lambda item: item[0])
-
-    if not intersections:
-        closest_comps = sorted(active_comps, key=lambda c: dist_point_to_box(mx, my, c.box))
-        intersections = [(dist_point_to_box(mx, my, c.box), c) for c in closest_comps]
-
-    # NightWing skip rule
-    if skip_without_wedge_fork_drive:
-        filtered = [item for item in intersections if is_wedge_fork_or_drive(item[1])]
-        if filtered:
-            intersections = filtered
+        intersections = [
+            (dist_point_to_box(mx, my, get_effective_component_box(c, robot.chassis_template)), c)
+            for c in closest_comps
+        ]
 
     if not intersections:
         return [active_comps[0].id]
@@ -566,8 +611,16 @@ def detect_collision(
                 sub_polys = act.get("polygons", [act["polygon"]])
                 w_targets: List[str] = []
                 w_hit = False
+                non_trig_wpn_polys_2 = [
+                    p for wp in parts2["weapon_parts"]
+                    if not wp.get("is_trigger")
+                    for p in wp["polygons"]
+                ]
                 for sub_poly in sub_polys:
-                    intersecting_polys = [polyB for polyB in parts2["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyB)]
+                    hit_wpn_polys = [p for p in non_trig_wpn_polys_2 if polygons_intersect(sub_poly, p)]
+                    intersecting_polys = hit_wpn_polys or [
+                        polyB for polyB in parts2["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyB)
+                    ]
                     if intersecting_polys:
                         w_hit = True
                         wpn_contact_pt = find_polygon_contact_center(sub_poly, intersecting_polys[0])
@@ -595,8 +648,16 @@ def detect_collision(
                 sub_polys = act.get("polygons", [act["polygon"]])
                 w_targets: List[str] = []
                 w_hit = False
+                non_trig_wpn_polys_1 = [
+                    p for wp in parts1["weapon_parts"]
+                    if not wp.get("is_trigger")
+                    for p in wp["polygons"]
+                ]
                 for sub_poly in sub_polys:
-                    intersecting_polys = [polyA for polyA in parts1["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyA)]
+                    hit_wpn_polys = [p for p in non_trig_wpn_polys_1 if polygons_intersect(sub_poly, p)]
+                    intersecting_polys = hit_wpn_polys or [
+                        polyA for polyA in parts1["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyA)
+                    ]
                     if intersecting_polys:
                         w_hit = True
                         wpn_contact_pt = find_polygon_contact_center(sub_poly, intersecting_polys[0])

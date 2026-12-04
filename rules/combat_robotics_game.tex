@@ -253,6 +253,7 @@ Components may have keywords that define specific mechanical rules and interacti
   \keywordbadge{kw_overhead}{Overhead} & This weapon hits a random component along the contact line instead of the outermost. Does not cause a throw. \\
   \keywordbadge{kw_trigger}{Trigger} & If an opposing weapon makes contact, this weapon only attacks if the contact has not been removed by a throw. Its template does not count for weapon-on-weapon contact assignment (assumed kept out of the way when not triggered). \\
   \keywordbadge{kw_throws}{Throws X} & Unless raised, add X to this attack's throw strength. \\
+  \keywordbadge{kw_side}{Side} & This component is considered to extend across the full side it is on. \\
   \bottomrule
 \end{tabularx}
 \end{center}
@@ -921,7 +922,7 @@ If a collision results in a robot being thrown, the thrown robot's remaining act
 
 If the parts of either robot that is touching is the weapon's active area (the marked strike zone on the chassis), then the contact is an \textbf{Active Contact}. Otherwise, it is an \textbf{Inert Contact}.
 
-The first remaining component on the robot along the line corresponding to the contact point is the component hit. When working out what component is hit, if a weapon's active area is crossed, that weapon is the component hit in that contact (before any side-redirect armor). Templates of weapons with the \textit{Trigger} keyword do not count for weapon-on-weapon contact assignment, as they are not active due to trigger and are assumed to be kept out of the way.
+The first remaining component on the robot along the line corresponding to the contact point is the component hit. Components with the \textit{Side} keyword are considered to extend across the full side they are on as a bar of the same height as the card (Figure~\ref{fig:diagram_side_keyword}). When working out what component is hit, if a weapon's active area (weapon template) is crossed first, that weapon is the component hit in that contact rather than any \textit{Side} armor behind it. Templates of weapons with the \textit{Trigger} keyword do not count for weapon-on-weapon contact assignment, as they are not active due to trigger and are assumed to be kept out of the way.
 
 \begin{figure}[H]
   \centering
@@ -1031,7 +1032,129 @@ The first remaining component on the robot along the line corresponding to the c
   \label{fig:diagram_contact_point}
 \end{figure}
 
-\clearpage
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    % Outer Frame (16.2cm wide x 8.25cm high)
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 8.25);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 8.10) {Side Keyword: Extended Full-Side Bar vs.\ Weapon Template Hits};
+
+    % =============================================================
+    % CENTER: ROBOT CHASSIS LAYOUT
+    % =============================================================
+    % Chassis boundary (Square: x in [3.9, 9.9], y in [0.45, 5.05])
+    \draw[fill=boxBg!65, draw=accentBlue, dashed, line width=1.1pt, rounded corners=2pt]
+      (3.90, 0.45) rectangle (9.90, 5.05);
+    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=accentBlue, anchor=south west] at (4.00, 0.52) {Robot Chassis (Front $\uparrow$)};
+
+    % LAYER 1 (UNDERNEATH THE CARD): Extended Side Bar
+    % Exact same visible height as the rotated UHMW card border: y in [3.62, 4.83] (height 1.21cm),
+    % extending across the full width of the chassis: x in [3.90, 9.90]
+    \fill[kw_side!22] (3.90, 3.62) rectangle (9.90, 4.83);
+    \fill[pattern=north east lines, pattern color=kw_side!45] (3.90, 3.62) rectangle (9.90, 4.83);
+    \draw[draw=kw_side, line width=1.15pt] (3.90, 3.62) rectangle (9.90, 4.83);
+
+    % Height dimension bracket on right edge of chassis showing bar = card height
+    \draw[draw=kw_side!85!black, line width=0.7pt, {Bar[width=2mm]}-{Bar[width=2mm]}] (10.08, 3.62) -- (10.08, 4.83);
+    \node[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=kw_side!85!black, align=left, anchor=west] at (10.16, 4.225) {Same height\\as Side card};
+
+    % Label on the open right half of the extended bar
+    \node[fill=white, fill opacity=0.90, text opacity=1, draw=kw_side, line width=0.5pt, rounded corners=1.5pt,
+          font=\fontsize{5.8}{6.8}\selectfont\bfseries, text=kw_side!85!black, align=center, inner sep=2pt]
+      at (8.68, 4.225) {Extended \textit{Side} Bar};
+
+    % LAYER 2 (ON TOP OF THE BAR): Robot Component Cards
+    % Card with Side: UHMW Wraparound Armor rotated 90 deg (visible border matches bar y=[3.62, 4.83] flush!)
+    \node[anchor=center, inner sep=0pt] at (5.05, 4.225) {%
+      \includegraphics[height=2.03cm, angle=90]{../CardImages/UHMW_Wraparound_Armor.png}%
+    };
+
+    % Weapon card: Vertical Spinner upright at front center (x in [6.36, 7.44], y in [2.95, 4.58])
+    \node[anchor=center, inner sep=0pt] at (6.90, 3.76) {%
+      \includegraphics[height=1.63cm]{../CardImages/Vertical_Spinner.png}%
+    };
+
+    % Components behind the Side bar (protected from front hits that miss the weapon template)
+    \node[anchor=center, inner sep=0pt] at (8.70, 2.20) {%
+      \includegraphics[height=1.60cm]{../CardImages/Snap_Wheels.png}%
+    };
+    \node[anchor=center, inner sep=0pt] at (5.05, 2.20) {%
+      \includegraphics[height=1.60cm]{../CardImages/Snap_Wheels.png}%
+    };
+    \node[anchor=center, inner sep=0pt] at (6.90, 1.45) {%
+      \includegraphics[height=1.50cm, angle=90]{../CardImages/Tattu_450_4S.png}%
+    };
+
+    % LAYER 3: Protruding Weapon Template (Line template centered on Vertical Spinner, extending forward outside chassis)
+    \draw[fill=arenaRed!28, draw=arenaRed, line width=1.1pt, rounded corners=1pt]
+      (6.73, 4.58) rectangle (7.07, 6.28);
+    \node[fill=white, draw=arenaRed, line width=0.5pt, rounded corners=1.5pt,
+          font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed, inner sep=1.5pt, anchor=east]
+      at (6.62, 5.55) {Weapon Template};
+
+    % =============================================================
+    % INCOMING ATTACKS FROM OUTSIDE THE ROBOT
+    % =============================================================
+    % ATTACK 1 (RIGHT): Incoming hit from outside hitting the Extended Side Bar -> Armor is hit!
+    \draw[-{Stealth[length=2.8mm]}, line width=2.0pt, draw=kw_side!90!black] (8.70, 6.95) -- (8.70, 4.85);
+    % Dotted blocked line showing hit stops at the bar before reaching Snap Wheels
+    \draw[dotted, line width=1.0pt, draw=gray!70] (8.70, 3.62) -- (8.70, 3.05);
+    \fill[kw_side!90!black] (8.70, 4.83) circle [radius=0.11];
+    \draw[white, line width=0.6pt] (8.70, 4.83) circle [radius=0.11];
+    \node[fill=kw_side, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt, anchor=south]
+      at (8.95, 7.00) {Incoming Attack 1};
+
+    % ATTACK 2 (CENTER): Incoming hit from outside hitting the Weapon Template -> Weapon is hit!
+    \draw[-{Stealth[length=2.8mm]}, line width=2.0pt, draw=arenaRed] (6.90, 6.95) -- (6.90, 6.30);
+    \fill[arenaRed] (6.90, 6.28) circle [radius=0.11];
+    \draw[white, line width=0.6pt] (6.90, 6.28) circle [radius=0.11];
+    \node[fill=arenaRed, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt, anchor=south]
+      at (6.55, 7.00) {Incoming Attack 2};
+
+    % =============================================================
+    % EXPLANATORY CALLOUT BOXES (LEFT & RIGHT)
+    % =============================================================
+    % Left Box 1: Attack 2 hits weapon template
+    \node[draw=arenaRed, fill=arenaRed!7, rounded corners=2.5pt, line width=0.8pt,
+          text width=3.15cm, font=\fontsize{6.3}{7.6}\selectfont, text=textDark, align=left, inner sep=4pt, anchor=north west]
+      (boxWpn) at (0.25, 6.75) {%
+        {\bfseries\color{arenaRed}2. Weapon Template Hit}\\[2pt]
+        Attack crosses the protruding weapon template first $\rightarrow$ \textbf{Vertical Spinner is hit} (NOT intercepted by the \textit{Side} armor).
+      };
+    \draw[-{Stealth[length=1.8mm]}, line width=0.9pt, draw=arenaRed] (boxWpn.east |- 0,6.28) -- (6.75, 6.28);
+
+    % Left Box 2: Card with Side explanation
+    \node[draw=kw_side, fill=kw_side!8, rounded corners=2.5pt, line width=0.8pt,
+          text width=3.15cm, font=\fontsize{6.3}{7.6}\selectfont, text=textDark, align=left, inner sep=4pt, anchor=north west]
+      (boxCard) at (0.25, 4.10) {%
+        {\bfseries\color{kw_side!85!black}Card with \textit{Side} Keyword}\\[2pt]
+        \textbf{UHMW Wraparound Armor} sits on the front-left, but its shaded bar extends across the full front side underneath the card at the same height.
+      };
+    \draw[-{Stealth[length=1.8mm]}, line width=0.9pt, draw=kw_side!85!black] (boxCard.east |- 0,3.85) -- (4.00, 3.85);
+
+    % Right Box 1: Attack 1 hits extended Side bar
+    \node[draw=kw_side, fill=kw_side!8, rounded corners=2.5pt, line width=0.8pt,
+          text width=4.35cm, font=\fontsize{6.3}{7.6}\selectfont, text=textDark, align=left, inner sep=4pt, anchor=north east]
+      (boxBar) at (15.95, 6.75) {%
+        {\bfseries\color{kw_side!85!black}1. Extended \textit{Side} Bar Hit}\\[2pt]
+        Attack misses the weapon template and hits the shaded bar first $\rightarrow$ \textbf{UHMW Wraparound Armor is hit}, protecting the \textit{Snap Wheels} behind it.
+      };
+    \draw[-{Stealth[length=1.8mm]}, line width=0.9pt, draw=kw_side!85!black] (boxBar.west |- 0,5.60) -- (8.82, 5.60);
+
+    % Right Box 2: Depth rule reminder
+    \node[draw=boxBorder, fill=boxBg, rounded corners=2.5pt, line width=0.8pt,
+          text width=4.35cm, font=\fontsize{6.3}{7.6}\selectfont, text=textDark, align=left, inner sep=4pt, anchor=south east]
+      (boxNote) at (15.95, 0.45) {%
+        {\bfseries\color{primaryDark}Key Rule Takeaways:}\\[2pt]
+        $\bullet$ A \textit{Side} card extends across its full side at the card's exact depth.\\[1pt]
+        $\bullet$ Weapon-on-weapon hits on a protruding weapon template hit the \textbf{weapon}, not the \textit{Side} armor.
+      };
+  \end{tikzpicture}%
+  }
+  \caption{How the \textit{Side} Keyword Extends Across a Full Side While Weapon-on-Weapon Hits Strike the Weapon Template}
+  \label{fig:diagram_side_keyword}
+\end{figure}
 
 \subsection{Inert Contact (Pushing Match)}
 
