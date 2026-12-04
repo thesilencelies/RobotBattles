@@ -9,6 +9,13 @@ import random
 import re
 from typing import Any, Collection, Dict, List, Optional, Set, Tuple
 
+from builder.server.data import (
+    A3_HEIGHT_MM,
+    A3_WIDTH_MM,
+    CARD_HEIGHT_MM,
+    CARD_WIDTH_MM,
+)
+
 from .field import (
     ARENA_HEIGHT,
     ARENA_WIDTH,
@@ -401,47 +408,73 @@ def resolve_weapon_wall_contact(
     return logs
 
 
-def simulate_dropping_card(robot: RobotState) -> Optional[str]:
+MAT_DROP_SIGMA_X: float = A3_WIDTH_MM / 4.0
+MAT_DROP_SIGMA_Y: float = A3_HEIGHT_MM / 4.0
+
+
+def _dropped_card_polygon(
+    cx: float,
+    cy: float,
+    angle_deg: float,
+    card_w: float = CARD_WIDTH_MM,
+    card_h: float = CARD_HEIGHT_MM,
+) -> List[Tuple[float, float]]:
+    """Returns the 4 corner vertices of a card centered at (cx, cy) rotated by angle_deg."""
+    rad = math.radians(angle_deg)
+    cos_a = math.cos(rad)
+    sin_a = math.sin(rad)
+    hw = card_w / 2.0
+    hh = card_h / 2.0
+    return [
+        (cx + lx * cos_a - ly * sin_a, cy + lx * sin_a + ly * cos_a)
+        for lx, ly in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))
+    ]
+
+
+def simulate_dropping_card(
+    robot: RobotState,
+    drop_pose: Optional[Tuple[float, float, float]] = None,
+) -> List[str]:
     """
-    Simulates randomly dropping a dice onto the A3 chassis sheet
-    to determine which component takes throw shock.
-    (Rule: 'The component is chosen randomly by dropping a dice onto the robot and seeing which component it lands on.')
+    Simulates flipping a card onto the A3 chassis mat (420 x 297 mm) from at least 30cm above
+    to determine which components take throw shock feedback.
+
+    Rule: 'flip a card onto the mat from at least 30cm above. Drop it again if it doesn't
+    land on the mat. Each component the card touches experiences feedback equal to the
+    throw strength'
+
+    Samples the card's landing position from a normal distribution over both dimensions
+    of the mat clipped to the sides of the mat, rotates the card to a random angle, and
+    returns all non-destroyed component IDs overlapping (or touching) the dropped card.
     """
     active_comps = [c for c in robot.components.values() if not c.is_destroyed]
     if not active_comps:
-        return None
+        return []
 
-    # Drop dice (standard 16mm x 16mm) at random position on the A3 mat (420 x 297 mm)
-    drop_x = random.uniform(80.0, 340.0)
-    drop_y = random.uniform(40.0, 260.0)
-    dice_w, dice_h = 16.0, 16.0
-    drop_box = (drop_x, drop_y, drop_x + dice_w, drop_y + dice_h)
+    if drop_pose is not None:
+        drop_x = max(0.0, min(A3_WIDTH_MM, float(drop_pose[0])))
+        drop_y = max(0.0, min(A3_HEIGHT_MM, float(drop_pose[1])))
+        angle_deg = float(drop_pose[2]) % 360.0
+    else:
+        drop_x = max(0.0, min(A3_WIDTH_MM, random.gauss(A3_WIDTH_MM / 2.0, MAT_DROP_SIGMA_X)))
+        drop_y = max(0.0, min(A3_HEIGHT_MM, random.gauss(A3_HEIGHT_MM / 2.0, MAT_DROP_SIGMA_Y)))
+        angle_deg = random.uniform(0.0, 360.0)
 
-    # Check which placed components overlap the dropped dice
-    hit_ids = []
+    card_poly = _dropped_card_polygon(drop_x, drop_y, angle_deg)
+
+    hit_ids: List[str] = []
     for comp in active_comps:
         b = comp.box
-        overlap = not (
-            b[2] < drop_box[0] or
-            b[0] > drop_box[2] or
-            b[3] < drop_box[1] or
-            b[1] > drop_box[3]
-        )
-        if overlap:
+        comp_poly = [
+            (b[0], b[1]),
+            (b[2], b[1]),
+            (b[2], b[3]),
+            (b[0], b[3]),
+        ]
+        if polygons_intersect(card_poly, comp_poly):
             hit_ids.append(comp.id)
 
-    if hit_ids:
-        return random.choice(hit_ids)
-
-    # If dropped dice missed placed components, pick nearest active component
-    nearest_cid = min(
-        active_comps,
-        key=lambda c: math.hypot(
-            (c.box[0] + c.box[2]) / 2.0 - drop_x,
-            (c.box[1] + c.box[3]) / 2.0 - drop_y
-        )
-    ).id
-    return nearest_cid
+    return hit_ids
 
 
 simulate_dropping_dice = simulate_dropping_card
@@ -1735,18 +1768,34 @@ def _execute_throw(
             message=f"🔄 FLIP! (Remaining throw {excess_throw} > Flip value {eff_flip}) -> {robot.name} is now {'INVERTED' if robot.is_inverted else 'UPRIGHT'}!",
         ))
 
-    # Throw shock feedback: at a randomly chosen component (dropping a card)
+    # Throw shock feedback: flip a card onto the mat; each touched component experiences feedback equal to throw strength
     if throw_dmg > 0:
-        shock_cid = simulate_dropping_card(robot)
-        if shock_cid and shock_cid in robot.components:
-            shock_comp = robot.components[shock_cid]
+        raw_hits = simulate_dropping_card(robot)
+        if isinstance(raw_hits, str):
+            shock_cids = [raw_hits]
+        elif raw_hits:
+            shock_cids = list(raw_hits)
+        else:
+            shock_cids = []
+
+        valid_cids = [cid for cid in shock_cids if cid in robot.components and not robot.components[cid].is_destroyed]
+        if valid_cids:
+            hit_names = ", ".join(f"{robot.components[cid].name} (#{cid})" for cid in valid_cids)
             logs.append(CombatLogEntry(
                 round=round_num, phase="collision",
-                message=f"⚡ Dropping card: throw shock of {throw_dmg} hits {shock_comp.name} (#{shock_comp.id})!",
+                message=f"⚡ Flipping card onto mat: throw shock of {throw_dmg} touches {hit_names}!",
             ))
-            shock_logs = resolve_feedback_propagation(robot, shock_cid, throw_dmg, phase="shock_feedback", steps=steps)
-            for sl in shock_logs:
-                logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Shock Feedback] {sl}"))
+            for shock_cid in valid_cids:
+                if robot.components[shock_cid].is_destroyed:
+                    continue
+                shock_logs = resolve_feedback_propagation(robot, shock_cid, throw_dmg, phase="shock_feedback", steps=steps)
+                for sl in shock_logs:
+                    logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Shock Feedback] {sl}"))
+        else:
+            logs.append(CombatLogEntry(
+                round=round_num, phase="collision",
+                message=f"⚡ Flipping card onto mat: no components touched (throw shock of {throw_dmg} missed).",
+            ))
 
     # Hazard pit knockout check
     if is_in_hazard(robot.pose.x, robot.pose.y):

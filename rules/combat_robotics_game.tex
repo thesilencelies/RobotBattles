@@ -1291,7 +1291,7 @@ Similarly if a weapon contacts multiple components at once, each component is da
 \begin{tabularx}{\textwidth}{l X}
   \textbf{Contact Type} & \textbf{Resolution Mechanism} \\
   \midrule
-  \textbf{Active Contact} & Weapon strikes component $\rightarrow$ Deals weapon damage \inlineIcon{\resourceW} to outermost component contacted $\rightarrow$ Base throw strength equals weapon damage \inlineIcon{\resourceW} minus absorption of hit component (minimum 0), or 0 against an upright wedge, plus bonuses to throw strength (attacks with 0 base throw after absorption/wedge still throw if total throw strength $> 0$) $\rightarrow$ Weapons take feedback equal to half combined attack strength $\rightarrow$ Thrown distance in grid squares is lower of die roll or throw strength $\rightarrow$ Thrown robot orientation determined by d6 roll ($45^\circ$/$90^\circ$/$180^\circ$/None) $\rightarrow$ Throw damage equals throw strength. If robots remain in contact, proceed with inertial contact. \\
+  \textbf{Active Contact} & Weapon strikes component $\rightarrow$ Deals weapon damage \inlineIcon{\resourceW} to outermost component contacted $\rightarrow$ Base throw strength equals weapon damage \inlineIcon{\resourceW} minus absorption of hit component (minimum 0), or 0 against an upright wedge, plus bonuses to throw strength (attacks with 0 base throw after absorption/wedge still throw if total throw strength $> 0$) $\rightarrow$ Weapons take feedback equal to half combined attack strength $\rightarrow$ Thrown distance in grid squares is lower of die roll or throw strength $\rightarrow$ Thrown robot orientation determined by d6 roll ($45^\circ$/$90^\circ$/$180^\circ$/None) $\rightarrow$ Flip a card onto the mat; each component touched experiences feedback equal to throw strength. If robots remain in contact, proceed with inertial contact. \\
   \addlinespace[3pt]
   \textbf{Inert Contact} & Moving robot pushes stationary robot along remaining steps of current Action Card while the stationary robot maintains its orientation $\rightarrow$ Static robot pushed back until not overlapping $\rightarrow$ Pushed into wall halts at perimeter while pushing robot is deflected back one space $\rightarrow$ Robots conclude movement adjacent on the grid. \\
 \end{tabularx}
@@ -1316,10 +1316,9 @@ Forks always raise wedges. Otherwise, when both robots would be raised in the sa
 A robot that is thrown is moved a distance in grid squares equal to the lower of a die roll (d6) or the throw strength away from the contact point along the center-to-center line. \textbf{If a robot is thrown, its remaining action cards for the round do not happen.}
 Robot orientation after a throw is decided by rolling a d6 on the random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or no rotation).
 If the throw strength minus the thrown distance is greater than the flip value of the chassis, the robot is \textbf{inverted} (lower rolled distances represent high-arching vertical throws rather than horizontal displacement).
-After the throw, the thrown robot takes throw damage at a randomly chosen component equal to the throw strength.
+After the throw, flip a card onto the mat from at least 30cm above. Drop it again if it doesn't land on the mat. Each component the card touches experiences feedback equal to the throw strength.
 If the robot is pushed or thrown into a marked \textbf{Hazard Wall}, it is \textbf{immediately knocked out}.
 If an active weapon touches a wall, any spin counters it has are removed.
-The component is chosen randomly by dropping a die onto the robot and seeing which component it lands on (try again if it bounces off altogether).
 
 \begin{figure}[H]
   \centering
@@ -1505,7 +1504,7 @@ to each component that supplies it, shared equally if there are multiple compone
 \begin{itemize}[leftmargin=*, itemsep=1.5pt, topsep=1pt, parsep=0pt]
   \item \textbf{Direct Weapon Damage \inlineIcon{\resourceW}:} Weapon damage \inlineIcon{\resourceW} applies only to the single outermost component hit; excess damage does not penetrate inwards (throw shock covers internals).
   \item \textbf{Damage Conditions:} A component is \textbf{Damaged} if it takes damage equal to or greater than its durability, and \textbf{Destroyed} if it takes damage equal to or greater than twice its durability. Absorption on destruction is equal to its durability. Absorption reduces base throw strength received during attacks (applied before bonuses to throw strength; upright wedges reduce base throw to 0).
-  \item \textbf{Throw Distance \& Damage:} Thrown distance in grid squares is the lower of a die roll (d6) or the throw strength. Thrown robot orientation is determined by the d6 random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or none). Throw damage is always equal to the throw strength.
+  \item \textbf{Throw Distance \& Shock:} Thrown distance in grid squares is the lower of a die roll (d6) or the throw strength. Thrown robot orientation is determined by the d6 random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or none). Flip a card onto the mat from at least 30cm above (drop it again if it doesn't land on the mat); each component the card touches experiences feedback equal to the throw strength.
   \item \textbf{Ending Positions:} Robots conclude in their adjacent positions where movement ends.
   \item \textbf{Wall Collisions:} Driving into a wall stops the robot. When a robot would occupy any tile past a wall (say due to rotating) it is pushed into the arena until all of it is inside the arena. If a robot would be pushed into a wall, it stops at the wall and the pushing robot is deflected back one space instead. If an active weapon touches a wall, all spin counters are removed.
   \item \textbf{Feedback Backward Propagation:} Reverse flow from component back into power/pressure suppliers, distributed equally (rounding up).

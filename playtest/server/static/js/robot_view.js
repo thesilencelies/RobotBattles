@@ -842,7 +842,7 @@ export class RobotViewRenderer {
         phaseClass = "feedback-phase";
         badgeClass = "phase-feedback";
         phaseTitle = step.phase === "push_stall" ? "Drive Stall" : "Recoil Feedback";
-      } else if (step.phase === "throw_shock") {
+      } else if (step.phase === "throw_shock" || step.phase === "shock_feedback") {
         phaseClass = "shock-phase";
         badgeClass = "phase-shock";
         phaseTitle = "Throw Shock";
@@ -926,7 +926,7 @@ export class RobotViewRenderer {
       const fromNode = step.from_cid ? svg.querySelector(`.layout-card-node[data-cid="${step.from_cid}"]`) : null;
 
       const isFeedback = step.phase === "recoil_feedback" || step.phase === "push_stall" || step.phase === "feedback";
-      const isShock = step.phase === "throw_shock";
+      const isShock = step.phase === "throw_shock" || step.phase === "shock_feedback";
       const pulseClass = isFeedback ? "pulse-feedback-node" : "pulse-damage-node";
       const beamColor = isFeedback ? "#38bdf8" : isShock ? "#f59e0b" : "#ef4444";
 

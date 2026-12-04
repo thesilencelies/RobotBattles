@@ -2279,20 +2279,117 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertTrue(any("Feedback passed to supplier Supplier 1 (#sup1): 2" in msg for msg in logs))
         self.assertTrue(any("Feedback passed to supplier Supplier 2 (#sup2): 2" in msg for msg in logs))
 
-    def test_dropping_dice_shock_selection(self):
+    def test_flipping_card_shock_selection_and_multi_component_feedback(self):
         """
-        Rule: 'The component is chosen randomly by dropping a dice onto the robot and seeing which component it lands on.'
+        Rule: 'flip a card onto the mat from at least 30cm above. Drop it again if it
+        doesn't land on the mat. Each component the card touches experiences feedback
+        equal to the throw strength'
+        Simulator: normal distribution over both dimensions of the mat clipped to the
+        sides of the mat, computing overlaps from that position at a random rotation.
         """
-        from playtest.engine.combat import simulate_dropping_card, simulate_dropping_dice
+        from unittest.mock import patch
+        from builder.server.data import A3_HEIGHT_MM, A3_WIDTH_MM, CARD_HEIGHT_MM, CARD_WIDTH_MM
+        from playtest.engine.combat import _execute_throw, simulate_dropping_card
         from playtest.engine.match import create_match
 
         csv_text = read_saved_robot("Vyper_Spinner.csv")
         match = create_match(csv_text, "Vyper_flipper", "Player")
         bot = match.player_robot
 
-        hit_cid = simulate_dropping_dice(bot)
-        self.assertIsNotNone(hit_cid)
-        self.assertIn(hit_cid, bot.components)
+        # 1. Statistical smoke test on real robot: returns list of valid non-destroyed component IDs,
+        #    can hit 0, 1, or multiple components across drops
+        seen_counts = set()
+        for _ in range(200):
+            hits = simulate_dropping_card(bot)
+            self.assertIsInstance(hits, list)
+            for cid in hits:
+                self.assertIn(cid, bot.components)
+                self.assertFalse(bot.components[cid].is_destroyed)
+            seen_counts.add(len(hits))
+        self.assertTrue(any(c >= 2 for c in seen_counts), f"Expected multi-component hits, saw {seen_counts}")
+
+        # 2. Controlled layout: test exact overlap, rotation sensitivity, clipping, and empty-mat miss
+        c_center = ComponentHealth(
+            id="c_center", name="Center Comp", card_type="component",
+            max_durability=5, current_durability=5, absorption=0,
+            requirements="", outputs="", keywords="", text="",
+            x=188.0, y=116.5, rotation=0, box=(188.0, 116.5, 232.0, 180.5), is_active=True,
+        )
+        # Placed 30mm to the right of center (x in [235, 279], y in [116.5, 180.5]):
+        # A card centered at (210, 148.5) has half-width 22mm at 0 deg (reaches x=232 -> misses c_right)
+        # and half-height 32mm at 90 deg (reaches x=242 -> touches c_right!).
+        c_right = ComponentHealth(
+            id="c_right", name="Right Comp", card_type="component",
+            max_durability=5, current_durability=5, absorption=0,
+            requirements="", outputs="", keywords="", text="",
+            x=235.0, y=116.5, rotation=0, box=(235.0, 116.5, 279.0, 180.5), is_active=True,
+        )
+        # Placed at left mat edge (x in [0, 44], y in [0, 64]) to verify clipping to mat sides
+        c_edge = ComponentHealth(
+            id="c_edge", name="Edge Comp", card_type="component",
+            max_durability=5, current_durability=5, absorption=0,
+            requirements="", outputs="", keywords="", text="",
+            x=0.0, y=0.0, rotation=0, box=(0.0, 0.0, CARD_WIDTH_MM, CARD_HEIGHT_MM), is_active=True,
+        )
+        c_dead = ComponentHealth(
+            id="c_dead", name="Destroyed Comp", card_type="component",
+            max_durability=5, current_durability=0, absorption=0,
+            requirements="", outputs="", keywords="", text="",
+            x=188.0, y=116.5, rotation=0, box=(188.0, 116.5, 232.0, 180.5), is_active=False, is_destroyed=True,
+        )
+        bot.components = {
+            "c_center": c_center,
+            "c_right": c_right,
+            "c_edge": c_edge,
+            "c_dead": c_dead,
+        }
+        bot.supply_graph = {}
+        bot.reverse_supply = {}
+
+        # Rotation 0 deg at (210, 148.5): hits c_center only (ignores destroyed c_dead, misses c_right)
+        hits_0 = simulate_dropping_card(bot, drop_pose=(210.0, 148.5, 0.0))
+        self.assertEqual(set(hits_0), {"c_center"})
+
+        # Rotation 90 deg at (210, 148.5): card extends 32mm horizontally -> touches BOTH c_center and c_right
+        hits_90 = simulate_dropping_card(bot, drop_pose=(210.0, 148.5, 90.0))
+        self.assertEqual(set(hits_90), {"c_center", "c_right"})
+
+        # Empty corner of mat (400, 280): touches 0 components
+        hits_miss = simulate_dropping_card(bot, drop_pose=(400.0, 280.0, 0.0))
+        self.assertEqual(hits_miss, [])
+
+        # Out-of-bounds normal draw (-500, -500) is clipped to (0, 0), hitting c_edge
+        with patch("random.gauss", side_effect=[-500.0, -500.0]), patch("random.uniform", return_value=0.0):
+            hits_clipped = simulate_dropping_card(bot)
+        self.assertEqual(set(hits_clipped), {"c_edge"})
+
+        # Out-of-bounds positive draw (9999, 9999) is clipped to (A3_WIDTH_MM, A3_HEIGHT_MM) -> misses all
+        with patch("random.gauss", side_effect=[9999.0, 9999.0]), patch("random.uniform", return_value=0.0):
+            hits_clipped_max = simulate_dropping_card(bot)
+        self.assertEqual(hits_clipped_max, [])
+
+        # 3. Full throw execution: each touched component experiences feedback equal to throw strength
+        logs = []
+        steps = []
+        with patch("playtest.engine.combat.simulate_dropping_card", return_value=["c_center", "c_right"]):
+            _execute_throw(bot, throw_str=5, contact_point=(0.0, 0.0), round_num=1, logs=logs, steps=steps)
+
+        self.assertTrue(c_center.is_damaged, "c_center should be damaged by throw shock feedback 5")
+        self.assertTrue(c_right.is_damaged, "c_right should be damaged by throw shock feedback 5")
+        self.assertFalse(c_edge.is_damaged, "Untouched c_edge should remain undamaged")
+        shock_steps = [s for s in steps if s.phase == "shock_feedback"]
+        self.assertEqual({s.target_cid for s in shock_steps}, {"c_center", "c_right"})
+        self.assertTrue(all(s.amount == 5 for s in shock_steps))
+
+        # 4. Throw landing on empty mat space deals no shock feedback
+        c_edge.is_damaged = False
+        c_edge.current_durability = 5
+        logs_miss = []
+        steps_miss = []
+        with patch("playtest.engine.combat.simulate_dropping_card", return_value=[]):
+            _execute_throw(bot, throw_str=5, contact_point=(0.0, 0.0), round_num=2, logs=logs_miss, steps=steps_miss)
+        self.assertEqual([s for s in steps_miss if s.phase == "shock_feedback"], [])
+        self.assertTrue(any("no components touched" in e.message for e in logs_miss))
 
     def test_automata_weapons_down_consider_max_spin(self):
         """
@@ -2974,7 +3071,7 @@ class TestPlaytestEngine(unittest.TestCase):
             r2_weapon_targets={},
         )
 
-        with patch("playtest.engine.combat.simulate_dropping_card", return_value=None):
+        with patch("playtest.engine.combat.simulate_dropping_card", return_value=[]):
             logs = resolve_collision_combat(col, p_bot, a_bot, round_num=1)
 
         # 1. Target 1 took 5 dmg (from w1): 5 - (5 - 1) = 1 dur remaining
@@ -3038,7 +3135,7 @@ class TestPlaytestEngine(unittest.TestCase):
             r2_weapon_targets={},
         )
 
-        with patch("playtest.engine.combat.simulate_dropping_card", return_value=None):
+        with patch("playtest.engine.combat.simulate_dropping_card", return_value=[]):
             logs = resolve_collision_combat(col, p_bot, a_bot, round_num=1)
 
         # Both components take damage 6
@@ -4273,7 +4370,7 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertEqual(by_name["Crushing Claw"].get("outputs", "").strip(), "WWWWWW")
         self.assertEqual(by_name["Bloodsport Bar"].get("outputs", "").strip(), "2XWW")
         self.assertIn("Spin up (3)", by_name["Vertical Spinner"].get("keywords", ""))
-        self.assertIn("Throws (3)", by_name["Scarab Drum"].get("keywords", ""))
+        self.assertIn("Throws (2)", by_name["Scarab Drum"].get("keywords", ""))
 
         # Verify vert (+2) vs non-vert/overhead durabilities
         expected_dur = {
@@ -4555,14 +4652,14 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertEqual(int(by_name["Steel Wedge"]["absorption"]), 1)
         self.assertEqual(int(by_name["AR500 Wedge"]["absorption"]), 1)
         self.assertEqual(int(by_name["Four-Bar Lifter"]["weight"]), 6)
-        self.assertEqual(int(by_name["Lifter Claw"]["weight"]), 4)
+        self.assertEqual(int(by_name["Lifter Claw"]["weight"]), 3)
         self.assertEqual((by_name["Four-Bar Lifter"].get("outputs") or "").strip(), "")
         self.assertIn("Throws (5)", by_name["Four-Bar Lifter"].get("keywords", ""))
         self.assertIn("Throws (2)", by_name["Vertical Spinner"].get("keywords", ""))
         self.assertIn("Throws (2)", by_name["Single Tooth Disc"].get("keywords", ""))
         self.assertIn("Throws (X)", by_name["Beater Bar"].get("keywords", ""))
         self.assertIn("Throws (2)", by_name["Cronos Scythe"].get("keywords", ""))
-        self.assertIn("Throws (3)", by_name["Scarab Drum"].get("keywords", ""))
+        self.assertIn("Throws (2)", by_name["Scarab Drum"].get("keywords", ""))
         for wname in ("Vertical Spinner", "Single Tooth Disc", "Beater Bar", "Cronos Scythe", "Four-Bar Lifter", "Scarab Drum"):
             self.assertNotIn("throw strength", (by_name[wname].get("text") or "").lower())
 
