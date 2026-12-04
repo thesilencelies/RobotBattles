@@ -627,10 +627,11 @@ class TestPlaytestEngine(unittest.TestCase):
         p_bot.is_raised = True
 
         # Non-bonus 6W weapon hits the wedge: wedge reduces base throw to 0,
-        # and because p_bot is RAISED (+2) and attacks with 0 base throw still throw, p_bot is thrown with strength 2 (not 8)!
+        # and raised no longer adds +2 bonus throw strength -> p_bot is NOT thrown!
         auto_weapon = [c for c in a_bot.components.values() if c.card_type == "weapon"][0]
         auto_weapon.is_wedge = False
         auto_weapon.outputs = "6W"
+        auto_weapon.keywords = ""
         auto_weapon.text = ""
         a_bot.weapon_spin_counters[auto_weapon.id] = 4
 
@@ -648,7 +649,7 @@ class TestPlaytestEngine(unittest.TestCase):
         )
         logs = resolve_collision_combat(col, p_bot, a_bot, 1)
         self.assertTrue(any("base throw reduced to 0" in entry.message for entry in logs))
-        self.assertTrue(any("throw strength is now 2" in entry.message for entry in logs))
+        self.assertFalse(any("is THROWN" in entry.message for entry in logs))
 
     def test_wedge_does_not_work_when_inverted(self):
         """Tests that wedges do not reduce base throw to 0 while inverted unless the component is invertible."""
@@ -2151,7 +2152,7 @@ class TestPlaytestEngine(unittest.TestCase):
         """
         Rule: Raised does not halve drive or reduce base attack throw strength.
         Flip strength is NOT changed when raised.
-        A raised robot receives +2 throw strength after active non-overhead contact.
+        A raised robot does NOT receive +2 bonus throw strength on active contact.
         """
         from playtest.engine.combat import resolve_collision_combat, refresh_robot_drive_and_power
         from playtest.engine.types import CollisionEvent
@@ -2211,7 +2212,7 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertFalse(any("reduced by 2" in entry.message for entry in logs_raised))
         self.assertTrue(any("Strength 6" in entry.message for entry in logs_raised))
 
-        # Rule: Raised increases throw strength received by +2
+        # Rule: Raised does NOT add +2 bonus throw strength received (remains base 6)
         p_bot.is_raised = False
         a_bot.is_raised = True
         a_bot.is_inverted = False
@@ -2220,26 +2221,26 @@ class TestPlaytestEngine(unittest.TestCase):
             c.is_destroyed = False
             c.current_durability = c.max_durability
             c.absorption = 0
-            c.is_wedge = False  # direct hit to non-wedge target for base 6 + 2 = 8
+            c.is_wedge = False  # direct hit to non-wedge target -> base 6 only (no +2 raised bonus)
         wpn.is_active = True
         p_bot.weapon_spin_counters[wpn.id] = 3
         wpn.was_used_this_turn = False
         logs_recv = resolve_collision_combat(col, p_bot, a_bot, round_num=3)
-        self.assertTrue(any("+2 throw strength after active contact (throw strength is now 8)" in entry.message for entry in logs_recv))
+        self.assertTrue(any("Strength 6" in entry.message for entry in logs_recv))
+        self.assertFalse(any("+2 throw strength" in entry.message for entry in logs_recv))
 
-        # Rule: Attacks with 0 base throw after absorption STILL throw (Raised +2 gives throw strength 2!)
+        # Rule: With 0 base throw after absorption and no Throws (X) bonus, raised defender is NOT thrown
         a_bot.is_raised = True
         for c in a_bot.components.values():
             c.is_damaged = False
             c.is_destroyed = False
             c.current_durability = c.max_durability
-            c.absorption = 10  # 10 >= 6 attack -> base_throw = 0, then Raised +2 -> throw strength 2
+            c.absorption = 10  # 10 >= 6 attack -> base_throw = 0, no +2 raised bonus -> no throw
         wpn.is_active = True
         p_bot.weapon_spin_counters[wpn.id] = 3
         wpn.was_used_this_turn = False
         logs_zero = resolve_collision_combat(col, p_bot, a_bot, round_num=4)
-        self.assertTrue(any("+2 throw strength after active contact (throw strength is now 2)" in entry.message for entry in logs_zero))
-        self.assertTrue(any("is THROWN" in entry.message for entry in logs_zero))
+        self.assertFalse(any("is THROWN" in entry.message for entry in logs_zero))
 
     def test_feedback_propagation_rounding_up(self):
         """
@@ -4404,7 +4405,7 @@ class TestPlaytestEngine(unittest.TestCase):
         3. When hitting an intact upright wedge without winning the ground game, the attacker is raised,
            so Throws (X) does NOT apply (0 base + 0 bonus -> no throw!).
         4. When NOT raised (e.g. winning wedge-vs-wedge ground game or hitting a non-wedge), Throws (X)
-           DOES apply (Four-Bar Lifter throws with 6 + 2 raised = 8, or 6 vs unraised; Scarab Drum throws with 3 + 2 = 5).
+           DOES apply (Four-Bar Lifter throws with Strength 5; Scarab Drum throws with Strength 6 vs non-wedge).
         """
         from unittest.mock import patch
         from builder.server.data import load_all_cards
@@ -4414,8 +4415,10 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertEqual(int(by_name["Titanium Wedge"]["absorption"]), 0)
         self.assertEqual(int(by_name["Steel Wedge"]["absorption"]), 1)
         self.assertEqual(int(by_name["AR500 Wedge"]["absorption"]), 1)
+        self.assertEqual(int(by_name["Four-Bar Lifter"]["weight"]), 6)
+        self.assertEqual(int(by_name["Lifter Claw"]["weight"]), 4)
         self.assertEqual((by_name["Four-Bar Lifter"].get("outputs") or "").strip(), "")
-        self.assertIn("Throws (6)", by_name["Four-Bar Lifter"].get("keywords", ""))
+        self.assertIn("Throws (5)", by_name["Four-Bar Lifter"].get("keywords", ""))
         self.assertIn("Throws (2)", by_name["Vertical Spinner"].get("keywords", ""))
         self.assertIn("Throws (2)", by_name["Single Tooth Disc"].get("keywords", ""))
         self.assertIn("Throws (X)", by_name["Beater Bar"].get("keywords", ""))
@@ -4443,17 +4446,17 @@ class TestPlaytestEngine(unittest.TestCase):
             r1_active_hit=True, r2_active_hit=False,
         )
 
-        # Case 1: Attacker has no wedge/forks -> AR500 Wedge raises attacker -> Throws (6) suppressed -> no throw!
+        # Case 1: Attacker has no wedge/forks -> AR500 Wedge raises attacker -> Throws (5) suppressed -> no throw!
         lifter.is_wedge = False
         logs_raised_atk = resolve_collision_combat(col, p_bot, a_bot, round_num=1)
         self.assertTrue(p_bot.is_raised)
         self.assertTrue(any("dealing 0 dmg" in e.message for e in logs_raised_atk))
-        self.assertTrue(any("Throws (6) bonus does not apply" in e.message for e in logs_raised_atk))
+        self.assertTrue(any("Throws (5) bonus does not apply" in e.message for e in logs_raised_atk))
         self.assertFalse(any("is THROWN" in e.message for e in logs_raised_atk))
         self.assertFalse(any("Recoil Feedback" in e.message for e in logs_raised_atk))
 
         # Case 2: Four-Bar Lifter keeps its Wedge and wins wedge-vs-wedge ground game (die_roll=5 raises defender)
-        # -> attacker is NOT raised, defender IS raised -> base 0 + Throws (6) + Raised (+2) = Strength 8!
+        # -> attacker is NOT raised, defender IS raised (no +2 raised bonus) -> base 0 + Throws (5) = Strength 5!
         p_bot.is_raised = False
         a_bot.is_raised = False
         lifter.is_wedge = True
@@ -4462,7 +4465,7 @@ class TestPlaytestEngine(unittest.TestCase):
             logs_won_gg = resolve_collision_combat(col, p_bot, a_bot, round_num=2)
         self.assertFalse(p_bot.is_raised)
         self.assertTrue(a_bot.is_raised)
-        self.assertTrue(any("Strength 8" in e.message for e in logs_won_gg))
+        self.assertTrue(any("Strength 5" in e.message for e in logs_won_gg))
 
         # Case 3: Scarab Drum (3 dmg, Throws (3)) hitting intact upright AR500 Wedge without winning ground game
         # -> AR500 Wedge raises attacker -> base 0 + Throws (3) suppressed -> no throw!

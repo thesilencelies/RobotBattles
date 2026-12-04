@@ -391,16 +391,12 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("11", "High Grip Tires", 240.0, 170.0, 0),
             CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
             CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
-            CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
+            CardPlacement("14", "TPU Plate", 180.0, 240.0, 90),
         ]
     ))
 
     # 15. Mantis_45 (Control - Lifter Claw) [Square: wt 2] — NEW
-    # Lifter Claw: wt 2, req PPP (3P), Forks;Self-right, "Deals no damage. Always inverts."
-    # Powered by 20kg Metal Gear Servo (wt 4, 3E->4P) — with 1P spare to ALSO power a backup Self righting arm? Or just Lifter Claw!
-    # 2 + 2(LifterClaw,3P) + 4(20kgServo,3E->4P) + 5(T450,8E) + 4(G300,6E) = 17 [14E]
-    # Drive: 2x22mm(6, 6E->4S) + 2xSnap(2, 1S) + 2xHighGrip(4, 3S) = 12 -> 5L/5R!
-    # Subtotal = 29 -> 16 left: 2xAR500 Wedge(12) + UHMW(3) + TPU(1) = 45!
+    # Lifter Claw: wt 4, req PPP (3P), Forks;Self-right, "Deals no damage. Always inverts."
     blueprints.append(RobotBlueprint(
         name="Mantis_45",
         chassis_name="Viper Wedge Chassis",
@@ -421,7 +417,7 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("11", "Snap Wheels", 240.0, 170.0, 0),
             CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
             CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
-            CardPlacement("14", "UHMW Wraparound Armor", 180.0, 240.0, 90),
+            CardPlacement("14", "TPU Plate", 180.0, 240.0, 90),
             CardPlacement("15", "TPU Plate", 180.0, 180.0, 90),
         ]
     ))
@@ -801,22 +797,19 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("13", "Titanium Horns", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
-            CardPlacement("16", "UHMW Wraparound Armor", 180.0, 240.0, 90),
+            CardPlacement("16", "TPU Plate", 180.0, 240.0, 90),
             CardPlacement("17", "TPU Plate", 90.0, 140.0, 0),
         ]
     ))
 
     # 30. Scorpion_50 (Control - Lifter Claw) [Square: wt 2] — NEW
-    # Lifter Claw (wt 2, 3P, Always inverts, Forks;Self-right) + 20kg Metal Gear Servo (wt 4, 3E->4P)
-    # 2 + 2(LifterClaw,3P) + 4(20kgServo,3E->4P) + 6(G1000,10E) + 4(G300,6E) = 18 [16E]
-    # Drive: 2xD2830(10, 10E->6S) + 2xHighGrip(4, 3S) + 2xT81(6, 3S inv) = 20 -> 7L/7R (3L/3R inv)! [13E <= 16E]
-    # Subtotal = 38 -> 12 left: 2xSteelWedge(10) + AluminumPlate(2) = 50!
+    # Lifter Claw (wt 4, 3P, Always inverts, Forks;Self-right) + 20kg Metal Gear Servo (wt 4, 3E->4P)
     blueprints.append(RobotBlueprint(
         name="Scorpion_50",
         chassis_name="Viper Wedge Chassis",
         weight_limit=50,
         style="Control/Grappler",
-        objectives="High-speed 7L/7R control specialist using Lifter Claw to guarantee opponent inversions behind heavy steel wedges.",
+        objectives="High-speed 7L/7R control specialist using Lifter Claw to guarantee opponent inversions behind wedge and titanium horns.",
         automata_style="Grapple & Grind",
         placements=[
             CardPlacement("2", "Lifter Claw", 190.0, -10.0, 0),
@@ -830,7 +823,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
             CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
+            CardPlacement("13", "Titanium Horns", 260.0, 20.0, 90),
+            CardPlacement("14", "TPU Plate", 180.0, 180.0, 90),
         ]
     ))
 
@@ -1209,21 +1203,17 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
             CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
             CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
-            CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
-            CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
+            CardPlacement("14", "TPU Plate", 180.0, 180.0, 90),
         ]
     ))
 
     # 44. Hydra_55 (Control - Lifter Claw) [Square: wt 2]
-    # 2 + 2(LifterClaw,3P) + 4(20kgServo,3E->4P) + 6(G1000) + 4(G300) = 18 [16E]
-    # Drive: 2xD2830(10, 10E) + 2xHG(4) + 2xT81(6) = 20 -> 7L/7R (3L/3R inv)! [13E <= 16E]
-    # Subtotal = 38 -> 17 left: 2xAR500Wedge(12) + TitaniumTopPlate(3) + AluminumPlate(2) = 55!
     blueprints.append(RobotBlueprint(
         name="Hydra_55",
         chassis_name="Viper Wedge Chassis",
         weight_limit=55,
         style="Control/Grappler",
-        objectives="Fortified 7L/7R Lifter Claw inverter wrapped in dual AR500 wedges and a titanium overhead lid to shut down Hammer Saws and Crushers.",
+        objectives="Fortified 7L/7R Lifter Claw inverter wrapped in dual titanium wedges and a titanium overhead lid to shut down Hammer Saws and Crushers.",
         automata_style="Flipper Pin",
         placements=[
             CardPlacement("2", "Lifter Claw", 190.0, -10.0, 0),
@@ -1236,8 +1226,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Titanium Top Plate", 180.0, 180.0, 90),
         ]
     ))
@@ -1614,8 +1604,8 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("9", "Banebots T81 Heavy Wheels", 240.0, 170.0, 0),
             CardPlacement("10", "High Grip Tires", 110.0, 70.0, 90),
             CardPlacement("11", "High Grip Tires", 250.0, 70.0, 90),
-            CardPlacement("12", "Steel Wedge", 100.0, 20.0, 90),
-            CardPlacement("13", "Steel Wedge", 260.0, 20.0, 90),
+            CardPlacement("12", "Titanium Wedge", 100.0, 20.0, 90),
+            CardPlacement("13", "Titanium Wedge", 260.0, 20.0, 90),
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "Titanium Top Plate", 90.0, 140.0, 0),
@@ -1623,14 +1613,12 @@ def get_blueprints() -> List[RobotBlueprint]:
     ))
 
     # 58. Manticore_60 (Control - Lifter Claw) [Square: wt 2]
-    # 2 + 2(LifterClaw,3P) + 4(20kgServo,3E) + 6(G1000) + 4(G300) + 10(2xD2830) + 4(2xHG) + 6(2xT81) + 2(MicroServo) + 1(SR) = 41 [14E <= 16E]
-    # 19 left: 2xAR500Wedge(12) + TitaniumTopPlate(3) + UHMW(3) + TPU(1) = 60!
     blueprints.append(RobotBlueprint(
         name="Manticore_60",
         chassis_name="Viper Wedge Chassis",
         weight_limit=60,
         style="Control/Grappler",
-        objectives="60kg 7L/7R Lifter Claw control fortress pairing dual AR500 wedges, titanium lid, wraparound armor, and redundant servo self-righting.",
+        objectives="60kg 7L/7R Lifter Claw control fortress pairing dual titanium wedges, titanium lid, and redundant servo self-righting.",
         automata_style="Flipper Pin",
         placements=[
             CardPlacement("2", "Lifter Claw", 190.0, -10.0, 0),
@@ -1648,7 +1636,7 @@ def get_blueprints() -> List[RobotBlueprint]:
             CardPlacement("14", "Micro Servo", 180.0, 170.0, 90),
             CardPlacement("15", "Self righting arm", 180.0, 210.0, 90),
             CardPlacement("16", "Titanium Top Plate", 90.0, 140.0, 0),
-            CardPlacement("17", "UHMW Wraparound Armor", 180.0, 240.0, 90),
+            CardPlacement("17", "TPU Plate", 180.0, 240.0, 90),
             CardPlacement("18", "TPU Plate", 270.0, 140.0, 0),
         ]
     ))

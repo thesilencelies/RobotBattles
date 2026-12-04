@@ -57,7 +57,7 @@ export class RobotViewRenderer {
       statusBadges.push(`<span class="badge badge-success">⬆️ UPRIGHT</span>`);
     }
     if (robot.is_raised) {
-      statusBadges.push(`<span class="badge badge-purple">🔱 RAISED (+2 Throw)</span>`);
+      statusBadges.push(`<span class="badge badge-purple">🔱 RAISED</span>`);
     }
     if (robot.grabbed_by) {
       statusBadges.push(`<span class="badge badge-danger" style="background:#e11d48;color:#fff;">🗜️ GRABBED</span>`);

@@ -1139,7 +1139,7 @@ Inert contact occurs when non-weapon chassis surfaces make contact (or weapons c
 When weapons collide with an opponent:
 \begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
   \item All weapons involved in the contact are assumed to hit, and they deal weapon damage \inlineIcon{\resourceW} according to their damage level to the single outermost component contacted (damage does not penetrate inwards), unless a weapon has \textbf{Overhead} (which hits a random component along the contact line instead of the outermost and causes no throw) or \textbf{Trigger} (which only attacks if the contact has not been removed by a throw).
-  \item Then both robots are thrown away from the contact. Base throw strength is equal to weapon damage \inlineIcon{\resourceW} minus the absorption of the hit component (minimum 0), or 0 if hitting an upright wedge. Any bonuses to throw strength (such as \textbf{Throws X} or \textbf{Raised}) are then added on top; attacks whose base throw is reduced to 0 by absorption or a wedge still throw if their total throw strength is greater than 0.
+  \item Then both robots are thrown away from the contact. Base throw strength is equal to weapon damage \inlineIcon{\resourceW} minus the absorption of the hit component (minimum 0), or 0 if hitting an upright wedge. Any bonuses to throw strength (such as \textbf{Throws X}) are then added on top; attacks whose base throw is reduced to 0 by absorption or a wedge still throw if their total throw strength is greater than 0.
   \item Thrown distance is the roll of a six-sided die or the throw strength, whichever is lower (measured in grid squares away from contact).
   \item \textbf{Random Rotation After a Throw:} Thrown robot orientation is determined by rolling a six-sided die (d6):
   \begin{center}
@@ -1176,7 +1176,7 @@ Similarly if a weapon contacts multiple components at once, each component is da
 
 \subsection{The Ground Game}
 
-Wedges and forks can both inflict the raised status on opponents when they hit. A robot is only raised for the action it makes contact; while a robot is raised, any time it would push another robot instead it is moved back from the contact. When a raised robot receives an active non-overhead attack, the throw strength is increased by 2 (even if base throw after absorption or a wedge was 0; \textbf{inert pushing still does not trigger a throw}).
+Wedges and forks can both inflict the raised status on opponents when they hit. A robot is only raised for the action it makes contact; while a robot is raised, any time it would push another robot instead it is moved back from the contact, and its \textbf{Throws X} bonuses do not apply.
 
 Forks always raise wedges. Otherwise, when both robots would be raised in the same contact (wedge vs.\ wedge or forks vs.\ forks), randomly choose one by rolling a dice: that one is raised and the other isn't.
 
@@ -1295,7 +1295,7 @@ to each component that supplies it, shared equally if there are multiple compone
 
 \begin{description}[leftmargin=!, labelwidth=2.5cm, font=\bfseries\color{primaryDark}]
   \item[Inverted:] While a robot is inverted, weapons, drive \inlineIcon{\resourceM}, and component abilities (such as wedges and forks) without the \textit{invertible} keyword don't work. If an inverted robot would be inverted again, it becomes the right way up.
-  \item[Raised:] Inflicted by wedges or forks during contact. A robot is only raised for the action it makes contact. While a robot is raised, any time it would push another robot instead it is moved back from the contact. It receives an additional throw strength of 2 after active contact.
+  \item[Raised:] Inflicted by wedges or forks during contact. A robot is only raised for the action it makes contact. While a robot is raised, any time it would push another robot instead it is moved back from the contact, and its \textbf{Throws X} bonuses do not apply.
 \end{description}
 
 \begin{figure}[H]
