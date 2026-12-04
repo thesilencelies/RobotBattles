@@ -1,0 +1,20 @@
+{
+  "ref_a": "HEAD",
+  "ref_b": "HEAD",
+  "label_a": "HEAD (Baseline)",
+  "label_b": "[FW] F(Four-Bar Lifter Throws (6\u21925)) + W(Lifters Weight +2 (4\u21926, 2\u21924))",
+  "description": "2^4 Lifter Balance Factorial \u2014 Variant FW: F(Four-Bar Lifter Throws (6\u21925)); W(Lifters Weight +2 (4\u21926, 2\u21924))",
+  "factors": [
+    "F",
+    "W"
+  ],
+  "card_overrides": {
+    "Four-Bar Lifter": {
+      "Keywords": "Trigger;Self-right;Reset;Wedge;Throws (5)",
+      "Weight": "6"
+    },
+    "Lifter Claw": {
+      "Weight": "4"
+    }
+  }
+}

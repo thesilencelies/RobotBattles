@@ -1,0 +1,18 @@
+{
+  "ref_a": "HEAD",
+  "ref_b": "HEAD",
+  "label_a": "HEAD (Baseline)",
+  "label_b": "[W] W(Lifters Weight +2 (4\u21926, 2\u21924))",
+  "description": "2^4 Lifter Balance Factorial \u2014 Variant W: W(Lifters Weight +2 (4\u21926, 2\u21924))",
+  "factors": [
+    "W"
+  ],
+  "card_overrides": {
+    "Four-Bar Lifter": {
+      "Weight": "6"
+    },
+    "Lifter Claw": {
+      "Weight": "4"
+    }
+  }
+}

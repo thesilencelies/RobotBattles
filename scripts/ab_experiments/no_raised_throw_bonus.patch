@@ -1,0 +1,68 @@
+diff --git a/playtest/engine/combat.py b/playtest/engine/combat.py
+index b345fec..afab602 100644
+--- a/playtest/engine/combat.py
++++ b/playtest/engine/combat.py
+@@ -2024,28 +2024,7 @@ def resolve_collision_combat(
+                     for fl in fb_logs:
+                         logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Recoil Feedback] {fl}"))
+ 
+-        # Ground Game rule: A raised robot receives an additional throw strength of 2 after any active
+-        # non-overhead weapon attack — even if base throw was reduced to 0 by absorption or a wedge.
+-        r1_has_throw_attack = any(
+-            wid in r1.components and not r1.components[wid].is_overhead
+-            for wid, _, _ in r1_atk_results
+-        )
+-        r2_has_throw_attack = any(
+-            wid in r2.components and not r2.components[wid].is_overhead
+-            for wid, _, _ in r2_atk_results
+-        )
+-        if r1.is_raised and (throw_str_1 > 0 or r2_has_throw_attack):
+-            throw_str_1 += 2
+-            logs.append(CombatLogEntry(
+-                round=round_num, phase="collision",
+-                message=f"🔱 {r1.name} is RAISED: receives +2 throw strength after active contact (throw strength is now {throw_str_1})!",
+-            ))
+-        if r2.is_raised and (throw_str_2 > 0 or r1_has_throw_attack):
+-            throw_str_2 += 2
+-            logs.append(CombatLogEntry(
+-                round=round_num, phase="collision",
+-                message=f"🔱 {r2.name} is RAISED: receives +2 throw strength after active contact (throw strength is now {throw_str_2})!",
+-            ))
++        # Experiment R: Raised robots do NOT receive +2 bonus throw strength on active contact.
+ 
+         # Execute throws away from contact point
+         _execute_throw(r1, throw_str_1, col.contact_point, round_num, logs, steps, hit_octant=col.robot1_octant)
+@@ -2082,16 +2061,6 @@ def resolve_collision_combat(
+                     r1_trig_results.append((wid, atk_def, thr_def))
+                 total_trig_atk = sum(a for _, a, _ in r1_trig_results)
+                 thr2_def = max([t for _, _, t in r1_trig_results], default=0)
+-                r1_trig_throw_attack = any(
+-                    wid in r1.components and not r1.components[wid].is_overhead
+-                    for wid, _, _ in r1_trig_results
+-                )
+-                if r2.is_raised and (thr2_def > 0 or r1_trig_throw_attack):
+-                    thr2_def += 2
+-                    logs.append(CombatLogEntry(
+-                        round=round_num, phase="collision",
+-                        message=f"🔱 {r2.name} is RAISED: receives +2 throw strength after trigger attack (throw strength is now {thr2_def})!",
+-                    ))
+                 if total_trig_atk > 0:
+                     fb = total_trig_atk // 2
+                     for wid, _, _ in r1_trig_results:
+@@ -2126,16 +2095,6 @@ def resolve_collision_combat(
+                     r2_trig_results.append((wid, atk_def, thr_def))
+                 total_trig_atk = sum(a for _, a, _ in r2_trig_results)
+                 thr1_def = max([t for _, _, t in r2_trig_results], default=0)
+-                r2_trig_throw_attack = any(
+-                    wid in r2.components and not r2.components[wid].is_overhead
+-                    for wid, _, _ in r2_trig_results
+-                )
+-                if r1.is_raised and (thr1_def > 0 or r2_trig_throw_attack):
+-                    thr1_def += 2
+-                    logs.append(CombatLogEntry(
+-                        round=round_num, phase="collision",
+-                        message=f"🔱 {r1.name} is RAISED: receives +2 throw strength after trigger attack (throw strength is now {thr1_def})!",
+-                    ))
+                 if total_trig_atk > 0:
+                     fb = total_trig_atk // 2
+                     for wid, _, _ in r2_trig_results:

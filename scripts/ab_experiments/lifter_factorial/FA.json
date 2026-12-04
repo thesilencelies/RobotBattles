@@ -1,0 +1,88 @@
+{
+  "ref_a": "HEAD",
+  "ref_b": "HEAD",
+  "label_a": "HEAD (Baseline)",
+  "label_b": "[FA] F(Four-Bar Lifter Throws (6\u21925)) + A(Non-Armor/Weapon Absorption +1)",
+  "description": "2^4 Lifter Balance Factorial \u2014 Variant FA: F(Four-Bar Lifter Throws (6\u21925)); A(Non-Armor/Weapon Absorption +1)",
+  "factors": [
+    "F",
+    "A"
+  ],
+  "card_overrides": {
+    "Four-Bar Lifter": {
+      "Keywords": "Trigger;Self-right;Reset;Wedge;Throws (5)"
+    },
+    "Galaxy 120": {
+      "Absorption": "1"
+    },
+    "Galaxy 300 3S": {
+      "Absorption": "1"
+    },
+    "Galaxy 1000 3S": {
+      "Absorption": "1"
+    },
+    "Tattu 450 4S": {
+      "Absorption": "1"
+    },
+    "Power Switch Protector": {
+      "Absorption": "5"
+    },
+    "Wires": {
+      "Absorption": "1"
+    },
+    "Heavy Gauge Wire": {
+      "Absorption": "3"
+    },
+    "Simple ESC": {
+      "Absorption": "4"
+    },
+    "Brushless Motor": {
+      "Absorption": "2"
+    },
+    "N20 Spark Gearmotor": {
+      "Absorption": "3"
+    },
+    "22mm Beetle Gearmotor": {
+      "Absorption": "3"
+    },
+    "D2830 Weapon Motor": {
+      "Absorption": "4"
+    },
+    "Repeat 2207 Hubmotor": {
+      "Absorption": "3"
+    },
+    "Micro Servo": {
+      "Absorption": "3"
+    },
+    "15kg Analog Servo": {
+      "Absorption": "3"
+    },
+    "20kg Metal Gear Servo": {
+      "Absorption": "3"
+    },
+    "25kg High Voltage Servo": {
+      "Absorption": "4"
+    },
+    "Snap Wheels": {
+      "Absorption": "3"
+    },
+    "Banebots Compliant Wheels": {
+      "Absorption": "4"
+    },
+    "Banebots T81 Heavy Wheels": {
+      "Absorption": "3"
+    },
+    "High Grip Tires": {
+      "Absorption": "2"
+    },
+    "Belt": {
+      "Absorption": "3"
+    },
+    "Timing Pulley": {
+      "Absorption": "3"
+    },
+    "Self righting arm": {
+      "Absorption": "1"
+    }
+  }
+}

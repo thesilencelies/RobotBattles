@@ -1,0 +1,12 @@
+{
+  "ref_a": "HEAD",
+  "ref_b": "HEAD",
+  "label_a": "HEAD (Baseline)",
+  "label_b": "[R] R(No Raised +2 Throw Bonus)",
+  "description": "2^4 Lifter Balance Factorial \u2014 Variant R: R(No Raised +2 Throw Bonus)",
+  "factors": [
+    "R"
+  ],
+  "card_overrides": {},
+  "patch_file": "scripts/ab_experiments/no_raised_throw_bonus.patch"
+}
