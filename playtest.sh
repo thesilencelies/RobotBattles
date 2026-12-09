@@ -1,9 +1,9 @@
 #!/bin/sh
 # One-tap launcher for the Robot Battles Playtest App.
 #
-# Termux:  symlink this into ~/.shortcuts/ and add the Termux:Widget
-#          to the home screen -- tapping it starts the server and opens the
-#          browser at http://127.0.0.1:8002/.
+# Termux:  copy this into ~/.shortcuts/ (and/or ~/.termux/widget/dynamic_shortcuts/)
+#          and chmod +x it -- tapping it starts the server and opens the
+#          browser at http://127.0.0.1:8002/. Works copied, symlinked, or in-repo.
 # Desktop: sh playtest.sh
 #
 # Deliberately POSIX sh with no shebang dependencies beyond /bin/sh.
@@ -42,6 +42,30 @@ if [ -L "$SELF" ]; then
 fi
 
 HERE=$(CDPATH= cd -P -- "$(dirname -- "$SELF")" && pwd -P)
+
+find_root() {
+    for cand in "$1" "$2" "$HOME/combatRoboticsGame" "$HOME/RobotBattles"; do
+        if [ -n "$cand" ] && [ -f "$cand/weight_tradeoffs.sh" ] && [ -f "$cand/playtest/server/__main__.py" ]; then
+            (CDPATH= cd -P -- "$cand" && pwd -P)
+            return 0
+        fi
+    done
+    for cand in "$HOME"/* "$HOME"/*/*; do
+        case "$cand" in "$HOME/storage" | "$HOME/storage/"*) continue ;; esac
+        if [ -f "$cand/weight_tradeoffs.sh" ] && [ -f "$cand/playtest/server/__main__.py" ]; then
+            (CDPATH= cd -P -- "$cand" && pwd -P)
+            return 0
+        fi
+    done
+    return 1
+}
+
+HERE=$(find_root "$HERE" "${ROBOT_BATTLES_DIR:-}" || true)
+if [ -z "$HERE" ]; then
+    echo "Could not locate the RobotBattles repository. Set ROBOT_BATTLES_DIR=/path/to/RobotBattles" >&2
+    exit 1
+fi
+
 PORT="${PLAYTEST_PORT:-8002}"
 URL="http://127.0.0.1:${PORT}/"
 
