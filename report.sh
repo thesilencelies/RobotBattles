@@ -1,7 +1,7 @@
 #!/bin/sh
 # One-tap launcher for the Robot Battles Evolution & Matchup Report.
 #
-# Termux:  copy or symlink this into ~/.shortcuts/ and add the Termux:Widget
+# Termux:  symlink this into ~/.shortcuts/ and add the Termux:Widget
 #          to the home screen -- tapping it starts the server and opens the
 #          browser at http://127.0.0.1:8003/.
 # Desktop: sh report.sh
@@ -9,15 +9,41 @@
 # Deliberately POSIX sh with no shebang dependencies beyond /bin/sh.
 set -eu
 
-HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-PORT="${REPORT_PORT:-8003}"
-URL="http://127.0.0.1:${PORT}/robot_evolution_report.html"
-
 PY=$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)
 if [ -z "$PY" ]; then
     echo "No python found. On Termux: pkg install python" >&2
     exit 1
 fi
+
+SELF=$0
+case "$SELF" in
+    */*) ;;
+    *)
+        if [ ! -e "$SELF" ] && [ ! -L "$SELF" ]; then
+            SELF=$(command -v -- "$SELF" 2>/dev/null || printf '%s' "$SELF")
+        fi
+        ;;
+esac
+depth=0
+while [ -L "$SELF" ] && [ "$depth" -lt 40 ]; do
+    depth=$((depth + 1))
+    DIR=$(CDPATH= cd -P -- "$(dirname -- "$SELF")" && pwd -P)
+    BASE=$(basename -- "$SELF")
+    TARGET=$(readlink "$DIR/$BASE" 2>/dev/null || true)
+    [ -n "$TARGET" ] || break
+    case "$TARGET" in
+        /*) SELF=$TARGET ;;
+        *)  SELF="$DIR/$TARGET" ;;
+    esac
+done
+if [ -L "$SELF" ]; then
+    RESOLVED=$("$PY" -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$SELF" 2>/dev/null || true)
+    [ -n "$RESOLVED" ] && SELF=$RESOLVED
+fi
+
+HERE=$(CDPATH= cd -P -- "$(dirname -- "$SELF")" && pwd -P)
+PORT="${REPORT_PORT:-8003}"
+URL="http://127.0.0.1:${PORT}/robot_evolution_report.html"
 
 REPORT_FILE="$HERE/scripts/output/robot_evolution_report.html"
 if [ ! -f "$REPORT_FILE" ]; then
@@ -84,4 +110,4 @@ PROBE
 ) &
 
 cd "$HERE/scripts/output"
-exec "$PY" -m http.server "$PORT"
+exec "$PY" -m http.server "$PORT" "$@"

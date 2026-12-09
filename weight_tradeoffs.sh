@@ -1,7 +1,7 @@
 #!/bin/sh
 # One-tap launcher for the Robot Battles Weight Tradeoff Analysis tool.
 #
-# Termux:  copy or symlink this into ~/.shortcuts/ and add the Termux:Widget
+# Termux:  symlink this into ~/.shortcuts/ and add the Termux:Widget
 #          to the home screen -- tapping it starts the server and opens the
 #          browser at http://127.0.0.1:8002/weight_tradeoffs.html.
 # Desktop: sh weight_tradeoffs.sh
@@ -9,20 +9,46 @@
 # Deliberately POSIX sh with no shebang dependencies beyond /bin/sh.
 set -eu
 
-HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-PORT="${TRADEOFFS_PORT:-8002}"
-URL="http://127.0.0.1:${PORT}/weight_tradeoffs.html"
-
 PY=$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)
 if [ -z "$PY" ]; then
     echo "No python found. On Termux: pkg install python" >&2
     exit 1
 fi
 
+SELF=$0
+case "$SELF" in
+    */*) ;;
+    *)
+        if [ ! -e "$SELF" ] && [ ! -L "$SELF" ]; then
+            SELF=$(command -v -- "$SELF" 2>/dev/null || printf '%s' "$SELF")
+        fi
+        ;;
+esac
+depth=0
+while [ -L "$SELF" ] && [ "$depth" -lt 40 ]; do
+    depth=$((depth + 1))
+    DIR=$(CDPATH= cd -P -- "$(dirname -- "$SELF")" && pwd -P)
+    BASE=$(basename -- "$SELF")
+    TARGET=$(readlink "$DIR/$BASE" 2>/dev/null || true)
+    [ -n "$TARGET" ] || break
+    case "$TARGET" in
+        /*) SELF=$TARGET ;;
+        *)  SELF="$DIR/$TARGET" ;;
+    esac
+done
+if [ -L "$SELF" ]; then
+    RESOLVED=$("$PY" -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$SELF" 2>/dev/null || true)
+    [ -n "$RESOLVED" ] && SELF=$RESOLVED
+fi
+
+HERE=$(CDPATH= cd -P -- "$(dirname -- "$SELF")" && pwd -P)
+PORT="${TRADEOFFS_PORT:-8002}"
+URL="http://127.0.0.1:${PORT}/weight_tradeoffs.html"
+
 cd "$HERE"
 
 # Ensure reports and static plots are generated
-"$PY" scripts/analyze_weight_tradeoffs.py
+PYTHONPATH="${HERE}${PYTHONPATH:+:$PYTHONPATH}" "$PY" scripts/analyze_weight_tradeoffs.py
 
 # Android wake lock if on Termux
 if command -v termux-wake-lock >/dev/null 2>&1; then
@@ -58,4 +84,4 @@ PROBE
     echo "Server did not come up on port $PORT; open $URL by hand." >&2
 ) &
 
-exec "$PY" scripts/analyze_weight_tradeoffs.py --serve --port "$PORT"
+PYTHONPATH="${HERE}${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" scripts/analyze_weight_tradeoffs.py --serve --port "$PORT" "$@"
