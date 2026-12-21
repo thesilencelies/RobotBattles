@@ -118,13 +118,13 @@
             </filter>
           </defs>
 
-          <!-- A3 Sheet Background Layer -->
+          <!-- Sheet Background Layer (A3 420x297 for Square/Triangle; Half-A2 594x210 for Wide) -->
           <g id="layer-sheet">
             <rect id="sheet-bg" x="0" y="0" width="420" height="297" fill="#0c1017" stroke="#1e293b" stroke-width="1.2"/>
             <rect id="sheet-grid" x="0" y="0" width="420" height="297" fill="url(#ui-grid-50)"/>
             <!-- Center Crosshairs -->
-            <line x1="210" y1="20" x2="210" y2="280" stroke="#00e5ff" stroke-width="0.3" stroke-dasharray="3,3" opacity="0.3"/>
-            <line x1="20" y1="148.5" x2="400" y2="148.5" stroke="#00e5ff" stroke-width="0.3" stroke-dasharray="3,3" opacity="0.3"/>
+            <line id="sheet-cross-v" x1="210" y1="20" x2="210" y2="280" stroke="#00e5ff" stroke-width="0.3" stroke-dasharray="3,3" opacity="0.3"/>
+            <line id="sheet-cross-h" x1="20" y1="150" x2="400" y2="150" stroke="#00e5ff" stroke-width="0.3" stroke-dasharray="3,3" opacity="0.3"/>
           </g>
 
           <!-- Arena Board-Unit Grid Layer -->

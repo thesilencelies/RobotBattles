@@ -120,12 +120,14 @@ class TestAutomataSheets(unittest.TestCase):
                 f"Bot {csv_file.stem} had {overlaps} overlapping card pairs after layout resolution!",
             )
 
-            # Verify bounds fit on A3 landscape (420mm x 297mm)
+            # Verify bounds fit on each chassis template's mat (A3 420x297 or Half-A2 594x210 for Wide)
+            from playtest.engine.field import get_mat_sheet_size
+            sheet_w, sheet_h = get_mat_sheet_size(b_info["chassis"].get("template", "Square"))
             for b in boxes:
                 self.assertGreaterEqual(b["cx"] - b["w"] / 2.0, 0.0)
-                self.assertLessEqual(b["cx"] + b["w"] / 2.0, 420.0)
+                self.assertLessEqual(b["cx"] + b["w"] / 2.0, sheet_w)
                 self.assertGreaterEqual(b["cy"] - b["h"] / 2.0, 0.0)
-                self.assertLessEqual(b["cy"] + b["h"] / 2.0, 297.0)
+                self.assertLessEqual(b["cy"] + b["h"] / 2.0, sheet_h)
 
     def test_connection_lines_generated(self):
         """Verifies connected pairs are strictly supply links and styled as continuous thick lines."""

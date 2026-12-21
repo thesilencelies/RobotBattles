@@ -1,4 +1,9 @@
-"""A3 Chassis Sheet Generator (SVG, printable HTML, TikZ/PDF, and PNG)."""
+"""Proportional Chassis Sheet Generator (SVG, printable HTML, TikZ/PDF, and PNG).
+
+Triangle and Square mats use A3 landscape (420mm x 297mm).
+Wide mats use Half-A2 (594mm x 210mm, equivalent to 2x A4 landscape).
+All mats share an exact isotropic scale of 1 arena board unit = 140mm.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +14,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from playtest.engine.field import get_mat_board_grid
+from playtest.engine.field import get_mat_board_grid, get_mat_sheet_spec
 from .data import (
     A3_HEIGHT_MM,
     A3_WIDTH_MM,
@@ -41,8 +46,10 @@ def tex_escape(s: Any) -> str:
 
 
 def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
-    """Generates an SVG string for an A3 landscape sheet (420mm x 297mm).
+    """Generates an SVG string sized proportionally to the chassis template.
 
+    - Square & Triangle: A3 landscape (420mm x 297mm)
+    - Wide: Half-A2 (594mm x 210mm, 2x A4 landscape)
     Uses a clean engineering grid background and card-design-coherent styling
     matching the automata sheets.
     """
@@ -55,32 +62,21 @@ def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
     text = (chassis.get("text") or "").strip()
     pic_url = chassis.get("picture_url") or (f"/{chassis.get('picture')}" if chassis.get("picture") else "")
 
+    spec = get_mat_sheet_spec(tpl_name)
+    sheet_w = float(spec["sheet_w"])
+    sheet_h = float(spec["sheet_h"])
+    origin_x = float(spec["origin_x"])
+    origin_y = float(spec["origin_y"])
+    paper_label = str(spec["paper_label"])
+    is_wide = tpl_name.lower() == "wide"
+
     geom = CHASSIS_TEMPLATES.get(tpl_name, CHASSIS_TEMPLATES["Square"])
     points = geom.get("points", [])
     pts_str = " ".join(f"{p[0]},{p[1]}" for p in points)
-    p0 = points[0] if points else [100.0, 24.0]
+    p0 = points[0] if points else [81.2, 21.2]
 
-    # Keyword badges for SVG
-    kw_svg = ""
-    if keywords:
-        badges = []
-        kw_list = [k.strip() for k in keywords.split(";") if k.strip()]
-        for idx, kw in enumerate(kw_list):
-            kw_x = 4 + (idx * 22)
-            badges.append(
-                f'<rect x="{kw_x}" y="0" width="20" height="5.5" rx="1.5" fill="#1565c0"/>'
-                f'<text x="{kw_x + 10}" y="4" fill="#ffffff" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">{kw}</text>'
-            )
-        kw_svg = f'<g transform="translate(0, 52)">{"".join(badges)}</g>'
-
-    text_svg = ""
-    if text:
-        text_svg = f'<text x="4" y="61" fill="#334155" font-family="sans-serif" font-size="2.8">{text}</text>'
-
-    plate_h = 66 if (keywords or text) else 54
-
-    # Arena board-unit grid projected onto this A3 mat
-    board_grid = get_mat_board_grid(tpl_name, sheet_w=A3_WIDTH_MM, sheet_h=A3_HEIGHT_MM)
+    # Arena board-unit grid projected isotropically (1.0u = 140mm) onto this mat
+    board_grid = get_mat_board_grid(tpl_name, sheet_w=sheet_w, sheet_h=sheet_h)
     board_grid_svg_parts: List[str] = ['  <g class="board-unit-grid">']
     for tile in board_grid["occupied_tiles"]:
         board_grid_svg_parts.append(
@@ -89,22 +85,22 @@ def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
         )
     for mx in board_grid["minor_x"]:
         board_grid_svg_parts.append(
-            f'    <line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="{A3_HEIGHT_MM}" '
+            f'    <line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="{sheet_h}" '
             f'stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>'
         )
     for my in board_grid["minor_y"]:
         board_grid_svg_parts.append(
-            f'    <line x1="0" y1="{my:.2f}" x2="{A3_WIDTH_MM}" y2="{my:.2f}" '
+            f'    <line x1="0" y1="{my:.2f}" x2="{sheet_w}" y2="{my:.2f}" '
             f'stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>'
         )
     for mx in board_grid["major_x"]:
         board_grid_svg_parts.append(
-            f'    <line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="{A3_HEIGHT_MM}" '
+            f'    <line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="{sheet_h}" '
             f'stroke="#475569" stroke-width="0.95" opacity="0.75"/>'
         )
     for my in board_grid["major_y"]:
         board_grid_svg_parts.append(
-            f'    <line x1="0" y1="{my:.2f}" x2="{A3_WIDTH_MM}" y2="{my:.2f}" '
+            f'    <line x1="0" y1="{my:.2f}" x2="{sheet_w}" y2="{my:.2f}" '
             f'stroke="#475569" stroke-width="0.95" opacity="0.75"/>'
         )
     # Intersection dots at board-unit corners
@@ -116,7 +112,98 @@ def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
     board_grid_svg_parts.append("  </g>")
     board_grid_svg = "\n".join(board_grid_svg_parts)
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {A3_WIDTH_MM} {A3_HEIGHT_MM}" width="{A3_WIDTH_MM}mm" height="{A3_HEIGHT_MM}mm" class="a3-sheet-svg">
+    # Chassis boundary label placement (cleanly inside each template outline)
+    if tpl_name == "Square":
+        lbl_x, lbl_y, lbl_anchor = 334.8, 27.5, "end"
+    elif tpl_name == "Triangle":
+        lbl_x, lbl_y, lbl_anchor = 402.0, 175.5, "end"
+    elif tpl_name == "Wide":
+        lbl_x, lbl_y, lbl_anchor = 561.8, 77.5, "end"
+    else:
+        lbl_x, lbl_y, lbl_anchor = p0[0] + 3.0, p0[1] + 6.0, "start"
+
+    # Info plate layout: compact horizontal plate above boundary for Wide, vertical corner plate for A3 mats
+    if is_wide:
+        kw_svg = ""
+        if keywords:
+            badges = []
+            kw_list = [k.strip() for k in keywords.split(";") if k.strip()]
+            for idx, kw in enumerate(kw_list):
+                kw_x = 4 + (idx * 22)
+                badges.append(
+                    f'<rect x="{kw_x}" y="0" width="20" height="5.5" rx="1.5" fill="#1565c0"/>'
+                    f'<text x="{kw_x + 10}" y="4" fill="#ffffff" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">{kw}</text>'
+                )
+            kw_svg = f'<g transform="translate(0, 31)">{"".join(badges)}</g>'
+        text_svg = (
+            f'<text x="4" y="42" fill="#334155" font-family="sans-serif" font-size="2.8">{text}</text>'
+            if text else ""
+        )
+        plate_svg = f"""  <g class="chassis-corner-plate" transform="translate(12, 8)">
+    <rect x="0" y="0" width="136" height="48" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+    <text x="4" y="8" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="5.0" font-weight="bold">{name}</text>
+    <text x="4" y="13" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="3.3">Template: {tpl_name} (4x1)</text>
+    <g transform="translate(4, 16.5)">
+      <rect x="0" y="0" width="84" height="11" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="14" y="4" fill="#64748b" font-family="sans-serif" font-size="2.5" font-weight="bold" text-anchor="middle">WEIGHT</text>
+      <text x="14" y="9" fill="#0f172a" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">{weight}</text>
+      <line x1="28" y1="1.5" x2="28" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="42" y="4" fill="#64748b" font-family="sans-serif" font-size="2.5" font-weight="bold" text-anchor="middle">COST</text>
+      <text x="42" y="9" fill="#008014" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">${cost}</text>
+      <line x1="56" y1="1.5" x2="56" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="70" y="4" fill="#64748b" font-family="sans-serif" font-size="2.5" font-weight="bold" text-anchor="middle">FLIP STR</text>
+      <text x="70" y="9" fill="#b91c1c" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">{flip}</text>
+    </g>
+    {f'<image href="{pic_url}" x="92" y="6" width="40" height="36" preserveAspectRatio="xMidYMid meet"/>' if pic_url else ''}
+    {kw_svg}
+    {text_svg}
+  </g>"""
+    else:
+        plate_w = 72 if tpl_name == "Square" else 88
+        plate_x = 6 if tpl_name == "Square" else 12
+        inner_w = plate_w - 8
+        kw_svg = ""
+        if keywords:
+            badges = []
+            kw_list = [k.strip() for k in keywords.split(";") if k.strip()]
+            for idx, kw in enumerate(kw_list):
+                kw_x = 4 + (idx * 22)
+                badges.append(
+                    f'<rect x="{kw_x}" y="0" width="20" height="5.5" rx="1.5" fill="#1565c0"/>'
+                    f'<text x="{kw_x + 10}" y="4" fill="#ffffff" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">{kw}</text>'
+                )
+            kw_svg = f'<g transform="translate(0, 52)">{"".join(badges)}</g>'
+        text_svg = ""
+        if text:
+            text_svg = f'<text x="4" y="61" fill="#334155" font-family="sans-serif" font-size="2.8">{text}</text>'
+        plate_h = 66 if (keywords or text) else 54
+        c1 = inner_w / 6.0
+        c2 = inner_w / 2.0
+        c3 = inner_w * 5.0 / 6.0
+        d1 = inner_w / 3.0
+        d2 = inner_w * 2.0 / 3.0
+        plate_svg = f"""  <g class="chassis-corner-plate" transform="translate({plate_x}, 10)">
+    <rect x="0" y="0" width="{plate_w}" height="{plate_h}" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+    <text x="{plate_w/2:.1f}" y="7.5" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="{4.6 if tpl_name == 'Square' else 5.2}" font-weight="bold" text-anchor="middle">{name}</text>
+    <text x="{plate_w/2:.1f}" y="12.5" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="3.5" text-anchor="middle">Template: {tpl_name}</text>
+    {f'<image href="{pic_url}" x="4" y="15" width="{inner_w}" height="23" preserveAspectRatio="xMidYMid meet"/>' if pic_url else ''}
+    <g transform="translate(4, 39.5)">
+      <rect x="0" y="0" width="{inner_w}" height="11" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="{c1:.1f}" y="4" fill="#64748b" font-family="sans-serif" font-size="2.4" font-weight="bold" text-anchor="middle">WEIGHT</text>
+      <text x="{c1:.1f}" y="9" fill="#0f172a" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">{weight}</text>
+      <line x1="{d1:.1f}" y1="1.5" x2="{d1:.1f}" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="{c2:.1f}" y="4" fill="#64748b" font-family="sans-serif" font-size="2.4" font-weight="bold" text-anchor="middle">COST</text>
+      <text x="{c2:.1f}" y="9" fill="#008014" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">${cost}</text>
+      <line x1="{d2:.1f}" y1="1.5" x2="{d2:.1f}" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="{c3:.1f}" y="4" fill="#64748b" font-family="sans-serif" font-size="2.4" font-weight="bold" text-anchor="middle">FLIP STR</text>
+      <text x="{c3:.1f}" y="9" fill="#b91c1c" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">{flip}</text>
+    </g>
+    {kw_svg}
+    {text_svg}
+  </g>"""
+
+    heading_y = 16.0 if is_wide else 13.0
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sheet_w} {sheet_h}" width="{sheet_w}mm" height="{sheet_h}mm" class="chassis-sheet-svg">
   <defs>
     <pattern id="grid-10" width="10" height="10" patternUnits="userSpaceOnUse">
       <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#f1f5f9" stroke-width="0.3"/>
@@ -131,57 +218,40 @@ def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
   </defs>
 
   <!-- Sheet Background (Clean Light Engineering Grid) -->
-  <rect x="0" y="0" width="{A3_WIDTH_MM}" height="{A3_HEIGHT_MM}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="0" y="0" width="{sheet_w}" height="{sheet_h}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
 
   <!-- Subtle 10mm Snap Grid Layer -->
-  <rect x="0" y="0" width="{A3_WIDTH_MM}" height="{A3_HEIGHT_MM}" fill="url(#grid-50)"/>
+  <rect x="0" y="0" width="{sheet_w}" height="{sheet_h}" fill="url(#grid-50)"/>
 
-  <!-- Arena Board-Unit Grid Layer (1.0u major, 0.5u minor, occupied footprint tiles) -->
+  <!-- Arena Board-Unit Grid Layer (1.0u = 140mm isotropic, tile-center aligned) -->
 {board_grid_svg}
 
-  <!-- Centerlines -->
-  <line x1="{A3_WIDTH_MM/2}" y1="35" x2="{A3_WIDTH_MM/2}" y2="{A3_HEIGHT_MM-25}" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
-  <line x1="30" y1="{A3_HEIGHT_MM/2}" x2="{A3_WIDTH_MM-30}" y2="{A3_HEIGHT_MM/2}" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
+  <!-- Centerlines (through chassis center pin) -->
+  <line x1="{origin_x}" y1="24" x2="{origin_x}" y2="{sheet_h - 16}" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
+  <line x1="20" y1="{origin_y}" x2="{sheet_w - 20}" y2="{origin_y}" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
+  <circle cx="{origin_x}" cy="{origin_y}" r="2.2" fill="#0f172a" opacity="0.75"/>
 
   <!-- Chassis Boundary Shape -->
   <polygon points="{pts_str}" fill="rgba(2, 132, 199, 0.03)" stroke="#0284c7" stroke-width="2.0" stroke-dasharray="6,4" stroke-linejoin="round" class="chassis-boundary-shape"/>
-  <text x="{316.0 if tpl_name == 'Square' else (386.0 if tpl_name == 'Triangle' else (404.0 if tpl_name == 'Wide' else p0[0] + 3))}" y="{28.5 if tpl_name == 'Square' else (64.5 if tpl_name == 'Triangle' else (69.5 if tpl_name == 'Wide' else p0[1] + 6))}" fill="#0284c7" font-family="sans-serif" font-size="3.8" font-weight="bold" text-anchor="{'end' if tpl_name in ('Square', 'Triangle', 'Wide') else 'start'}">Chassis Boundary ({tpl_name})</text>
+  <text x="{lbl_x:.1f}" y="{lbl_y:.1f}" fill="#0284c7" font-family="sans-serif" font-size="3.8" font-weight="bold" text-anchor="{lbl_anchor}">Chassis Boundary ({tpl_name})</text>
 
   <!-- Forward / Facing Indicator -->
-  <g class="facing-indicator" transform="translate({A3_WIDTH_MM/2}, 20)">
-    <line x1="0" y1="8" x2="0" y2="0" stroke="#15803d" stroke-width="1.8" marker-end="url(#arrow)"/>
-    <text x="0" y="-2" fill="#15803d" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle" letter-spacing="1">FRONT / HEADING</text>
+  <g class="facing-indicator" transform="translate({origin_x}, {heading_y})">
+    <line x1="0" y1="7" x2="0" y2="0" stroke="#15803d" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="0" y="-2" fill="#15803d" font-family="sans-serif" font-size="4.8" font-weight="bold" text-anchor="middle" letter-spacing="1">FRONT / HEADING</text>
   </g>
 
   <!-- Chassis Corner Information Plate (Card-Coherent Styling) -->
-  <g class="chassis-corner-plate" transform="translate(12, 12)">
-    <rect x="0" y="0" width="88" height="{plate_h}" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
-    <text x="44" y="7.5" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="5.2" font-weight="bold" text-anchor="middle">{name}</text>
-    <text x="44" y="12.5" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="3.5" text-anchor="middle">Template: {tpl_name}</text>
-    {f'<image href="{pic_url}" x="4" y="15" width="80" height="23" preserveAspectRatio="xMidYMid meet"/>' if pic_url else ''}
-    <g transform="translate(4, 39.5)">
-      <rect x="0" y="0" width="80" height="11" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.5"/>
-      <text x="13" y="4" fill="#64748b" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">WEIGHT</text>
-      <text x="13" y="9" fill="#0f172a" font-family="sans-serif" font-size="4.2" font-weight="bold" text-anchor="middle">{weight}</text>
-      <line x1="27" y1="1.5" x2="27" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
-      <text x="40" y="4" fill="#64748b" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">COST</text>
-      <text x="40" y="9" fill="#008014" font-family="sans-serif" font-size="4.2" font-weight="bold" text-anchor="middle">${cost}</text>
-      <line x1="53" y1="1.5" x2="53" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
-      <text x="66" y="4" fill="#64748b" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">FLIP STR</text>
-      <text x="66" y="9" fill="#b91c1c" font-family="sans-serif" font-size="4.2" font-weight="bold" text-anchor="middle">{flip}</text>
-    </g>
-    {kw_svg}
-    {text_svg}
-  </g>
+{plate_svg}
 
   <!-- Rules Note on Sheet -->
-  <g class="sheet-rules-note" transform="translate({A3_WIDTH_MM - 150}, 10)">
-    <text x="0" y="6" fill="#64748b" font-family="sans-serif" font-size="3.6">A3 Mat (420mm x 297mm) - Cards: 44mm x 64mm (Half-Poker)</text>
-    <text x="0" y="11" fill="#64748b" font-family="sans-serif" font-size="3.6">All installed robot cards must sit on the chassis boundary</text>
+  <g class="sheet-rules-note" transform="translate({sheet_w - 150}, {8 if is_wide else 8})">
+    <text x="142" y="6" fill="#64748b" font-family="sans-serif" font-size="3.4" text-anchor="end">{paper_label} - 1 Tile = 140mm - Cards: 44mm x 64mm</text>
+    <text x="142" y="10.5" fill="#64748b" font-family="sans-serif" font-size="3.4" text-anchor="end">All installed robot cards must sit on or within the chassis boundary</text>
   </g>
 
   <!-- Scale Bar (Bottom Right) -->
-  <g class="scale-bar" transform="translate({A3_WIDTH_MM - 65}, {A3_HEIGHT_MM - 10})">
+  <g class="scale-bar" transform="translate({sheet_w - 60}, {sheet_h - 9})">
     <line x1="0" y1="0" x2="44" y2="0" stroke="#64748b" stroke-width="0.8"/>
     <line x1="0" y1="-2" x2="0" y2="2" stroke="#64748b" stroke-width="0.8"/>
     <line x1="44" y1="-2" x2="44" y2="2" stroke="#64748b" stroke-width="0.8"/>
@@ -192,19 +262,24 @@ def generate_chassis_svg(chassis: Dict[str, Any]) -> str:
     return svg
 
 
-
 def generate_printable_html(chassis: Dict[str, Any]) -> str:
-    """Generates a standalone printable HTML page for an A3 sheet."""
+    """Generates a standalone printable HTML page sized to the chassis mat."""
     svg_content = generate_chassis_svg(chassis)
     name = chassis.get("name", "Chassis")
+    tpl_name = chassis.get("template", "Square")
+    spec = get_mat_sheet_spec(tpl_name)
+    sheet_w = float(spec["sheet_w"])
+    sheet_h = float(spec["sheet_h"])
+    css_page_size = str(spec["css_page_size"])
+    paper_label = str(spec["paper_label"])
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>{name} - A3 Chassis Mat</title>
+  <title>{name} - {paper_label}</title>
   <style>
     @page {{
-      size: A3 landscape;
+      size: {css_page_size};
       margin: 0;
     }}
     body {{
@@ -218,8 +293,8 @@ def generate_printable_html(chassis: Dict[str, Any]) -> str:
       font-family: system-ui, -apple-system, sans-serif;
     }}
     .sheet-wrapper {{
-      width: 420mm;
-      height: 297mm;
+      width: {sheet_w:g}mm;
+      height: {sheet_h:g}mm;
       box-sizing: border-box;
       box-shadow: 0 10px 30px rgba(0,0,0,0.15);
       background: #ffffff;
@@ -250,7 +325,7 @@ def generate_printable_html(chassis: Dict[str, Any]) -> str:
 
 
 def generate_chassis_tikz(chassis: Dict[str, Any]) -> str:
-    """Generates TikZ code for a standalone A3 landscape chassis sheet page."""
+    """Generates TikZ code for a standalone chassis sheet page sized to the template."""
     name = chassis.get("name", "Chassis")
     weight = int(chassis.get("weight", 0) or 0)
     cost = int(chassis.get("cost", 0) or 0)
@@ -260,10 +335,18 @@ def generate_chassis_tikz(chassis: Dict[str, Any]) -> str:
     text = (chassis.get("text") or "").strip()
     pic_rel = chassis.get("picture", "").strip()
 
+    spec = get_mat_sheet_spec(tpl_name)
+    sheet_w = float(spec["sheet_w"])
+    sheet_h = float(spec["sheet_h"])
+    origin_x = float(spec["origin_x"])
+    origin_y = float(spec["origin_y"])
+    paper_label_tex = str(spec["paper_label_tex"])
+    is_wide = tpl_name.lower() == "wide"
+
     geom = CHASSIS_TEMPLATES.get(tpl_name, CHASSIS_TEMPLATES["Square"])
     points = geom.get("points", [])
     pts_str = " -- ".join(f"({p[0]:.1f}, {p[1]:.1f})" for p in points)
-    p0 = points[0] if points else [100.0, 24.0]
+    p0 = points[0] if points else [81.2, 21.2]
 
     # Coherent weight icons (0.45cm matches standard text line height)
     if weight > 0:
@@ -290,15 +373,15 @@ def generate_chassis_tikz(chassis: Dict[str, Any]) -> str:
 
     lines = []
     lines.append(r"\noindent\begin{tikzpicture}[remember picture, overlay, shift={(current page.north west)}, x=1mm, y=-1mm]")
-    lines.append(r"  \path (0,0) rectangle (420, 297);")
+    lines.append(rf"  \path (0,0) rectangle ({sheet_w:g}, {sheet_h:g});")
 
     # 1. Background Engineering Grid (10mm minor, 50mm light reference)
     lines.append(r"  % Background Engineering Grid")
-    lines.append(r"  \draw[black!4, step=10] (0,0) grid (420, 297);")
-    lines.append(r"  \draw[black!8, step=50] (0,0) grid (420, 297);")
+    lines.append(rf"  \draw[black!4, step=10] (0,0) grid ({sheet_w:g}, {sheet_h:g});")
+    lines.append(rf"  \draw[black!8, step=50] (0,0) grid ({sheet_w:g}, {sheet_h:g});")
 
-    # 1b. Arena Board-Unit Grid (1.0u major, 0.5u minor, occupied footprint tiles)
-    board_grid = get_mat_board_grid(tpl_name, sheet_w=A3_WIDTH_MM, sheet_h=A3_HEIGHT_MM)
+    # 1b. Arena Board-Unit Grid (1.0u = 140mm isotropic, tile-center aligned)
+    board_grid = get_mat_board_grid(tpl_name, sheet_w=sheet_w, sheet_h=sheet_h)
     lines.append(r"  % Arena Board-Unit Grid")
     for tile in board_grid["occupied_tiles"]:
         x0, y0 = tile["x"], tile["y"]
@@ -308,40 +391,41 @@ def generate_chassis_tikz(chassis: Dict[str, Any]) -> str:
         )
     for mx in board_grid["minor_x"]:
         lines.append(
-            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] ({mx:.2f}, 0) -- ({mx:.2f}, 297);"
+            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] ({mx:.2f}, 0) -- ({mx:.2f}, {sheet_h:g});"
         )
     for my in board_grid["minor_y"]:
         lines.append(
-            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] (0, {my:.2f}) -- (420, {my:.2f});"
+            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] (0, {my:.2f}) -- ({sheet_w:g}, {my:.2f});"
         )
     for mx in board_grid["major_x"]:
         lines.append(
-            rf"  \draw[black!55, line width=0.85pt] ({mx:.2f}, 0) -- ({mx:.2f}, 297);"
+            rf"  \draw[black!55, line width=0.85pt] ({mx:.2f}, 0) -- ({mx:.2f}, {sheet_h:g});"
         )
     for my in board_grid["major_y"]:
         lines.append(
-            rf"  \draw[black!55, line width=0.85pt] (0, {my:.2f}) -- (420, {my:.2f});"
+            rf"  \draw[black!55, line width=0.85pt] (0, {my:.2f}) -- ({sheet_w:g}, {my:.2f});"
         )
     for mx in board_grid["major_x"]:
         for my in board_grid["major_y"]:
             lines.append(rf"  \fill[black!60] ({mx:.2f}, {my:.2f}) circle (1.0mm);")
 
-    # 2. Centerlines
+    # 2. Centerlines & Center Pin
     lines.append(r"  % Centerlines")
-    lines.append(r"  \draw[cyan!40!black, line width=0.4pt, dash pattern=on 4mm off 4mm, opacity=0.3] (210, 30) -- (210, 280);")
-    lines.append(r"  \draw[cyan!40!black, line width=0.4pt, dash pattern=on 4mm off 4mm, opacity=0.3] (20, 148.5) -- (400, 148.5);")
+    lines.append(rf"  \draw[cyan!40!black, line width=0.4pt, dash pattern=on 4mm off 4mm, opacity=0.3] ({origin_x:g}, 22) -- ({origin_x:g}, {sheet_h - 14:g});")
+    lines.append(rf"  \draw[cyan!40!black, line width=0.4pt, dash pattern=on 4mm off 4mm, opacity=0.3] (16, {origin_y:g}) -- ({sheet_w - 16:g}, {origin_y:g});")
+    lines.append(rf"  \fill[black!75] ({origin_x:g}, {origin_y:g}) circle (2.0mm);")
 
     # 3. Chassis Boundary Outline
     lines.append(r"  % Chassis Boundary Outline")
     lines.append(rf"  \draw[cyan!60!blue, line width=1.4pt, line join=round, dashed] {pts_str} -- cycle;")
     if tpl_name == "Square":
-        label_pos = "at (316.0, 26.0) "
+        label_pos = "at (335.8, 24.5) "
         label_anchor = "anchor=north east"
     elif tpl_name == "Triangle":
-        label_pos = "at (386.0, 62.0) "
+        label_pos = "at (402.0, 172.0) "
         label_anchor = "anchor=north east"
     elif tpl_name == "Wide":
-        label_pos = "at (404.0, 67.0) "
+        label_pos = "at (562.0, 74.0) "
         label_anchor = "anchor=north east"
     else:
         label_pos = f"at ({p0[0] + 2:.1f}, {p0[1] + 2:.1f}) "
@@ -354,37 +438,67 @@ def generate_chassis_tikz(chassis: Dict[str, Any]) -> str:
 
     # 4. Forward Heading Indicator
     lines.append(r"  % Forward Heading Indicator")
-    lines.append(r"  \draw[line width=1.6pt, -{Triangle[length=2.8mm]}, green!60!black] (210, 24) -- (210, 14);")
-    lines.append(r"  \node[anchor=south, font=\sffamily\bfseries\footnotesize, text=green!60!black] at (210, 13) {FRONT / HEADING};")
+    if is_wide:
+        lines.append(rf"  \draw[line width=1.6pt, -{{Triangle[length=2.8mm]}}, green!60!black] ({origin_x:g}, 22) -- ({origin_x:g}, 12);")
+        lines.append(rf"  \node[anchor=south, font=\sffamily\bfseries\footnotesize, text=green!60!black] at ({origin_x:g}, 11) {{FRONT / HEADING}};")
+    else:
+        lines.append(rf"  \draw[line width=1.6pt, -{{Triangle[length=2.8mm]}}, green!60!black] ({origin_x:g}, 20) -- ({origin_x:g}, 11);")
+        lines.append(rf"  \node[anchor=south, font=\sffamily\bfseries\footnotesize, text=green!60!black] at ({origin_x:g}, 10) {{FRONT / HEADING}};")
 
-    # 5. Chassis Info Plate (Top-Left)
+    # 5. Chassis Info Plate (Top-Left, sized cleanly outside boundary)
     lines.append(r"  % Chassis Information Plate")
-    lines.append(r"  \node[anchor=north west, fill=white, draw=black!30, rounded corners=2.5mm, inner sep=3.0mm, line width=0.8pt] at (12, 10) {")
-    lines.append(r"    \begin{minipage}{82mm}")
-    lines.append(rf"      {{\LARGE\bfseries\sffamily {tex_escape(name)}}} \par\vspace{{1.2mm}}")
-    lines.append(rf"      {{\small\sffamily\textbf{{Template:}} {tex_escape(tpl_name)}}} \par\vspace{{2.0mm}}")
-    lines.append(r"      {\sffamily\small")
-    lines.append(rf"        \textbf{{WEIGHT:}}\enspace {weight_markup} \hfill \textbf{{COST:}}\enspace {cost_markup} \par\vspace{{1.2mm}}")
-    lines.append(rf"        \textbf{{FLIP STRENGTH:}}\enspace \textcolor{{durabilityred}}{{\textbf{{{flip}}}}}")
-    lines.append(r"      } \par\vspace{1.5mm}")
+    if is_wide:
+        lines.append(r"  \node[anchor=north west, fill=white, draw=black!30, rounded corners=2.5mm, inner sep=2.5mm, line width=0.8pt] at (12, 6) {")
+        lines.append(r"    \begin{minipage}{96mm}")
+        lines.append(rf"      {{\Large\bfseries\sffamily {tex_escape(name)}}} \par\vspace{{0.8mm}}")
+        lines.append(rf"      {{\footnotesize\sffamily\textbf{{Template:}} {tex_escape(tpl_name)} (4$\times$1) \quad \textbf{{FLIP STRENGTH:}} \textcolor{{durabilityred}}{{\textbf{{{flip}}}}}}} \par\vspace{{1.0mm}}")
+        lines.append(r"      {\sffamily\footnotesize")
+        lines.append(rf"        \textbf{{WEIGHT:}}\enspace {weight_markup} \quad \textbf{{COST:}}\enspace {cost_markup}")
+        lines.append(r"      } \par\vspace{0.8mm}")
+        if kw_markup:
+            lines.append(rf"      {kw_markup} \par\vspace{{0.8mm}}")
+        if text:
+            lines.append(rf"      {{\sffamily\footnotesize {tex_escape(text)}}}")
+        lines.append(r"    \end{minipage}")
+        if pic_rel and (WORKSPACE_DIR / pic_rel).is_file():
+            lines.append(r"    \hspace{2mm}")
+            lines.append(rf"    \raisebox{{-0.45\height}}{{\includegraphics[width=34mm, max height=30mm, keepaspectratio]{{{pic_rel}}}}}")
+        lines.append(r"  };")
+    else:
+        plate_pos = "(6, 8)" if tpl_name == "Square" else "(10, 8)"
+        plate_w_mm = "64mm" if tpl_name == "Square" else "82mm"
+        img_w_mm = "56mm" if tpl_name == "Square" else "72mm"
+        title_size = r"\Large" if tpl_name == "Square" else r"\LARGE"
+        lines.append(rf"  \node[anchor=north west, fill=white, draw=black!30, rounded corners=2.5mm, inner sep=2.5mm, line width=0.8pt] at {plate_pos} {{")
+        lines.append(rf"    \begin{{minipage}}{{{plate_w_mm}}}")
+        lines.append(rf"      {{{title_size}\bfseries\sffamily {tex_escape(name)}}} \par\vspace{{1.0mm}}")
+        lines.append(rf"      {{\small\sffamily\textbf{{Template:}} {tex_escape(tpl_name)}}} \par\vspace{{1.6mm}}")
+        lines.append(r"      {\sffamily\footnotesize")
+        lines.append(rf"        \textbf{{WEIGHT:}}\enspace {weight_markup} \par\vspace{{0.8mm}}")
+        lines.append(rf"        \textbf{{COST:}}\enspace {cost_markup} \par\vspace{{0.8mm}}")
+        lines.append(rf"        \textbf{{FLIP STRENGTH:}}\enspace \textcolor{{durabilityred}}{{\textbf{{{flip}}}}}")
+        lines.append(r"      } \par\vspace{1.2mm}")
 
-    if kw_markup:
-        lines.append(rf"      {kw_markup} \par\vspace{{1.5mm}}")
-    if text:
-        lines.append(rf"      {{\sffamily\small {tex_escape(text)}}} \par\vspace{{1.5mm}}")
+        if kw_markup:
+            lines.append(rf"      {kw_markup} \par\vspace{{1.2mm}}")
+        if text:
+            lines.append(rf"      {{\sffamily\footnotesize {tex_escape(text)}}} \par\vspace{{1.2mm}}")
 
-    if pic_rel and (WORKSPACE_DIR / pic_rel).is_file():
-        lines.append(r"      \vspace{0.5mm}")
-        lines.append(rf"      {{\centering\includegraphics[width=72mm, max height=22mm, keepaspectratio]{{{pic_rel}}}\par}}")
+        if pic_rel and (WORKSPACE_DIR / pic_rel).is_file():
+            lines.append(r"      \vspace{0.5mm}")
+            lines.append(rf"      {{\centering\includegraphics[width={img_w_mm}, max height=22mm, keepaspectratio]{{{pic_rel}}}\par}}")
 
-    lines.append(r"    \end{minipage}")
-    lines.append(r"  };")
+        lines.append(r"    \end{minipage}")
+        lines.append(r"  };")
 
-    # 6. Rules Note & Scale Bar (Bottom-Right)
+    # 6. Rules Note & Scale Bar (Top-Right on Wide to stay clear of y=200 grid line; Bottom-Right on A3)
     lines.append(r"  % Rules Note & Scale Bar")
-    lines.append(r"  \node[anchor=south east, font=\sffamily\footnotesize, text=black!60] at (408, 290) {")
+    if is_wide:
+        lines.append(rf"  \node[anchor=north east, font=\sffamily\footnotesize, text=black!60] at ({sheet_w - 10:g}, 8) {{")
+    else:
+        lines.append(rf"  \node[anchor=south east, font=\sffamily\footnotesize, text=black!60] at ({sheet_w - 10:g}, {sheet_h - 4:g}) {{")
     lines.append(r"    \begin{tabular}{r}")
-    lines.append(r"      A3 Mat (420mm $\times$ 297mm) --- Cards: 44mm $\times$ 64mm (Half-Poker) \\")
+    lines.append(rf"      {paper_label_tex} --- 1 Tile = 140mm --- Cards: 44mm $\times$ 64mm \\")
     lines.append(r"      All installed robot cards must sit on or within the chassis boundary")
     lines.append(r"    \end{tabular}")
     lines.append(r"  };")
@@ -393,10 +507,14 @@ def generate_chassis_tikz(chassis: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def generate_chassis_latex_document(pages_tikz: List[str]) -> str:
+def generate_chassis_latex_document(
+    pages_tikz: List[str],
+    paper_width_mm: float = A3_WIDTH_MM,
+    paper_height_mm: float = A3_HEIGHT_MM,
+) -> str:
     """Wraps TikZ chassis pages in a complete standalone LaTeX document."""
     preamble = r"""\documentclass{article}
-\usepackage[a3paper,landscape,margin=0mm]{geometry}
+\usepackage[paperwidth=""" + f"{paper_width_mm:g}mm,paperheight={paper_height_mm:g}mm" + r""",margin=0mm]{geometry}
 \usepackage{tikz}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -500,9 +618,14 @@ def export_all_chassis_sheets(output_dir: Path, tts_dir: Optional[Path] = None) 
 
         generated.extend([svg_file, html_file])
 
-        # 3. TikZ -> PDF
+        # 3. TikZ -> PDF (sized to template: A3 for Square/Triangle, Half-A2 for Wide)
+        spec = get_mat_sheet_spec(ch.get("template", "Square"))
         tikz_page = generate_chassis_tikz(ch)
-        doc_tex = generate_chassis_latex_document([tikz_page])
+        doc_tex = generate_chassis_latex_document(
+            [tikz_page],
+            paper_width_mm=float(spec["sheet_w"]),
+            paper_height_mm=float(spec["sheet_h"]),
+        )
         compile_latex_to_pdf(doc_tex, pdf_file)
         generated.append(pdf_file)
 

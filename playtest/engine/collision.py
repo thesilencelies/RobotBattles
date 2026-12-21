@@ -17,6 +17,7 @@ from .field import (
     card_to_miniature_offset,
     get_chassis_grid_cells,
     get_chassis_polygon,
+    get_mat_origin,
     get_mat_to_mini_scales,
     get_weapon_template_geometry,
     point_in_polygon,
@@ -138,9 +139,10 @@ def world_to_local_point(
 
 
 def local_miniature_to_mat_point(lx: float, ly: float, chassis_template: str = "Square") -> Tuple[float, float]:
-    """Converts local miniature coordinates to A3 chassis mat coordinates in mm."""
-    origin_y, scale_x, scale_y = get_mat_to_mini_scales(chassis_template)
-    mx = MAT_CENTER_X + lx / scale_x
+    """Converts local miniature coordinates to chassis mat coordinates in mm."""
+    origin_x, origin_y = get_mat_origin(chassis_template)
+    _, scale_x, scale_y = get_mat_to_mini_scales(chassis_template)
+    mx = origin_x + lx / scale_x
     my = origin_y + ly / scale_y
     return (mx, my)
 
@@ -316,9 +318,8 @@ def get_component_side(comp: ComponentHealth, chassis_template: str = "Square") 
     """
     card_cx = (comp.box[0] + comp.box[2]) / 2.0
     card_cy = (comp.box[1] + comp.box[3]) / 2.0
-    tname = (chassis_template or "Square").capitalize()
-    origin_y = 225.0 if tname == "Triangle" else MAT_CENTER_Y
-    dx = card_cx - MAT_CENTER_X
+    origin_x, origin_y = get_mat_origin(chassis_template)
+    dx = card_cx - origin_x
     dy = card_cy - origin_y
     if abs(dy) >= abs(dx):
         return "back" if dy > 0 else "front"
@@ -327,9 +328,9 @@ def get_component_side(comp: ComponentHealth, chassis_template: str = "Square") 
 
 
 CHASSIS_MAT_BOUNDS: Dict[str, Tuple[float, float, float, float]] = {
-    "Square": (100.0, 24.0, 320.0, 280.0),
-    "Triangle": (30.0, 14.0, 390.0, 295.0),
-    "Wide": (12.0, 65.0, 408.0, 235.0),
+    "Square": (81.2, 21.2, 338.8, 278.8),
+    "Triangle": (14.0, 22.0, 406.0, 283.8),
+    "Wide": (28.2, 71.2, 565.8, 188.8),
 }
 
 
@@ -411,7 +412,8 @@ def find_components_along_contact_line(
 
     lx, ly = world_to_local_point(contact_pt[0], contact_pt[1], robot_x, robot_y, robot_theta)
     mx, my = local_miniature_to_mat_point(lx, ly, robot.chassis_template)
-    origin_y, scale_x, scale_y = get_mat_to_mini_scales(robot.chassis_template)
+    origin_x, origin_y = get_mat_origin(robot.chassis_template)
+    _, scale_x, scale_y = get_mat_to_mini_scales(robot.chassis_template)
 
     # Inward ray in local miniature coordinates from outside through (lx, ly) towards robot center (0.0, 0.0)
     ldx = -lx
@@ -423,8 +425,8 @@ def find_components_along_contact_line(
     far_lx = lx - far_mini * lux
     far_ly = ly - far_mini * luy
 
-    # Equivalent inward ray on the A3 mat from outside through (mx, my) toward (MAT_CENTER_X, origin_y)
-    dx = MAT_CENTER_X - mx
+    # Equivalent inward ray on the chassis mat from outside through (mx, my) toward (origin_x, origin_y)
+    dx = origin_x - mx
     dy = origin_y - my
     dist = math.hypot(dx, dy)
     ux, uy = (dx / dist, dy / dist) if dist > 1e-4 else (0.0, -1.0)
@@ -838,13 +840,14 @@ def check_robot_forks_in_line(
     ]
     opp_polys.append(opp_disc)
 
-    fork_origin_y, fork_scale_x, fork_scale_y = get_mat_to_mini_scales(fork_robot.chassis_template)
+    fork_origin_x, fork_origin_y = get_mat_origin(fork_robot.chassis_template)
+    _, fork_scale_x, fork_scale_y = get_mat_to_mini_scales(fork_robot.chassis_template)
     for fc in fork_comps:
         min_x, min_y, max_x, max_y = fc.box
 
-        # Lateral span in local miniature coordinates (relative to MAT_CENTER_X)
-        lx_left = (min_x - MAT_CENTER_X) * fork_scale_x
-        lx_right = (max_x - MAT_CENTER_X) * fork_scale_x
+        # Lateral span in local miniature coordinates (relative to fork_origin_x)
+        lx_left = (min_x - fork_origin_x) * fork_scale_x
+        lx_right = (max_x - fork_origin_x) * fork_scale_x
         lx_min = min(lx_left, lx_right) - 2.0
         lx_max = max(lx_left, lx_right) + 2.0
 

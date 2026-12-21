@@ -119,7 +119,7 @@
 }
 
 % ------------------------------------------------------------------------------
-% 2. WIDE CHASSIS (5x1 Occupancy)
+% 2. WIDE CHASSIS (4x1 Occupancy, ends halfway into outer tiles)
 % ------------------------------------------------------------------------------
 \newcommand{\chassisWide}[5][blue]{%
   \begingroup
@@ -127,11 +127,11 @@
   \rbApplyStyle
   \begin{scope}[shift={(#2,#3)}, rotate={-(#4)}, scale={(#5)}]
     % Drive wheels (2 wheels: 1 left end, 1 right end)
-    \fill[\rbWheelFill, draw=\rbWheelDraw, line width=0.4pt] (-2.49, -0.30) rectangle (-2.35, 0.30);
-    \fill[\rbWheelFill, draw=\rbWheelDraw, line width=0.4pt] ( 2.35, -0.30) rectangle ( 2.49, 0.30);
-    % Main chassis body (5x1 occupancy, slightly inset)
+    \fill[\rbWheelFill, draw=\rbWheelDraw, line width=0.4pt] (-1.99, -0.30) rectangle (-1.85, 0.30);
+    \fill[\rbWheelFill, draw=\rbWheelDraw, line width=0.4pt] ( 1.85, -0.30) rectangle ( 1.99, 0.30);
+    % Main chassis body (4x1 occupancy, slightly inset; ends halfway into outer tiles)
     \draw[fill=\rbBodyFill, draw=\rbBodyDraw, line width=\rbLineWidth, \rbLineType, rounded corners=2pt]
-      (-2.42, -0.42) rectangle (2.42, 0.42);
+      (-1.92, -0.42) rectangle (1.92, 0.42);
     % Center pin dot (at center of middle tile)
     \ifx\rbCenter\rbTrue
       \fill[primaryDark] (0, 0) circle [radius=0.08];
@@ -141,11 +141,11 @@
       \fill[arenaRed] (0, 0.42) circle [radius=0.14];
     \fi
     \ifx\rbWeapon\rbWeaponForks
-      \draw[line width=2pt, draw=amberNote!90!black] (-1.85, 0.42) -- (-1.15, 0.42);
-      \draw[line width=2pt, draw=amberNote!90!black] ( 1.15, 0.42) -- ( 1.85, 0.42);
+      \draw[line width=2pt, draw=amberNote!90!black] (-1.05, 0.42) -- (-0.50, 0.42);
+      \draw[line width=2pt, draw=amberNote!90!black] ( 0.50, 0.42) -- ( 1.05, 0.42);
     \fi
     \ifx\rbWeapon\rbWeaponBar
-      \draw[line width=2.4pt, draw=arenaRed] (-1.90, 0.42) -- (1.90, 0.42);
+      \draw[line width=2.4pt, draw=arenaRed] (-1.50, 0.42) -- (1.50, 0.42);
     \fi
     % Facing arrow
     \ifx\rbArrow\rbTrue

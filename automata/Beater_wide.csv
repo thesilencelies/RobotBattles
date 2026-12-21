@@ -1,17 +1,17 @@
 id,card,location,connections
-1,"Nautiloid Drum Chassis","chassis:0,0,0",
-2,"TPU Plate","chassis:20.0,130.0,180",""
-3,"TPU Plate","chassis:340.0,130.0,180",""
-4,"Beater Bar","chassis:180.0,20.0,0","c_1793237651781_1"
-5,"Repeat 2207 Hubmotor","chassis:110.0,150.0,90","10;11;c_1793237702633_2;c_1793237726526_3"
-6,"Repeat 2207 Hubmotor","chassis:230.0,150.0,90","8;9;c_1793237702633_2;c_1793237726526_3"
-7,"High Grip Tires","chassis:260.0,190.0,0","6"
-8,"Banebots Compliant Wheels","chassis:260.0,90.0,0","6"
-9,"Banebots Compliant Wheels","chassis:100.0,90.0,0","5"
-10,"High Grip Tires","chassis:100.0,190.0,0","5"
-11,"Titanium Horns","chassis:50.0,40.0,0",""
-12,"Titanium Horns","chassis:320.0,40.0,0",""
-13,"Titanium Top Plate","chassis:170.0,210.0,90",""
-14,"Repeat 2207 Hubmotor","chassis:170.0,80.0,90","4;c_1793237702633_2"
-15,"Tattu 450 4S","chassis:170.0,120.0,90","5;6;c_1793237651781_1;c_1793237726526_3"
-16,"Tattu 450 4S","chassis:170.0,160.0,90","5;6;c_1793237702633_2"
+1,Nautiloid Drum Chassis,"chassis:0,0,0",
+2,TPU Plate,"chassis:107.0,110.0,180",
+3,TPU Plate,"chassis:427.0,110.0,180",
+4,Beater Bar,"chassis:267.0,0.0,0",c_1793237651781_1
+5,Repeat 2207 Hubmotor,"chassis:197.0,130.0,90",10;11;c_1793237702633_2;c_1793237726526_3
+6,Repeat 2207 Hubmotor,"chassis:317.0,130.0,90",8;9;c_1793237702633_2;c_1793237726526_3
+7,High Grip Tires,"chassis:347.0,170.0,0",6
+8,Banebots Compliant Wheels,"chassis:347.0,70.0,0",6
+9,Banebots Compliant Wheels,"chassis:187.0,70.0,0",5
+10,High Grip Tires,"chassis:187.0,170.0,0",5
+11,Titanium Horns,"chassis:137.0,20.0,0",
+12,Titanium Horns,"chassis:407.0,20.0,0",
+13,Titanium Top Plate,"chassis:257.0,190.0,90",
+14,Repeat 2207 Hubmotor,"chassis:257.0,60.0,90",4;c_1793237702633_2
+15,Tattu 450 4S,"chassis:257.0,100.0,90",5;6;c_1793237651781_1;c_1793237726526_3
+16,Tattu 450 4S,"chassis:257.0,140.0,90",5;6;c_1793237702633_2

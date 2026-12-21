@@ -65,59 +65,120 @@ WEAPON_TEMPLATE_SPECS: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# Scale factor from A3 chassis mat (420 x 297 mm, center at 210, 150) to arena miniature
+# Uniform isotropic scale from chassis mat (mm) to arena miniature (mm):
+# 1 arena board unit (40.0 mm) maps to 140.0 mm on every chassis mat so that
+# Triangle (3x2 tiles = 420x280 mm; 2.80u x 1.87u wedge = 392x261.8 mm) fits cleanly
+# into A3 (420x297 mm), Square (2x2 tiles = 280x280 mm; 1.84u x 1.84u = 257.6x257.6 mm)
+# fits cleanly into A3, and Wide (4x1 tiles = 560x140 mm; 3.84u x 0.84u = 537.6x117.6 mm)
+# fits cleanly into Half-A2 (594x210 mm = 2x A4 landscape).
+MAT_BOARD_UNIT_MM = 140.0
+MAT_TO_MINI_SCALE = BOARD_UNIT_MM / MAT_BOARD_UNIT_MM  # 40 / 140 = 2/7 (~0.285714)
+
+# Legacy default center constants (A3 center for Square / Triangle)
 MAT_CENTER_X = 210.0
 MAT_CENTER_Y = 150.0
-MAT_TO_MINI_SCALE = 0.273
 
-# Wide chassis (5x1 board units: 192 x 36 mm miniature mapped from 396 x 170 mm A3 outline)
-WIDE_MAT_TO_MINI_SCALE_X = 192.0 / 396.0
-WIDE_MAT_TO_MINI_SCALE_Y = 36.0 / 170.0
+# Isotropic aliases (kept for backward compatibility; Wide is no longer stretched)
+WIDE_MAT_TO_MINI_SCALE_X = MAT_TO_MINI_SCALE
+WIDE_MAT_TO_MINI_SCALE_Y = MAT_TO_MINI_SCALE
+
+# Per-chassis sheet dimensions and center-pin origin (mm, top-left origin, -Y = forward)
+MAT_SHEET_SPECS: Dict[str, Dict[str, Any]] = {
+    "Square": {
+        "sheet_w": 420.0,
+        "sheet_h": 297.0,
+        "origin_x": 210.0,
+        "origin_y": 150.0,
+        "paper_label": "A3 Mat (420mm x 297mm)",
+        "paper_label_tex": r"A3 Mat (420mm $\times$ 297mm)",
+        "css_page_size": "A3 landscape",
+    },
+    "Triangle": {
+        "sheet_w": 420.0,
+        "sheet_h": 297.0,
+        "origin_x": 210.0,
+        "origin_y": 225.0,
+        "paper_label": "A3 Mat (420mm x 297mm)",
+        "paper_label_tex": r"A3 Mat (420mm $\times$ 297mm)",
+        "css_page_size": "A3 landscape",
+    },
+    "Wide": {
+        "sheet_w": 594.0,
+        "sheet_h": 210.0,
+        "origin_x": 297.0,
+        "origin_y": 130.0,
+        "paper_label": "Half-A2 Mat (594mm x 210mm)",
+        "paper_label_tex": r"Half-A2 Mat (594mm $\times$ 210mm)",
+        "css_page_size": "594mm 210mm",
+    },
+}
+
+
+def get_mat_sheet_spec(chassis_template: str = "Square") -> Dict[str, Any]:
+    """Returns sheet dimensions, origin, and paper metadata for a chassis template."""
+    tname = (chassis_template or "Square").capitalize()
+    return MAT_SHEET_SPECS.get(tname, MAT_SHEET_SPECS["Square"])
+
+
+def get_mat_sheet_size(chassis_template: str = "Square") -> Tuple[float, float]:
+    """Returns (sheet_width_mm, sheet_height_mm) for the given chassis template."""
+    spec = get_mat_sheet_spec(chassis_template)
+    return (float(spec["sheet_w"]), float(spec["sheet_h"]))
+
+
+def get_mat_origin(chassis_template: str = "Square") -> Tuple[float, float]:
+    """Returns (origin_x, origin_y) in mm for the chassis center pin on its mat."""
+    spec = get_mat_sheet_spec(chassis_template)
+    return (float(spec["origin_x"]), float(spec["origin_y"]))
 
 
 def get_mat_to_mini_scales(chassis_template: str = "Square") -> Tuple[float, float, float]:
     """
-    Returns (origin_y, scale_x, scale_y) mapping A3 mat mm to local miniature mm.
-    - Square: origin_y = 150.0, uniform MAT_TO_MINI_SCALE (0.273)
-    - Triangle: origin_y = 225.0 (middle back tile / drive axle), uniform MAT_TO_MINI_SCALE (0.273)
-    - Wide: origin_y = 150.0, proportional to 5x1 footprint (192/396 in X, 36/170 in Y)
+    Returns (origin_y, scale_x, scale_y) mapping chassis mat mm to local miniature mm.
+    All three chassis use the exact same isotropic MAT_TO_MINI_SCALE (40/140):
+    - Square: origin (210.0, 150.0) on A3 (420 x 297 mm)
+    - Triangle: origin (210.0, 225.0) on A3 (420 x 297 mm)
+    - Wide: origin (297.0, 130.0) on Half-A2 (594 x 210 mm)
     """
-    tname = (chassis_template or "Square").capitalize()
-    if tname == "Triangle":
-        return (225.0, MAT_TO_MINI_SCALE, MAT_TO_MINI_SCALE)
-    if tname == "Wide":
-        return (MAT_CENTER_Y, WIDE_MAT_TO_MINI_SCALE_X, WIDE_MAT_TO_MINI_SCALE_Y)
-    return (MAT_CENTER_Y, MAT_TO_MINI_SCALE, MAT_TO_MINI_SCALE)
+    _, origin_y = get_mat_origin(chassis_template)
+    return (origin_y, MAT_TO_MINI_SCALE, MAT_TO_MINI_SCALE)
 
 
 def get_mat_board_grid(
     chassis_template: str = "Square",
-    sheet_w: float = 420.0,
-    sheet_h: float = 297.0,
+    sheet_w: Optional[float] = None,
+    sheet_h: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
-    Computes the arena board-unit grid projected onto an A3 chassis mat (420 x 297 mm)
-    for the given chassis template:
-      - Square (2x2): tile vertex at (210, 150); 4 tiles spanning [-1u, +1u] x [-1u, +1u].
-      - Triangle (3+1 T-shape): center of middle rear tile at (210, 225); 3 rear tiles
-        at y in [-0.5u, +0.5u], x in [-1.5u, +1.5u] plus 1 front stem tile at
-        x in [-0.5u, +0.5u], y in [-1.5u, -0.5u].
-      - Wide (5x1): center of middle tile at (210, 150); 5 tiles spanning
-        x in [-2.5u, +2.5u], y in [-0.5u, +0.5u].
+    Computes the arena board-unit grid projected isotropically (1.0u = 140.0 mm) onto
+    each chassis mat, with tile-center alignment (phase = 0.5) on all three chassis:
+      - Square (2x2 on A3 420x297): center pin at tile middle (210, 150);
+        spans [-1.0u, +1.0u] x [-1.0u, +1.0u], ending halfway into surrounding tiles.
+      - Triangle (3+1 T-shape on A3 420x297): center pin at middle rear tile (210, 225);
+        3 rear tiles at y in [-0.5u, +0.5u], x in [-1.5u, +1.5u] plus 1 front stem tile
+        at x in [-0.5u, +0.5u], y in [-1.5u, -0.5u].
+      - Wide (4x1 on Half-A2 594x210): center pin at tile middle (297, 130);
+        spans [-2.0u, +2.0u] x [-0.5u, +0.5u], ending halfway into the outer end tiles.
 
     Returns unit sizes (mm on mat), major (1.0u) and minor (0.5u) grid lines,
-    and clipped occupied tile rectangles for rendering on printable mats,
+    and clipped occupied tile/sub-tile rectangles for rendering on printable mats,
     automata sheets, and Builder/Playtest UIs.
     """
     tname = (chassis_template or "Square").capitalize()
-    origin_y, scale_x, scale_y = get_mat_to_mini_scales(tname)
+    spec = get_mat_sheet_spec(tname)
+    if sheet_w is None:
+        sheet_w = float(spec["sheet_w"])
+    if sheet_h is None:
+        sheet_h = float(spec["sheet_h"])
+
+    origin_x, origin_y = float(spec["origin_x"]), float(spec["origin_y"])
+    _, scale_x, scale_y = get_mat_to_mini_scales(tname)
     unit_x = BOARD_UNIT_MM / scale_x
     unit_y = BOARD_UNIT_MM / scale_y
 
-    # Grid phase: Square has tile boundaries at integer multiples from origin;
-    # Triangle and Wide have tile centers at origin (so boundaries are at half-integers).
-    phase_x = 0.0 if tname == "Square" else 0.5
-    phase_y = 0.0 if tname == "Square" else 0.5
+    # Tile-center alignment (phase = 0.5) on all three chassis mats
+    phase_x = 0.5
+    phase_y = 0.5
 
     def _axis_lines(origin: float, unit: float, phase: float, limit: float) -> Tuple[List[float], List[float]]:
         majors: List[float] = []
@@ -133,39 +194,43 @@ def get_mat_board_grid(
                 minors.append(round(s_pos, 3))
         return sorted(majors), sorted(minors)
 
-    major_x, minor_x = _axis_lines(MAT_CENTER_X, unit_x, phase_x, sheet_w)
+    major_x, minor_x = _axis_lines(origin_x, unit_x, phase_x, sheet_w)
     major_y, minor_y = _axis_lines(origin_y, unit_y, phase_y, sheet_h)
 
+    # (u0, v0, du, dv) in board units relative to center pin (origin_x, origin_y)
     if tname == "Triangle":
-        # (u0, v0) top-left corner of each 1x1 tile in board units relative to origin
-        tile_specs = [
-            (-0.5, -1.5),  # Front stem
-            (-1.5, -0.5),  # Rear left
-            (-0.5, -0.5),  # Rear center
-            (0.5, -0.5),   # Rear right
+        tile_specs: List[Tuple[float, float, float, float]] = [
+            (-0.5, -1.5, 1.0, 1.0),  # Front stem
+            (-1.5, -0.5, 1.0, 1.0),  # Rear left
+            (-0.5, -0.5, 1.0, 1.0),  # Rear center
+            (0.5, -0.5, 1.0, 1.0),   # Rear right
         ]
     elif tname == "Wide":
+        # 4 tiles wide centered on middle tile: 3 full middle tiles + 2 outer half-tiles
         tile_specs = [
-            (-2.5, -0.5),
-            (-1.5, -0.5),
-            (-0.5, -0.5),
-            (0.5, -0.5),
-            (1.5, -0.5),
+            (-2.0, -0.5, 0.5, 1.0),  # Left outer half-tile
+            (-1.5, -0.5, 1.0, 1.0),  # Inner left
+            (-0.5, -0.5, 1.0, 1.0),  # Center
+            (0.5, -0.5, 1.0, 1.0),   # Inner right
+            (1.5, -0.5, 0.5, 1.0),   # Right outer half-tile
         ]
-    else:  # Square
+    else:  # Square: 2x2 centered on middle tile (1 full center + 4 half-edges + 4 quarter-corners)
+        x_spans = [(-1.0, 0.5), (-0.5, 1.0), (0.5, 0.5)]
+        y_spans = [(-1.0, 0.5), (-0.5, 1.0), (0.5, 0.5)]
         tile_specs = [
-            (-1.0, -1.0),
-            (0.0, -1.0),
-            (-1.0, 0.0),
-            (0.0, 0.0),
+            (u0, v0, du, dv)
+            for v0, dv in y_spans
+            for u0, du in x_spans
         ]
 
     occupied_tiles: List[Dict[str, float]] = []
-    for u0, v0 in tile_specs:
-        rx0 = MAT_CENTER_X + u0 * unit_x
+    for u0, v0, du, dv in tile_specs:
+        rx0 = origin_x + u0 * unit_x
         ry0 = origin_y + v0 * unit_y
-        rx1 = rx0 + unit_x
-        ry1 = ry0 + unit_y
+        rw = du * unit_x
+        rh = dv * unit_y
+        rx1 = rx0 + rw
+        ry1 = ry0 + rh
         cx0 = max(0.0, min(sheet_w, rx0))
         cy0 = max(0.0, min(sheet_h, ry0))
         cx1 = max(0.0, min(sheet_w, rx1))
@@ -178,13 +243,15 @@ def get_mat_board_grid(
                 "h": round(cy1 - cy0, 3),
                 "raw_x": round(rx0, 3),
                 "raw_y": round(ry0, 3),
-                "raw_w": round(unit_x, 3),
-                "raw_h": round(unit_y, 3),
+                "raw_w": round(rw, 3),
+                "raw_h": round(rh, 3),
             })
 
     return {
         "template": tname,
-        "origin_x": MAT_CENTER_X,
+        "sheet_w": sheet_w,
+        "sheet_h": sheet_h,
+        "origin_x": origin_x,
         "origin_y": origin_y,
         "unit_x": round(unit_x, 3),
         "unit_y": round(unit_y, 3),
@@ -195,27 +262,30 @@ def get_mat_board_grid(
         "occupied_tiles": occupied_tiles,
     }
 
-# Base Chassis miniature polygons in local coordinates (facing North = -Y)
-# Square is 2x2, Wide is 4x1, Triangle is wedge outline anchored at center of middle back tile
+# Base Chassis miniature polygons in local coordinates (facing North = -Y, 1u = 40.0 mm)
+# Exact proportions matching rules/chassis_macros.tex:
+# - Triangle: 2.80u x 1.87u wedge anchored at center of middle rear tile
+# - Square:   1.84u x 1.84u square centered on tile middle (within 2x2 footprint)
+# - Wide:     3.84u x 0.84u rectangle centered on tile middle (within 4x1 footprint)
 CHASSIS_MINIATURE_SHAPES: Dict[str, List[Tuple[float, float]]] = {
     "Triangle": [
-        (0.0, -58.0),   # Apex front
-        (56.0, -16.0),  # Right shoulder
-        (56.0, 16.8),   # Right rear corner
-        (-56.0, 16.8),  # Left rear corner
-        (-56.0, -16.0), # Left shoulder
+        (0.0, -58.0),   # Apex front (-1.45u)
+        (56.0, -16.0),  # Right shoulder (+1.40u, -0.40u)
+        (56.0, 16.8),   # Right rear corner (+1.40u, +0.42u)
+        (-56.0, 16.8),  # Left rear corner (-1.40u, +0.42u)
+        (-56.0, -16.0), # Left shoulder (-1.40u, -0.40u)
     ],
     "Square": [
-        (-36.0, -36.0),  # Top left
-        (36.0, -36.0),   # Top right
-        (36.0, 36.0),    # Bottom right
-        (-36.0, 36.0),   # Bottom left
+        (-36.8, -36.8),  # Top left (-0.92u, -0.92u)
+        (36.8, -36.8),   # Top right (+0.92u, -0.92u)
+        (36.8, 36.8),    # Bottom right (+0.92u, +0.92u)
+        (-36.8, 36.8),   # Bottom left (-0.92u, +0.92u)
     ],
     "Wide": [
-        (-96.0, -18.0),  # Top left
-        (96.0, -18.0),   # Top right
-        (96.0, 18.0),    # Bottom right
-        (-96.0, 18.0),   # Bottom left
+        (-76.8, -16.8),  # Top left (-1.92u, -0.42u)
+        (76.8, -16.8),   # Top right (+1.92u, -0.42u)
+        (76.8, 16.8),    # Bottom right (+1.92u, +0.42u)
+        (-76.8, 16.8),   # Bottom left (-1.92u, +0.42u)
     ],
 }
 
@@ -361,17 +431,18 @@ def card_to_miniature_offset(
 ) -> Tuple[float, float]:
     """
     Computes local miniature offset (lx, ly) in mm relative to chassis miniature origin (0, 0)
-    from a card placed on the A3 chassis sheet (420 x 297 mm).
-    For Square: origin is sheet center (210, 150), uniform scale 0.273.
-    For Triangle: origin is center of middle back tile (drive wheel axle) at (210, 225), uniform scale 0.273.
-    For Wide: origin is sheet center (210, 150), proportional to 5x1 miniature (192/396 in X, 36/170 in Y).
+    from a card placed on the chassis mat using isotropic MAT_TO_MINI_SCALE (40/140):
+      - Square: origin (210, 150) on A3 (420 x 297 mm)
+      - Triangle: origin (210, 225) on A3 (420 x 297 mm)
+      - Wide: origin (297, 130) on Half-A2 (594 x 210 mm)
     On the sheet: -y is forward (towards front arrow).
     On the miniature: -y is forward (heading North = 0 deg).
     """
-    origin_y, scale_x, scale_y = get_mat_to_mini_scales(chassis_template)
+    origin_x, origin_y = get_mat_origin(chassis_template)
+    _, scale_x, scale_y = get_mat_to_mini_scales(chassis_template)
     card_cx = card_x + card_w / 2.0
     card_cy = card_y + card_h / 2.0
-    dx_mat = card_cx - MAT_CENTER_X
+    dx_mat = card_cx - origin_x
     dy_mat = card_cy - origin_y
     return (dx_mat * scale_x, dy_mat * scale_y)
 

@@ -113,58 +113,72 @@ def load_all_cards() -> Dict[str, Any]:
     }
 
 
-# Template geometry on A3 sheet (420mm x 297mm)
-# Origin (0,0) is top-left, coordinates in millimeters (mm).
-# Standard card size in mm: 64mm width x 89mm height.
-# Half-poker card size in mm: 44mm width x 64mm height
+# Mat dimensions in mm (origin (0,0) is top-left).
+# Uniform isotropic mat scale: 1 arena board unit (40mm) = 140.0mm on every mat.
+# Triangle (3x2 tiles) and Square (2x2 tiles) fit cleanly on A3 (420mm x 297mm);
+# Wide (4x1 tiles) uses Half-A2 (594mm x 210mm, equivalent to 2x A4 landscape).
+# Half-poker card size in mm: 44mm width x 64mm height.
 A3_WIDTH_MM = 420.0
 A3_HEIGHT_MM = 297.0
+HALF_A2_WIDTH_MM = 594.0
+HALF_A2_HEIGHT_MM = 210.0
+MAT_BOARD_UNIT_MM = 140.0
 CARD_WIDTH_MM = 44.0
 CARD_HEIGHT_MM = 64.0
 
-# Chassis boundary templates on A3 landscape sheet (420mm x 297mm)
+# Chassis boundary templates proportionally matched to arena miniature shapes (1u = 140.0mm)
 CHASSIS_TEMPLATES = {
     "Square": {
         "name": "Square",
-        "description": "Full height and slightly narrower than a true square",
+        "description": "True square 1.84u x 1.84u chassis centered on tile middle (A3 mat)",
         "type": "polygon",
-        # Full height (256mm) and slightly narrower than true square (220mm wide)
+        "sheet_width_mm": A3_WIDTH_MM,
+        "sheet_height_mm": A3_HEIGHT_MM,
+        "origin": [210.0, 150.0],
+        # 1.84u x 1.84u = 257.6mm x 257.6mm centered at (210.0, 150.0)
         "points": [
-            [100.0, 24.0],
-            [320.0, 24.0],
-            [320.0, 280.0],
-            [100.0, 280.0],
+            [81.2, 21.2],
+            [338.8, 21.2],
+            [338.8, 278.8],
+            [81.2, 278.8],
         ],
-        "bounds": {"x": 100.0, "y": 24.0, "width": 220.0, "height": 256.0},
+        "bounds": {"x": 81.2, "y": 21.2, "width": 257.6, "height": 257.6},
         "facing": "north",
     },
     "Triangle": {
         "name": "Triangle",
-        "description": "Wedge chassis with forward triangular front and rectangular base",
+        "description": "Wedge 2.80u x 1.87u chassis anchored at center of middle rear tile (A3 mat)",
         "type": "polygon",
-        # Wedge profile: width 360mm, height 281mm: rear y=295, shoulders y=60, apex at (210, 14)
+        "sheet_width_mm": A3_WIDTH_MM,
+        "sheet_height_mm": A3_HEIGHT_MM,
+        "origin": [210.0, 225.0],
+        # Exact miniature wedge scaled by 140mm/u relative to (210.0, 225.0):
+        # apex (0, -1.45u), shoulders (+/-1.40u, -0.40u), rear (+/-1.40u, +0.42u)
         "points": [
-            [210.0, 14.0],   # Front apex tip
-            [390.0, 60.0],   # Right front shoulder
-            [390.0, 295.0],  # Right rear corner
-            [30.0, 295.0],   # Left rear corner
-            [30.0, 60.0],    # Left front shoulder
+            [210.0, 22.0],   # Front apex tip
+            [406.0, 169.0],  # Right front shoulder
+            [406.0, 283.8],  # Right rear corner
+            [14.0, 283.8],   # Left rear corner
+            [14.0, 169.0],   # Left front shoulder
         ],
-        "bounds": {"x": 30.0, "y": 14.0, "width": 360.0, "height": 281.0},
+        "bounds": {"x": 14.0, "y": 22.0, "width": 392.0, "height": 261.8},
         "facing": "north",
     },
     "Wide": {
         "name": "Wide",
-        "description": "Full width but just a bit over half of the vertical space",
+        "description": "4-tile wide 3.84u x 0.84u chassis centered on tile middle (Half-A2 mat)",
         "type": "polygon",
-        # Full width (396mm) and just over half vertical space (170mm high)
+        "sheet_width_mm": HALF_A2_WIDTH_MM,
+        "sheet_height_mm": HALF_A2_HEIGHT_MM,
+        "origin": [297.0, 130.0],
+        # 3.84u x 0.84u = 537.6mm x 117.6mm centered at (297.0, 130.0)
         "points": [
-            [12.0, 65.0],
-            [408.0, 65.0],
-            [408.0, 235.0],
-            [12.0, 235.0],
+            [28.2, 71.2],
+            [565.8, 71.2],
+            [565.8, 188.8],
+            [28.2, 188.8],
         ],
-        "bounds": {"x": 12.0, "y": 65.0, "width": 396.0, "height": 170.0},
+        "bounds": {"x": 28.2, "y": 71.2, "width": 537.6, "height": 117.6},
         "facing": "north",
     },
 }
@@ -180,8 +194,8 @@ def get_chassis_definitions() -> List[Dict[str, Any]]:
         result.append({
             **ch,
             "geometry": geom,
-            "sheet_width_mm": A3_WIDTH_MM,
-            "sheet_height_mm": A3_HEIGHT_MM,
+            "sheet_width_mm": float(geom.get("sheet_width_mm", A3_WIDTH_MM)),
+            "sheet_height_mm": float(geom.get("sheet_height_mm", A3_HEIGHT_MM)),
             "card_width_mm": CARD_WIDTH_MM,
             "card_height_mm": CARD_HEIGHT_MM,
         })

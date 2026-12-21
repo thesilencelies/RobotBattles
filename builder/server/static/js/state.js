@@ -6,33 +6,45 @@ export const CARD_WIDTH_MM = 44.0;
 export const CARD_HEIGHT_MM = 64.0;
 export const A3_WIDTH_MM = 420.0;
 export const A3_HEIGHT_MM = 297.0;
+export const HALF_A2_WIDTH_MM = 594.0;
+export const HALF_A2_HEIGHT_MM = 210.0;
 
-// Arena board-unit and miniature mapping constants (mirrors playtest/engine/field.py)
+// Arena board-unit and isotropic miniature mapping constants (mirrors playtest/engine/field.py)
 export const BOARD_UNIT_MM = 40.0;
+export const MAT_BOARD_UNIT_MM = 140.0;
 export const MAT_CENTER_X = 210.0;
 export const MAT_CENTER_Y = 150.0;
-export const MAT_TO_MINI_SCALE = 0.273;
-export const WIDE_MAT_TO_MINI_SCALE_X = 192.0 / 396.0;
-export const WIDE_MAT_TO_MINI_SCALE_Y = 36.0 / 170.0;
+export const MAT_TO_MINI_SCALE = BOARD_UNIT_MM / MAT_BOARD_UNIT_MM;
+export const WIDE_MAT_TO_MINI_SCALE_X = MAT_TO_MINI_SCALE;
+export const WIDE_MAT_TO_MINI_SCALE_Y = MAT_TO_MINI_SCALE;
 
-export function getMatToMiniScales(chassisTemplate = "Square") {
+export const MAT_SHEET_SPECS = {
+  square: { sheetW: A3_WIDTH_MM, sheetH: A3_HEIGHT_MM, originX: 210.0, originY: 150.0 },
+  triangle: { sheetW: A3_WIDTH_MM, sheetH: A3_HEIGHT_MM, originX: 210.0, originY: 225.0 },
+  wide: { sheetW: HALF_A2_WIDTH_MM, sheetH: HALF_A2_HEIGHT_MM, originX: 297.0, originY: 130.0 },
+};
+
+export function getMatSheetSpec(chassisTemplate = "Square") {
   const t = String(chassisTemplate || "Square").toLowerCase();
-  if (t === "triangle") {
-    return { originY: 225.0, scaleX: MAT_TO_MINI_SCALE, scaleY: MAT_TO_MINI_SCALE };
-  }
-  if (t === "wide") {
-    return { originY: MAT_CENTER_Y, scaleX: WIDE_MAT_TO_MINI_SCALE_X, scaleY: WIDE_MAT_TO_MINI_SCALE_Y };
-  }
-  return { originY: MAT_CENTER_Y, scaleX: MAT_TO_MINI_SCALE, scaleY: MAT_TO_MINI_SCALE };
+  return MAT_SHEET_SPECS[t] || MAT_SHEET_SPECS.square;
 }
 
-export function getMatBoardGrid(chassisTemplate = "Square", sheetW = A3_WIDTH_MM, sheetH = A3_HEIGHT_MM) {
+export function getMatToMiniScales(chassisTemplate = "Square") {
+  const spec = getMatSheetSpec(chassisTemplate);
+  return { originX: spec.originX, originY: spec.originY, scaleX: MAT_TO_MINI_SCALE, scaleY: MAT_TO_MINI_SCALE };
+}
+
+export function getMatBoardGrid(chassisTemplate = "Square", sheetW = null, sheetH = null) {
   const t = String(chassisTemplate || "Square").toLowerCase();
-  const { originY, scaleX, scaleY } = getMatToMiniScales(chassisTemplate);
+  const spec = getMatSheetSpec(chassisTemplate);
+  const w = sheetW !== null && sheetW !== undefined ? sheetW : spec.sheetW;
+  const h = sheetH !== null && sheetH !== undefined ? sheetH : spec.sheetH;
+  const { originX, originY, scaleX, scaleY } = getMatToMiniScales(chassisTemplate);
   const unitX = BOARD_UNIT_MM / scaleX;
   const unitY = BOARD_UNIT_MM / scaleY;
-  const phaseX = t === "square" ? 0.0 : 0.5;
-  const phaseY = t === "square" ? 0.0 : 0.5;
+  // Tile-center alignment (phase = 0.5) on all three chassis mats
+  const phaseX = 0.5;
+  const phaseY = 0.5;
 
   const axisLines = (origin, unit, phase, limit) => {
     const majors = [];
@@ -48,48 +60,49 @@ export function getMatBoardGrid(chassisTemplate = "Square", sheetW = A3_WIDTH_MM
     return { majors: majors.sort((a, b) => a - b), minors: minors.sort((a, b) => a - b) };
   };
 
-  const { majors: majorX, minors: minorX } = axisLines(MAT_CENTER_X, unitX, phaseX, sheetW);
-  const { majors: majorY, minors: minorY } = axisLines(originY, unitY, phaseY, sheetH);
+  const { majors: majorX, minors: minorX } = axisLines(originX, unitX, phaseX, w);
+  const { majors: majorY, minors: minorY } = axisLines(originY, unitY, phaseY, h);
 
   let tileSpecs;
   if (t === "triangle") {
     tileSpecs = [
-      [-0.5, -1.5],
-      [-1.5, -0.5],
-      [-0.5, -0.5],
-      [0.5, -0.5],
+      [-0.5, -1.5, 1.0, 1.0],
+      [-1.5, -0.5, 1.0, 1.0],
+      [-0.5, -0.5, 1.0, 1.0],
+      [0.5, -0.5, 1.0, 1.0],
     ];
   } else if (t === "wide") {
     tileSpecs = [
-      [-2.5, -0.5],
-      [-1.5, -0.5],
-      [-0.5, -0.5],
-      [0.5, -0.5],
-      [1.5, -0.5],
+      [-2.0, -0.5, 0.5, 1.0],
+      [-1.5, -0.5, 1.0, 1.0],
+      [-0.5, -0.5, 1.0, 1.0],
+      [0.5, -0.5, 1.0, 1.0],
+      [1.5, -0.5, 0.5, 1.0],
     ];
   } else {
-    tileSpecs = [
-      [-1.0, -1.0],
-      [0.0, -1.0],
-      [-1.0, 0.0],
-      [0.0, 0.0],
-    ];
+    const spans = [[-1.0, 0.5], [-0.5, 1.0], [0.5, 0.5]];
+    tileSpecs = [];
+    for (const [v0, dv] of spans) {
+      for (const [u0, du] of spans) {
+        tileSpecs.push([u0, v0, du, dv]);
+      }
+    }
   }
 
   const occupiedTiles = [];
-  for (const [u0, v0] of tileSpecs) {
-    const rx0 = MAT_CENTER_X + u0 * unitX;
+  for (const [u0, v0, du, dv] of tileSpecs) {
+    const rx0 = originX + u0 * unitX;
     const ry0 = originY + v0 * unitY;
-    const cx0 = Math.max(0.0, Math.min(sheetW, rx0));
-    const cy0 = Math.max(0.0, Math.min(sheetH, ry0));
-    const cx1 = Math.max(0.0, Math.min(sheetW, rx0 + unitX));
-    const cy1 = Math.max(0.0, Math.min(sheetH, ry0 + unitY));
+    const cx0 = Math.max(0.0, Math.min(w, rx0));
+    const cy0 = Math.max(0.0, Math.min(h, ry0));
+    const cx1 = Math.max(0.0, Math.min(w, rx0 + du * unitX));
+    const cy1 = Math.max(0.0, Math.min(h, ry0 + dv * unitY));
     if (cx1 > cx0 + 0.1 && cy1 > cy0 + 0.1) {
       occupiedTiles.push({ x: cx0, y: cy0, w: cx1 - cx0, h: cy1 - cy0 });
     }
   }
 
-  return { unitX, unitY, majorX, majorY, minorX, minorY, occupiedTiles };
+  return { sheetW: w, sheetH: h, originX, originY, unitX, unitY, majorX, majorY, minorX, minorY, occupiedTiles };
 }
 
 export function normalizeWeaponTemplateName(templateName = "Line") {
@@ -491,8 +504,8 @@ class RobotState {
     const cx = box.xMin + box.width / 2.0;
     const cy = box.yMin + box.height / 2.0;
     const chassisTpl = (this.chassis && this.chassis.template) || "Square";
-    const { originY, scaleX, scaleY } = getMatToMiniScales(chassisTpl);
-    return [(cx - MAT_CENTER_X) * scaleX, (cy - originY) * scaleY];
+    const { originX, originY, scaleX, scaleY } = getMatToMiniScales(chassisTpl);
+    return [(cx - originX) * scaleX, (cy - originY) * scaleY];
   }
 
   getWeaponTemplateClearanceViolations() {

@@ -13,16 +13,16 @@ const CHASSIS_MINIATURE_SHAPES = {
     [-56.0, -16.0],
   ],
   Square: [
-    [-36.0, -36.0],
-    [36.0, -36.0],
-    [36.0, 36.0],
-    [-36.0, 36.0],
+    [-36.8, -36.8],
+    [36.8, -36.8],
+    [36.8, 36.8],
+    [-36.8, 36.8],
   ],
   Wide: [
-    [-96.0, -18.0],
-    [96.0, -18.0],
-    [96.0, 18.0],
-    [-96.0, 18.0],
+    [-76.8, -16.8],
+    [76.8, -16.8],
+    [76.8, 16.8],
+    [-76.8, 16.8],
   ],
 };
 
@@ -1372,11 +1372,12 @@ export class ArenaRenderer {
     const wTemplate = weaponComp.template || (wName.includes("Spinner") ? "Circle" : "Bar");
 
     const BOARD_UNIT_MM = 40.0;
-    const MAT_CENTER_X = 210.0;
+    const MAT_TO_MINI_SCALE = BOARD_UNIT_MM / 140.0;
     const tname = (chassisTemplate || (parentG && parentG.dataset.template) || "Square").toLowerCase();
-    const originY = (tname === "triangle") ? 225.0 : 150.0;
-    const scaleX = (tname === "wide") ? (192.0 / 396.0) : 0.273;
-    const scaleY = (tname === "wide") ? (36.0 / 170.0) : 0.273;
+    const originX = (tname === "wide") ? 297.0 : 210.0;
+    const originY = (tname === "triangle") ? 225.0 : ((tname === "wide") ? 130.0 : 150.0);
+    const scaleX = MAT_TO_MINI_SCALE;
+    const scaleY = MAT_TO_MINI_SCALE;
 
     const rot = Number(weaponComp.rotation) || 0;
     const cardW = (rot === 90 || rot === 270) ? 64.0 : 44.0;
@@ -1385,7 +1386,7 @@ export class ArenaRenderer {
     const rawY = Number(weaponComp.y);
     const cardCx = (Number.isFinite(rawX) ? rawX : 100.0) + cardW / 2.0;
     const cardCy = (Number.isFinite(rawY) ? rawY : 100.0) + cardH / 2.0;
-    const lx = (cardCx - MAT_CENTER_X) * scaleX;
+    const lx = (cardCx - originX) * scaleX;
     const ly = (cardCy - originY) * scaleY;
 
     const wg = document.createElementNS("http://www.w3.org/2000/svg", "g");

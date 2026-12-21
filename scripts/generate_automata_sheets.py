@@ -28,7 +28,7 @@ WORKSPACE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WORKSPACE_DIR))
 
 from builder.server.chassis_sheets import render_pdf_to_png
-from playtest.engine.field import get_mat_board_grid
+from playtest.engine.field import get_mat_board_grid, get_mat_sheet_spec
 from builder.server.data import (
     A3_HEIGHT_MM,
     A3_WIDTH_MM,
@@ -236,6 +236,8 @@ def resolve_layout(
     sheet_w: float = A3_WIDTH_MM,
     sheet_h: float = A3_HEIGHT_MM,
     iterations: int = 150,
+    target_cx: Optional[float] = None,
+    target_cy: Optional[float] = None,
 ) -> List[Dict[str, Any]]:
     """
     Scales and straightens placed cards to ensure strictly zero overlap
@@ -274,17 +276,26 @@ def resolve_layout(
     robot_cx = (min_x + max_x) / 2.0
     robot_cy = (min_y + max_y) / 2.0
 
-    # Target center on A3 landscape sheet (center horizontally, y=155 leaving header clearance)
-    target_cx = sheet_w / 2.0
-    target_cy = 155.0
+    # Target center on sheet
+    if target_cx is None:
+        target_cx = sheet_w / 2.0
+    if target_cy is None:
+        target_cy = 155.0 if sheet_h >= 250.0 else (sheet_h * 0.56)
+
+    # Auto-shrink scale slightly if vertical span (plus relaxation gaps) would exceed sheet height
+    eff_scale = scale
+    orig_span_y = max_y - min_y
+    max_usable_h = sheet_h - 36.0
+    if orig_span_y * eff_scale > max_usable_h and orig_span_y > 1e-4:
+        eff_scale = max(0.50, max_usable_h / orig_span_y)
 
     # 2. Scale positions and dimensions
     boxes: List[Dict[str, Any]] = []
     for c in orig_cards:
-        w = c["orig_w"] * scale
-        h = c["orig_h"] * scale
-        cx = target_cx + (c["orig_cx"] - robot_cx) * scale
-        cy = target_cy + (c["orig_cy"] - robot_cy) * scale
+        w = c["orig_w"] * eff_scale
+        h = c["orig_h"] * eff_scale
+        cx = target_cx + (c["orig_cx"] - robot_cx) * eff_scale
+        cy = target_cy + (c["orig_cy"] - robot_cy) * eff_scale
         boxes.append({
             "id": c["id"],
             "card": c["card"],
@@ -296,6 +307,7 @@ def resolve_layout(
             "cy": cy,
             "target_cx": cx,
             "target_cy": cy,
+            "eff_scale": eff_scale,
         })
 
     # 3. Iterative relaxation to separate overlapping and tightly packed boxes
@@ -561,7 +573,7 @@ def generate_action_table_tex(action_data: Dict[str, Any]) -> str:
 
 
 def generate_robot_page_tikz(bot_info: Dict[str, Any], scale: float = 0.80, min_gap: float = 3.5) -> str:
-    """Generates the TikZ environment for a single robot's A3 landscape page."""
+    """Generates the TikZ environment for a single robot's proportionally sized sheet page."""
     bot_name = bot_info["bot_name"]
     display_name = normalize_robot_name(bot_name)
     chassis = bot_info["chassis"]
@@ -570,6 +582,13 @@ def generate_robot_page_tikz(bot_info: Dict[str, Any], scale: float = 0.80, min_
     total_weight = bot_info["total_weight"]
     total_cost = bot_info["total_cost"]
     flip_str = chassis.get("flip_strength", 0)
+
+    spec = get_mat_sheet_spec(template_name)
+    sheet_w = float(spec["sheet_w"])
+    sheet_h = float(spec["sheet_h"])
+    origin_x = float(spec["origin_x"])
+    origin_y = float(spec["origin_y"])
+    is_wide = template_name.lower() == "wide"
 
     action_table = bot_info["action_table"]
     archetype_name = action_table.get("archetype_name", "Balanced")
@@ -580,15 +599,15 @@ def generate_robot_page_tikz(bot_info: Dict[str, Any], scale: float = 0.80, min_
 
     lines = []
     lines.append(r"\noindent\begin{tikzpicture}[remember picture, overlay, shift={(current page.north west)}, x=1mm, y=-1mm]")
-    lines.append(r"  \path (0,0) rectangle (420, 297);")
+    lines.append(rf"  \path (0,0) rectangle ({sheet_w:g}, {sheet_h:g});")
 
     # 1. Background Grid (subtle 10mm/50mm engineering grid)
     lines.append(r"  % Background Engineering Grid")
-    lines.append(r"  \draw[black!4, step=10] (0,0) grid (420, 297);")
-    lines.append(r"  \draw[black!8, step=50] (0,0) grid (420, 297);")
+    lines.append(rf"  \draw[black!4, step=10] (0,0) grid ({sheet_w:g}, {sheet_h:g});")
+    lines.append(rf"  \draw[black!8, step=50] (0,0) grid ({sheet_w:g}, {sheet_h:g});")
 
-    # 1b. Arena Board-Unit Grid (1.0u major, 0.5u minor, occupied footprint tiles)
-    board_grid = get_mat_board_grid(template_name, sheet_w=A3_WIDTH_MM, sheet_h=A3_HEIGHT_MM)
+    # 1b. Arena Board-Unit Grid (1.0u = 140mm isotropic, tile-center aligned)
+    board_grid = get_mat_board_grid(template_name, sheet_w=sheet_w, sheet_h=sheet_h)
     lines.append(r"  % Arena Board-Unit Grid")
     for tile in board_grid["occupied_tiles"]:
         x0, y0 = tile["x"], tile["y"]
@@ -598,19 +617,19 @@ def generate_robot_page_tikz(bot_info: Dict[str, Any], scale: float = 0.80, min_
         )
     for mx in board_grid["minor_x"]:
         lines.append(
-            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] ({mx:.2f}, 0) -- ({mx:.2f}, 297);"
+            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] ({mx:.2f}, 0) -- ({mx:.2f}, {sheet_h:g});"
         )
     for my in board_grid["minor_y"]:
         lines.append(
-            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] (0, {my:.2f}) -- (420, {my:.2f});"
+            rf"  \draw[black!28, line width=0.4pt, dash pattern=on 2mm off 2mm] (0, {my:.2f}) -- ({sheet_w:g}, {my:.2f});"
         )
     for mx in board_grid["major_x"]:
         lines.append(
-            rf"  \draw[black!55, line width=0.85pt] ({mx:.2f}, 0) -- ({mx:.2f}, 297);"
+            rf"  \draw[black!55, line width=0.85pt] ({mx:.2f}, 0) -- ({mx:.2f}, {sheet_h:g});"
         )
     for my in board_grid["major_y"]:
         lines.append(
-            rf"  \draw[black!55, line width=0.85pt] (0, {my:.2f}) -- (420, {my:.2f});"
+            rf"  \draw[black!55, line width=0.85pt] (0, {my:.2f}) -- ({sheet_w:g}, {my:.2f});"
         )
     for mx in board_grid["major_x"]:
         for my in board_grid["major_y"]:
@@ -624,24 +643,33 @@ def generate_robot_page_tikz(bot_info: Dict[str, Any], scale: float = 0.80, min_
         lines.append(r"  % Chassis Boundary Outline")
         lines.append(rf"  \draw[cyan!60!blue, line width=1.4pt, line join=round, dashed] {pts_str} -- cycle;")
         p0 = points[0]
+        if template_name == "Wide":
+            lbl_x, lbl_y, lbl_anc = 31.0, 74.0, "anchor=north west"
+        elif template_name == "Triangle":
+            lbl_x, lbl_y, lbl_anc = 402.0, 172.0, "anchor=north east"
+        elif template_name == "Square":
+            lbl_x, lbl_y, lbl_anc = 335.8, 275.5, "anchor=south east"
+        else:
+            lbl_x, lbl_y, lbl_anc = p0[0] + 2.0, p0[1] + 2.0, "anchor=north west"
         lines.append(
-            rf"  \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=cyan!60!blue] "
-            rf"at ({p0[0] + 2:.1f}, {p0[1] + 2:.1f}) {{Chassis Boundary ({tex_escape(template_name)})}};"
+            rf"  \node[{lbl_anc}, font=\sffamily\scriptsize\bfseries, text=cyan!60!blue] "
+            rf"at ({lbl_x:.1f}, {lbl_y:.1f}) {{Chassis Boundary ({tex_escape(template_name)})}};"
         )
 
     # 3. Heading / Front Indicator
     lines.append(r"  % Forward Heading Indicator")
-    lines.append(r"  \draw[line width=1.6pt, -{Triangle[length=2.8mm]}, green!60!black] (210, 24) -- (210, 14);")
-    lines.append(r"  \node[anchor=south, font=\sffamily\bfseries\footnotesize, text=green!60!black] at (210, 13) {FRONT / HEADING};")
+    lines.append(rf"  \draw[line width=1.6pt, -{{Triangle[length=2.8mm]}}, green!60!black] ({origin_x:g}, 20) -- ({origin_x:g}, 11);")
+    lines.append(rf"  \node[anchor=south, font=\sffamily\bfseries\footnotesize, text=green!60!black] at ({origin_x:g}, 10) {{FRONT / HEADING}};")
 
     # 4. Title & Robot Specs Plate (Top-Left)
     flip_note = f" \\quad \\textbf{{FLIP:}} {flip_str}" if flip_str else ""
+    plate_y = 6 if is_wide else 10
     lines.append(r"  % Title & Specs Information Plate")
-    lines.append(r"  \node[anchor=north west, fill=white, draw=black!40, rounded corners=2mm, inner sep=3mm, line width=0.7pt] at (12, 12) {")
+    lines.append(rf"  \node[anchor=north west, fill=white, draw=black!40, rounded corners=2mm, inner sep=2.5mm, line width=0.7pt] at (10, {plate_y}) {{")
     lines.append(r"    \begin{minipage}{85mm}")
-    lines.append(rf"      {{\LARGE\bfseries\sffamily {tex_escape(display_name)}}} \par\vspace{{1.5mm}}")
+    lines.append(rf"      {{\LARGE\bfseries\sffamily {tex_escape(display_name)}}} \par\vspace{{1.2mm}}")
     lines.append(rf"      {{\small\sffamily\textbf{{Chassis:}} {tex_escape(chassis_name)} ({tex_escape(template_name)})}} \par\vspace{{0.5mm}}")
-    lines.append(rf"      {{\small\sffamily\textbf{{Archetype:}} {tex_escape(archetype_name)}}} \par\vspace{{2mm}}")
+    lines.append(rf"      {{\small\sffamily\textbf{{Archetype:}} {tex_escape(archetype_name)}}} \par\vspace{{1.5mm}}")
     lines.append(rf"      {{\sffamily\bfseries WEIGHT:}} {total_weight} \quad {{\sffamily\bfseries COST:}} \${total_cost}{flip_note}")
     lines.append(r"    \end{minipage}")
     lines.append(r"  };")
@@ -649,14 +677,15 @@ def generate_robot_page_tikz(bot_info: Dict[str, Any], scale: float = 0.80, min_
     # 5. Action Table Plate (Top-Right)
     action_table_tex = generate_action_table_tex(action_table)
     lines.append(r"  % Automata Action Table")
-    lines.append(r"  \node[anchor=north east, fill=white, draw=black!40, rounded corners=2mm, inner sep=2.5mm, line width=0.7pt] at (408, 12) {")
+    lines.append(rf"  \node[anchor=north east, fill=white, draw=black!40, rounded corners=2mm, inner sep=2.2mm, line width=0.7pt] at ({sheet_w - 10:g}, {plate_y}) {{")
     lines.append(f"    {action_table_tex}")
     lines.append(r"  };")
 
     # 6. Card Nodes
     lines.append(r"  % Robot Component Cards")
-    unrot_w = CARD_WIDTH_MM * scale
-    unrot_h = CARD_HEIGHT_MM * scale
+    eff_scale = boxes[0].get("eff_scale", scale) if boxes else scale
+    unrot_w = CARD_WIDTH_MM * eff_scale
+    unrot_h = CARD_HEIGHT_MM * eff_scale
 
     for b in boxes:
         card_name = b["card"]
@@ -734,10 +763,18 @@ def generate_robot_page_tikz(bot_info: Dict[str, Any], scale: float = 0.80, min_
     return "\n".join(lines)
 
 
-def generate_latex_document(robot_pages_tikz: List[str]) -> str:
-    """Wraps pages in a complete standalone LaTeX document."""
+def generate_latex_document(
+    robot_pages_tikz: List[str],
+    page_sizes_mm: Optional[List[Tuple[float, float]]] = None,
+) -> str:
+    """Wraps pages in a complete standalone LaTeX document supporting per-page sizes."""
+    if page_sizes_mm and len(page_sizes_mm) == len(robot_pages_tikz):
+        first_w, first_h = page_sizes_mm[0]
+    else:
+        first_w, first_h = A3_WIDTH_MM, A3_HEIGHT_MM
+
     preamble = r"""\documentclass{article}
-\usepackage[a3paper,landscape,margin=0mm]{geometry}
+\usepackage[paperwidth=""" + f"{first_w:g}mm,paperheight={first_h:g}mm" + r""",margin=0mm]{geometry}
 \usepackage{tikz}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -748,7 +785,20 @@ def generate_latex_document(robot_pages_tikz: List[str]) -> str:
 
 \begin{document}
 """
-    body = "\n\\null\\newpage\n".join(robot_pages_tikz)
+    if page_sizes_mm and len(page_sizes_mm) == len(robot_pages_tikz) and len(robot_pages_tikz) > 1:
+        parts = []
+        for idx, (pg_tikz, (pw, ph)) in enumerate(zip(robot_pages_tikz, page_sizes_mm)):
+            if idx > 0:
+                parts.append(
+                    f"\\null\\clearpage\n"
+                    f"\\eject\\pdfpagewidth={pw:g}mm\\pdfpageheight={ph:g}mm\n"
+                    f"\\paperwidth={pw:g}mm\\paperheight={ph:g}mm\n"
+                    f"\\textwidth={pw:g}mm\\textheight={ph:g}mm\n"
+                )
+            parts.append(pg_tikz)
+        body = "\n".join(parts)
+    else:
+        body = "\n\\null\\newpage\n".join(robot_pages_tikz)
     postamble = "\n\\null\n\\end{document}\n"
     return preamble + body + postamble
 
@@ -782,8 +832,22 @@ def process_robot_csv(
         total_weight += int(cdata.get("weight", 0))
         total_cost += int(cdata.get("cost", 0))
 
-    # Overlap resolution
-    resolved_boxes = resolve_layout(placed, scale=scale, min_gap=min_gap)
+    # Overlap resolution (sized to the chassis mat: A3 for Square/Triangle, Half-A2 for Wide)
+    tpl_name = chassis.get("template", "Square")
+    spec = get_mat_sheet_spec(tpl_name)
+    sheet_w = float(spec["sheet_w"])
+    sheet_h = float(spec["sheet_h"])
+    target_cx = float(spec["origin_x"])
+    target_cy = 155.0 if sheet_h >= 250.0 else float(spec["origin_y"])
+    resolved_boxes = resolve_layout(
+        placed,
+        scale=scale,
+        min_gap=min_gap,
+        sheet_w=sheet_w,
+        sheet_h=sheet_h,
+        target_cx=target_cx,
+        target_cy=target_cy,
+    )
 
     # Connections
     connected_pairs = extract_connected_pairs(placed, raw_rows)
@@ -959,9 +1023,12 @@ def main() -> None:
     if generate_individual:
         for b_info in processed_bots:
             pdf_path = out_dir / f"{b_info['bot_name']}_sheet.pdf"
-            print(f"Generating individual PDF: {pdf_path.name}...")
+            tpl_name = b_info["chassis"].get("template", "Square")
+            spec = get_mat_sheet_spec(tpl_name)
+            pg_size = (float(spec["sheet_w"]), float(spec["sheet_h"]))
+            print(f"Generating individual PDF: {pdf_path.name} ({pg_size[0]:g}x{pg_size[1]:g}mm)...")
             page_tikz = generate_robot_page_tikz(b_info, scale=args.scale, min_gap=args.gap)
-            doc_tex = generate_latex_document([page_tikz])
+            doc_tex = generate_latex_document([page_tikz], page_sizes_mm=[pg_size])
             compile_latex_to_pdf(doc_tex, pdf_path)
             print(f"  + Created: {pdf_path}")
 
@@ -976,11 +1043,14 @@ def main() -> None:
     if generate_combined:
         combined_pdf_path = out_dir / "automata_sheets.pdf"
         print(f"Generating combined multi-page PDF: {combined_pdf_path.name}...")
-        all_pages_tikz = [
-            generate_robot_page_tikz(b_info, scale=args.scale, min_gap=args.gap)
-            for b_info in processed_bots
-        ]
-        doc_tex = generate_latex_document(all_pages_tikz)
+        all_pages_tikz = []
+        all_page_sizes = []
+        for b_info in processed_bots:
+            tpl_name = b_info["chassis"].get("template", "Square")
+            spec = get_mat_sheet_spec(tpl_name)
+            all_page_sizes.append((float(spec["sheet_w"]), float(spec["sheet_h"])))
+            all_pages_tikz.append(generate_robot_page_tikz(b_info, scale=args.scale, min_gap=args.gap))
+        doc_tex = generate_latex_document(all_pages_tikz, page_sizes_mm=all_page_sizes)
         compile_latex_to_pdf(doc_tex, combined_pdf_path)
         print(f"  + Created: {combined_pdf_path} ({len(all_pages_tikz)} pages)")
 

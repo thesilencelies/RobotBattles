@@ -1,17 +1,17 @@
 id,card,location,connections
-1,"Nautiloid Drum Chassis","chassis:0,0,0",
-2,"Repeat 2207 Hubmotor","chassis:180.0,70.0,90","6;8"
-3,"TPU Plate","chassis:20.0,120.0,0",""
-4,"TPU Plate","chassis:350.0,120.0,0",""
-5,"NightWing AR500 Disc","chassis:190.0,20.0,0","3"
-6,"Single Tooth Disc","chassis:80.0,210.0,180","8"
-7,"Galaxy 1000 3S","chassis:180.0,110.0,90","2;14;15"
-8,"22mm Beetle Gearmotor","chassis:120.0,200.0,90","6;11"
-9,"Banebots Compliant Wheels","chassis:280.0,170.0,0","16;18"
-10,"Banebots Compliant Wheels","chassis:100.0,160.0,0","7;17"
-11,"Galaxy 1000 3S","chassis:180.0,160.0,90","9;16;17"
-12,"Banebots T81 Heavy Wheels","chassis:280.0,80.0,0","16"
-13,"Banebots T81 Heavy Wheels","chassis:100.0,90.0,0","17"
-14,"Repeat 2207 Hubmotor","chassis:240.0,130.0,0","8;10;12;14"
-15,"Repeat 2207 Hubmotor","chassis:140.0,130.0,0","8;11;12;15"
-16,"Forks","chassis:240.0,210.0,180","9;10"
+1,Nautiloid Drum Chassis,"chassis:0,0,0",
+2,Repeat 2207 Hubmotor,"chassis:267.0,50.0,90",6;8
+3,TPU Plate,"chassis:107.0,100.0,0",
+4,TPU Plate,"chassis:437.0,100.0,0",
+5,NightWing AR500 Disc,"chassis:277.0,0.0,0",3
+6,Single Tooth Disc,"chassis:167.0,190.0,180",8
+7,Galaxy 1000 3S,"chassis:267.0,90.0,90",2;14;15
+8,22mm Beetle Gearmotor,"chassis:207.0,180.0,90",6;11
+9,Banebots Compliant Wheels,"chassis:367.0,150.0,0",16;18
+10,Banebots Compliant Wheels,"chassis:187.0,140.0,0",7;17
+11,Galaxy 1000 3S,"chassis:267.0,140.0,90",9;16;17
+12,Banebots T81 Heavy Wheels,"chassis:367.0,60.0,0",16
+13,Banebots T81 Heavy Wheels,"chassis:187.0,70.0,0",17
+14,Repeat 2207 Hubmotor,"chassis:327.0,110.0,0",8;10;12;14
+15,Repeat 2207 Hubmotor,"chassis:227.0,110.0,0",8;11;12;15
+16,Forks,"chassis:327.0,190.0,180",9;10

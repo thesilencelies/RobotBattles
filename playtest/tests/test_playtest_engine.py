@@ -454,17 +454,17 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertAlmostEqual(mx_origin, 210.0, places=1)
         self.assertAlmostEqual(my_origin, 225.0, places=1)
 
-        # Apex tip on miniature: (0.0, -58.0) maps near apex tip on mat (y ~ 12.5mm)
+        # Apex tip on miniature: (0.0, -58.0) maps cleanly to apex tip on mat (y = 225 - 58 * 3.5 = 22.0mm)
         mx_apex, my_apex = local_miniature_to_mat_point(0.0, -58.0, "Triangle")
         self.assertAlmostEqual(mx_apex, 210.0, places=1)
-        self.assertAlmostEqual(my_apex, 12.55, delta=1.0)
+        self.assertAlmostEqual(my_apex, 22.0, delta=0.5)
         self.assertGreater(my_apex, 0.0)  # Cleanly inside mat boundaries!
 
         # Apex weapon placed at x=188, y=20 (width 44, height 64 -> center cx=210, cy=52)
         lx, ly = card_to_miniature_offset(188.0, 20.0, 44.0, 64.0, "Triangle")
         self.assertAlmostEqual(lx, 0.0, places=2)
-        # cy=52 relative to origin 225: (52 - 225) * 0.273 = -47.23 mm
-        self.assertAlmostEqual(ly, -47.23, delta=0.5)
+        # cy=52 relative to origin 225: (52 - 225) * (40/140) = -49.43 mm
+        self.assertAlmostEqual(ly, -49.43, delta=0.5)
 
         # Re-convert back to mat
         mx, my = local_miniature_to_mat_point(lx, ly, "Triangle")
@@ -4225,24 +4225,24 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertAlmostEqual(max(bys) - min(bys), 8.0)
 
     def test_wide_chassis_proportional_mat_mapping(self):
-        """Wide chassis (5x1 units, 192x36mm miniature) maps proportionally from 396x170mm A3 mat."""
+        """Wide chassis (4x1 units, 153.6x33.6mm miniature) maps isotropically from 537.6x117.6mm Half-A2 mat."""
         from playtest.engine.field import card_to_miniature_offset
         from playtest.engine.collision import local_miniature_to_mat_point
 
-        # Card centered at far right edge of Wide sheet (x_center = 210 + 198 = 408) -> lx = +96mm (+2.4u)
-        lx, ly = card_to_miniature_offset(408.0 - 22.0, 150.0 - 32.0, 44.0, 64.0, "Wide")
-        self.assertAlmostEqual(lx, 96.0, places=2)
+        # Card centered at far right edge of Wide boundary (x_center = 297 + 268.8 = 565.8) -> lx = +76.8mm (+1.92u)
+        lx, ly = card_to_miniature_offset(565.8 - 22.0, 130.0 - 32.0, 44.0, 64.0, "Wide")
+        self.assertAlmostEqual(lx, 76.8, places=2)
         self.assertAlmostEqual(ly, 0.0, places=2)
 
-        # Card centered at top edge of Wide sheet (y_center = 65 -> dy = -85) -> ly = -18mm (-0.45u)
-        lx2, ly2 = card_to_miniature_offset(210.0 - 22.0, 65.0 - 32.0, 44.0, 64.0, "Wide")
+        # Card centered at top edge of Wide boundary (y_center = 71.2 -> dy = -58.8) -> ly = -16.8mm (-0.42u)
+        lx2, ly2 = card_to_miniature_offset(297.0 - 22.0, 71.2 - 32.0, 44.0, 64.0, "Wide")
         self.assertAlmostEqual(lx2, 0.0, places=2)
-        self.assertAlmostEqual(ly2, -18.0, places=2)
+        self.assertAlmostEqual(ly2, -16.8, places=2)
 
         # Exact round-trip inverse
         mx, my = local_miniature_to_mat_point(lx, ly2, "Wide")
-        self.assertAlmostEqual(mx, 408.0, places=2)
-        self.assertAlmostEqual(my, 65.0, places=2)
+        self.assertAlmostEqual(mx, 565.8, places=2)
+        self.assertAlmostEqual(my, 71.2, places=2)
 
     def test_weapon_template_clearance_enforcement(self):
         """Enforces weapon template non-overlap and card-center clearance for invertible drive & other self-right."""

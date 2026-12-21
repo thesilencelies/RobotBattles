@@ -446,10 +446,12 @@ def generate_svg_layout(robot_dict: Dict[str, Any]) -> str:
     tpl_name = robot_dict.get("chassis_template", "Square")
     tpl = CHASSIS_TEMPLATES.get(tpl_name, CHASSIS_TEMPLATES["Square"])
     pts_str = " ".join(f"{p[0]},{p[1]}" for p in tpl["points"])
-    board_grid = get_mat_board_grid(tpl_name, sheet_w=420.0, sheet_h=297.0)
+    board_grid = get_mat_board_grid(tpl_name)
+    sheet_w = board_grid["sheet_w"]
+    sheet_h = board_grid["sheet_h"]
 
     svg_parts = [
-        '<svg viewBox="0 0 420 297" class="w-full h-auto max-h-64 border rounded bg-slate-900 border-slate-700 shadow-inner">',
+        f'<svg viewBox="0 0 {sheet_w:g} {sheet_h:g}" class="w-full h-auto max-h-64 border rounded bg-slate-900 border-slate-700 shadow-inner">',
     ]
     for tile in board_grid["occupied_tiles"]:
         svg_parts.append(
@@ -457,13 +459,13 @@ def generate_svg_layout(robot_dict: Dict[str, Any]) -> str:
             f'fill="rgba(56, 189, 248, 0.08)" stroke="rgba(148, 163, 184, 0.45)" stroke-width="1.2"/>'
         )
     for mx in board_grid["minor_x"]:
-        svg_parts.append(f'<line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="297" stroke="rgba(148, 163, 184, 0.22)" stroke-width="0.6" stroke-dasharray="3 3"/>')
+        svg_parts.append(f'<line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="{sheet_h:g}" stroke="rgba(148, 163, 184, 0.22)" stroke-width="0.6" stroke-dasharray="3 3"/>')
     for my in board_grid["minor_y"]:
-        svg_parts.append(f'<line x1="0" y1="{my:.2f}" x2="420" y2="{my:.2f}" stroke="rgba(148, 163, 184, 0.22)" stroke-width="0.6" stroke-dasharray="3 3"/>')
+        svg_parts.append(f'<line x1="0" y1="{my:.2f}" x2="{sheet_w:g}" y2="{my:.2f}" stroke="rgba(148, 163, 184, 0.22)" stroke-width="0.6" stroke-dasharray="3 3"/>')
     for mx in board_grid["major_x"]:
-        svg_parts.append(f'<line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="297" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.2"/>')
+        svg_parts.append(f'<line x1="{mx:.2f}" y1="0" x2="{mx:.2f}" y2="{sheet_h:g}" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.2"/>')
     for my in board_grid["major_y"]:
-        svg_parts.append(f'<line x1="0" y1="{my:.2f}" x2="420" y2="{my:.2f}" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.2"/>')
+        svg_parts.append(f'<line x1="0" y1="{my:.2f}" x2="{sheet_w:g}" y2="{my:.2f}" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.2"/>')
     svg_parts.extend([
         f'<polygon points="{pts_str}" fill="rgba(30, 41, 59, 0.55)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 2"/>',
     ])

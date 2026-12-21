@@ -27,6 +27,7 @@ from .field import (
     WALL_TOP,
     get_chassis_grid_cells,
     get_chassis_polygon,
+    get_mat_origin,
     is_hazard_wall_contact,
     is_in_hazard,
     push_robot_inside_arena_if_past_wall,
@@ -256,8 +257,8 @@ def resolve_inward_damage_progression(
             for nid in robot.connections.get(src_id, []):
                 if nid not in visited and nid in robot.components and not robot.components[nid].is_destroyed:
                     ncomp = robot.components[nid]
-                    origin_y = 225.0 if (robot.chassis_template or "").capitalize() == "Triangle" else MAT_CENTER_Y
-                    dist = math.hypot(ncomp.x - MAT_CENTER_X, ncomp.y - origin_y)
+                    origin_x, origin_y = get_mat_origin(robot.chassis_template)
+                    dist = math.hypot(ncomp.x - origin_x, ncomp.y - origin_y)
                     candidates.append((nid, dist))
 
             if not candidates:
@@ -532,7 +533,8 @@ def _get_downstream_endpoints(cid: str, robot: RobotState) -> Set[str]:
         out = comp.outputs.upper()
         if "D" in out or "M" in out:
             card_cx = (comp.box[0] + comp.box[2]) / 2.0
-            if card_cx < MAT_CENTER_X:
+            origin_x, _ = get_mat_origin(robot.chassis_template)
+            if card_cx < origin_x:
                 endpoints.add("left_drive")
             else:
                 endpoints.add("right_drive")
@@ -860,7 +862,8 @@ def refresh_robot_drive_and_power(
                 continue
 
             card_cx = (c.box[0] + c.box[2]) / 2.0
-            if card_cx < MAT_CENTER_X:
+            origin_x, _ = get_mat_origin(robot.chassis_template)
+            if card_cx < origin_x:
                 left_drive += count
             else:
                 right_drive += count

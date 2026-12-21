@@ -5,25 +5,36 @@
 
 const CHASSIS_TEMPLATES = {
   Square: [
-    [100.0, 24.0],
-    [320.0, 24.0],
-    [320.0, 280.0],
-    [100.0, 280.0],
+    [81.2, 21.2],
+    [338.8, 21.2],
+    [338.8, 278.8],
+    [81.2, 278.8],
   ],
   Triangle: [
-    [210.0, 14.0],
-    [390.0, 60.0],
-    [390.0, 295.0],
-    [30.0, 295.0],
-    [30.0, 60.0],
+    [210.0, 22.0],
+    [406.0, 169.0],
+    [406.0, 283.8],
+    [14.0, 283.8],
+    [14.0, 169.0],
   ],
   Wide: [
-    [12.0, 65.0],
-    [408.0, 65.0],
-    [408.0, 235.0],
-    [12.0, 235.0],
+    [28.2, 71.2],
+    [565.8, 71.2],
+    [565.8, 188.8],
+    [28.2, 188.8],
   ],
 };
+
+function getMatSheetSpec(templateName) {
+  const t = String(templateName || "Square").toLowerCase();
+  if (t === "wide") {
+    return { sheetW: 594.0, sheetH: 210.0, originX: 297.0, originY: 130.0 };
+  }
+  if (t === "triangle") {
+    return { sheetW: 420.0, sheetH: 297.0, originX: 210.0, originY: 225.0 };
+  }
+  return { sheetW: 420.0, sheetH: 297.0, originX: 210.0, originY: 150.0 };
+}
 
 export class RobotViewRenderer {
   // Cache of zoom/pan state per container (player vs automaton)
@@ -199,7 +210,10 @@ export class RobotViewRenderer {
 
           <!-- SVG Layout Stage -->
           <div class="robot-layout-viewport" id="viewport-${containerId}">
-            <svg class="robot-layout-svg" id="svg-${containerId}" viewBox="0 0 420 297" preserveAspectRatio="xMidYMid meet">
+            ${(() => {
+              const matSpec = getMatSheetSpec(robot.chassis_template);
+              return `
+            <svg class="robot-layout-svg" id="svg-${containerId}" viewBox="0 0 ${matSpec.sheetW} ${matSpec.sheetH}" preserveAspectRatio="xMidYMid meet">
               <defs>
                 <pattern id="layout-grid-10-${containerId}" width="10" height="10" patternUnits="userSpaceOnUse">
                   <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#1e293b" stroke-width="0.3"/>
@@ -213,8 +227,8 @@ export class RobotViewRenderer {
               </defs>
 
               <!-- Mat Background -->
-              <rect x="0" y="0" width="420" height="297" fill="#070c14" />
-              <rect x="0" y="0" width="420" height="297" fill="url(#layout-grid-10-${containerId})" />
+              <rect x="0" y="0" width="${matSpec.sheetW}" height="${matSpec.sheetH}" fill="#070c14" />
+              <rect x="0" y="0" width="${matSpec.sheetW}" height="${matSpec.sheetH}" fill="url(#layout-grid-10-${containerId})" />
 
               <!-- Arena Board-Unit Grid Layer -->
               <g class="layer-board-grid">
@@ -225,8 +239,8 @@ export class RobotViewRenderer {
               ${this._renderChassisOutline(robot.chassis_template)}
 
               <!-- Center Centerlines -->
-              <line x1="210" y1="0" x2="210" y2="297" stroke="#334155" stroke-width="0.5" stroke-dasharray="4,4" opacity="0.3"/>
-              <line x1="0" y1="150" x2="420" y2="150" stroke="#334155" stroke-width="0.5" stroke-dasharray="4,4" opacity="0.3"/>
+              <line x1="${matSpec.originX}" y1="0" x2="${matSpec.originX}" y2="${matSpec.sheetH}" stroke="#334155" stroke-width="0.5" stroke-dasharray="4,4" opacity="0.3"/>
+              <line x1="0" y1="${matSpec.originY}" x2="${matSpec.sheetW}" y2="${matSpec.originY}" stroke="#334155" stroke-width="0.5" stroke-dasharray="4,4" opacity="0.3"/>
 
               <!-- Supply Graph Arrows Layer -->
               <g class="layer-supply-lines">
@@ -240,7 +254,8 @@ export class RobotViewRenderer {
 
               <!-- Damage & Feedback Train Overlay Layer -->
               <g class="layer-damage-train" id="train-layer-${containerId}"></g>
-            </svg>
+            </svg>`;
+            })()}
           </div>
 
           <!-- Card Inspector Panel for Selected Component -->
@@ -270,17 +285,12 @@ export class RobotViewRenderer {
 
   static _renderBoardGrid(templateName) {
     const t = String(templateName || "Square").toLowerCase();
-    const BOARD_UNIT_MM = 40.0;
-    const MAT_CENTER_X = 210.0;
-    const originY = t === "triangle" ? 225.0 : 150.0;
-    const scaleX = t === "wide" ? (192.0 / 396.0) : 0.273;
-    const scaleY = t === "wide" ? (36.0 / 170.0) : 0.273;
-    const unitX = BOARD_UNIT_MM / scaleX;
-    const unitY = BOARD_UNIT_MM / scaleY;
-    const phaseX = t === "square" ? 0.0 : 0.5;
-    const phaseY = t === "square" ? 0.0 : 0.5;
-    const sheetW = 420.0;
-    const sheetH = 297.0;
+    const spec = getMatSheetSpec(templateName);
+    const { sheetW, sheetH, originX, originY } = spec;
+    const unitX = 140.0;
+    const unitY = 140.0;
+    const phaseX = 0.5;
+    const phaseY = 0.5;
 
     const axisLines = (origin, unit, phase, limit) => {
       const majors = [];
@@ -296,26 +306,32 @@ export class RobotViewRenderer {
       return { majors, minors };
     };
 
-    const { majors: majorX, minors: minorX } = axisLines(MAT_CENTER_X, unitX, phaseX, sheetW);
+    const { majors: majorX, minors: minorX } = axisLines(originX, unitX, phaseX, sheetW);
     const { majors: majorY, minors: minorY } = axisLines(originY, unitY, phaseY, sheetH);
 
     let tileSpecs;
     if (t === "triangle") {
-      tileSpecs = [[-0.5, -1.5], [-1.5, -0.5], [-0.5, -0.5], [0.5, -0.5]];
+      tileSpecs = [[-0.5, -1.5, 1.0, 1.0], [-1.5, -0.5, 1.0, 1.0], [-0.5, -0.5, 1.0, 1.0], [0.5, -0.5, 1.0, 1.0]];
     } else if (t === "wide") {
-      tileSpecs = [[-2.5, -0.5], [-1.5, -0.5], [-0.5, -0.5], [0.5, -0.5], [1.5, -0.5]];
+      tileSpecs = [[-2.0, -0.5, 0.5, 1.0], [-1.5, -0.5, 1.0, 1.0], [-0.5, -0.5, 1.0, 1.0], [0.5, -0.5, 1.0, 1.0], [1.5, -0.5, 0.5, 1.0]];
     } else {
-      tileSpecs = [[-1.0, -1.0], [0.0, -1.0], [-1.0, 0.0], [0.0, 0.0]];
+      const spans = [[-1.0, 0.5], [-0.5, 1.0], [0.5, 0.5]];
+      tileSpecs = [];
+      for (const [v0, dv] of spans) {
+        for (const [u0, du] of spans) {
+          tileSpecs.push([u0, v0, du, dv]);
+        }
+      }
     }
 
     const parts = [];
-    for (const [u0, v0] of tileSpecs) {
-      const rx0 = MAT_CENTER_X + u0 * unitX;
+    for (const [u0, v0, du, dv] of tileSpecs) {
+      const rx0 = originX + u0 * unitX;
       const ry0 = originY + v0 * unitY;
       const cx0 = Math.max(0.0, Math.min(sheetW, rx0));
       const cy0 = Math.max(0.0, Math.min(sheetH, ry0));
-      const cx1 = Math.max(0.0, Math.min(sheetW, rx0 + unitX));
-      const cy1 = Math.max(0.0, Math.min(sheetH, ry0 + unitY));
+      const cx1 = Math.max(0.0, Math.min(sheetW, rx0 + du * unitX));
+      const cy1 = Math.max(0.0, Math.min(sheetH, ry0 + dv * unitY));
       if (cx1 > cx0 + 0.1 && cy1 > cy0 + 0.1) {
         parts.push(
           `<rect x="${cx0.toFixed(2)}" y="${cy0.toFixed(2)}" width="${(cx1 - cx0).toFixed(2)}" height="${(cy1 - cy0).toFixed(2)}" fill="rgba(0, 229, 255, 0.055)" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" />`
@@ -323,16 +339,16 @@ export class RobotViewRenderer {
       }
     }
     for (const mx of minorX) {
-      parts.push(`<line x1="${mx.toFixed(2)}" y1="0" x2="${mx.toFixed(2)}" y2="297" stroke="rgba(148, 163, 184, 0.2)" stroke-width="0.45" stroke-dasharray="2.5,2.5" />`);
+      parts.push(`<line x1="${mx.toFixed(2)}" y1="0" x2="${mx.toFixed(2)}" y2="${sheetH}" stroke="rgba(148, 163, 184, 0.2)" stroke-width="0.45" stroke-dasharray="2.5,2.5" />`);
     }
     for (const my of minorY) {
-      parts.push(`<line x1="0" y1="${my.toFixed(2)}" x2="420" y2="${my.toFixed(2)}" stroke="rgba(148, 163, 184, 0.2)" stroke-width="0.45" stroke-dasharray="2.5,2.5" />`);
+      parts.push(`<line x1="0" y1="${my.toFixed(2)}" x2="${sheetW}" y2="${my.toFixed(2)}" stroke="rgba(148, 163, 184, 0.2)" stroke-width="0.45" stroke-dasharray="2.5,2.5" />`);
     }
     for (const mx of majorX) {
-      parts.push(`<line x1="${mx.toFixed(2)}" y1="0" x2="${mx.toFixed(2)}" y2="297" stroke="rgba(148, 163, 184, 0.55)" stroke-width="0.95" />`);
+      parts.push(`<line x1="${mx.toFixed(2)}" y1="0" x2="${mx.toFixed(2)}" y2="${sheetH}" stroke="rgba(148, 163, 184, 0.55)" stroke-width="0.95" />`);
     }
     for (const my of majorY) {
-      parts.push(`<line x1="0" y1="${my.toFixed(2)}" x2="420" y2="${my.toFixed(2)}" stroke="rgba(148, 163, 184, 0.55)" stroke-width="0.95" />`);
+      parts.push(`<line x1="0" y1="${my.toFixed(2)}" x2="${sheetW}" y2="${my.toFixed(2)}" stroke="rgba(148, 163, 184, 0.55)" stroke-width="0.95" />`);
     }
     for (const mx of majorX) {
       for (const my of majorY) {
@@ -344,10 +360,12 @@ export class RobotViewRenderer {
 
   static _renderChassisOutline(templateName) {
     const pts = CHASSIS_TEMPLATES[templateName] || CHASSIS_TEMPLATES.Triangle;
+    const spec = getMatSheetSpec(templateName);
     const ptsStr = pts.map(p => `${p[0]},${p[1]}`).join(" ");
+    const labelY = String(templateName || "").toLowerCase() === "wide" ? 30 : 40;
     return `
       <polygon points="${ptsStr}" fill="rgba(30, 41, 59, 0.25)" stroke="#475569" stroke-width="1.8" stroke-dasharray="6,4" />
-      <text x="210" y="40" fill="rgba(148, 163, 184, 0.4)" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">
+      <text x="${spec.originX}" y="${labelY}" fill="rgba(148, 163, 184, 0.4)" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">
         CHASSIS TEMPLATE (${(templateName || "TRIANGLE").toUpperCase()})
       </text>
     `;
@@ -709,9 +727,10 @@ export class RobotViewRenderer {
     });
 
     // 2. Zoom & Pan for SVG layout
+    const matSpec = getMatSheetSpec(robot.chassis_template);
     const updateViewBox = () => {
-      const baseW = 420;
-      const baseH = 297;
+      const baseW = matSpec.sheetW;
+      const baseH = matSpec.sheetH;
       const w = baseW / state.zoom;
       const h = baseH / state.zoom;
       const x = (baseW / 2) - (w / 2) + state.pan.x;

@@ -16,7 +16,7 @@ def get_pdf_page_count(pdf_path: Path) -> int:
 
 
 def test_pnp_generation_and_page_sizes():
-    """Verify that generate_print_and_play.py creates valid A4 (10 pages) and A3 (8 pages) PDFs."""
+    """Verify that generate_print_and_play.py creates valid A4 and A3/Half-A2 PnP PDFs."""
     gen_script = REPO_ROOT / "scripts" / "generate_print_and_play.py"
     res = subprocess.run([sys.executable, str(gen_script)], cwd=REPO_ROOT, capture_output=True, text=True)
     assert res.returncode == 0, f"Generator failed with: {res.stderr}"
@@ -26,19 +26,28 @@ def test_pnp_generation_and_page_sizes():
     assert a4_pdf.is_file(), "A4 PnP PDF not found"
     assert a3_pdf.is_file(), "A3 PnP PDF not found"
 
-    # Check A4 PDF: 10 pages, 841.89 x 595.276 pts
-    assert get_pdf_page_count(a4_pdf) == 10
-    out_a4 = subprocess.check_output(["pdfinfo", "-f", "1", "-l", "10", str(a4_pdf)], text=True)
+    # Check A4 PDF: 15 pages, 841.89 x 595.276 pts
+    a4_pages = get_pdf_page_count(a4_pdf)
+    assert a4_pages == 15
+    out_a4 = subprocess.check_output(["pdfinfo", "-f", "1", "-l", str(a4_pages), str(a4_pdf)], text=True)
     for line in out_a4.splitlines():
         if line.strip().startswith("Page") and "size:" in line:
             assert "841.89" in line and "595.276" in line, f"Unexpected page size: {line}"
 
-    # Check A3 PDF: 8 pages, 1190.55 x 841.89 pts
-    assert get_pdf_page_count(a3_pdf) == 8
-    out_a3 = subprocess.check_output(["pdfinfo", "-f", "1", "-l", "8", str(a3_pdf)], text=True)
+    # Check Mats/Automata PDF: 10 pages (3 chassis mats + 7 baseline automata), each A3 or Half-A2 (Wide)
+    a3_pages = get_pdf_page_count(a3_pdf)
+    assert a3_pages == 10
+    out_a3 = subprocess.check_output(["pdfinfo", "-f", "1", "-l", str(a3_pages), str(a3_pdf)], text=True)
+    found_half_a2 = False
+    found_a3 = False
     for line in out_a3.splitlines():
         if line.strip().startswith("Page") and "size:" in line:
-            assert "1190.55" in line and "841.89" in line, f"Unexpected page size: {line}"
+            is_a3 = "1190.55" in line and "841.89" in line
+            is_half_a2 = "1683.78" in line and "595.276" in line
+            assert is_a3 or is_half_a2, f"Unexpected page size: {line}"
+            found_a3 = found_a3 or is_a3
+            found_half_a2 = found_half_a2 or is_half_a2
+    assert found_a3 and found_half_a2, "Expected both A3 and Half-A2 (Wide) pages in mats PnP PDF"
 
 
 def test_upload_pnp_dry_run():

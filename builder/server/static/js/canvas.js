@@ -7,8 +7,8 @@ import {
   A3_WIDTH_MM,
   CARD_HEIGHT_MM,
   CARD_WIDTH_MM,
-  MAT_CENTER_X,
   getMatBoardGrid,
+  getMatSheetSpec,
   getMatToMiniScales,
   getWeaponTemplateGeometryMini,
   normalizeWeaponTemplateName,
@@ -20,6 +20,12 @@ export class MatCanvas {
   constructor(containerEl, svgEl) {
     this.container = containerEl;
     this.svg = svgEl;
+
+    this.sheetBg = svgEl.querySelector("#sheet-bg");
+    this.sheetGrid = svgEl.querySelector("#sheet-grid");
+    this.sheetCrossV = svgEl.querySelector("#sheet-cross-v");
+    this.sheetCrossH = svgEl.querySelector("#sheet-cross-h");
+    this.chassisHeading = svgEl.querySelector("#chassis-heading");
 
     this.layerBoardGrid = svgEl.querySelector("#layer-board-grid");
     this.layerChassis = svgEl.querySelector("#layer-chassis");
@@ -36,12 +42,16 @@ export class MatCanvas {
     this.plateCost = svgEl.querySelector("#plate-cost");
     this.plateFlip = svgEl.querySelector("#plate-flip");
 
+    this.sheetW = A3_WIDTH_MM;
+    this.sheetH = A3_HEIGHT_MM;
+    this._lastChassisTemplate = null;
+
     // Viewport transform (mm coordinate space)
     this.viewBox = {
       x: 0,
       y: 0,
-      w: A3_WIDTH_MM,
-      h: A3_HEIGHT_MM,
+      w: this.sheetW,
+      h: this.sheetH,
     };
 
     this.panMode = false;
@@ -93,10 +103,10 @@ export class MatCanvas {
 
   zoomAt(svgFocusX, svgFocusY, factor) {
     const minW = 80;
-    const maxW = A3_WIDTH_MM * 2.5;
+    const maxW = this.sheetW * 2.5;
 
     const newW = Math.max(minW, Math.min(maxW, this.viewBox.w * factor));
-    const newH = newW * (A3_HEIGHT_MM / A3_WIDTH_MM);
+    const newH = newW * (this.sheetH / this.sheetW);
 
     // Zoom centered on focus point
     const ratioX = (svgFocusX - this.viewBox.x) / this.viewBox.w;
@@ -121,8 +131,8 @@ export class MatCanvas {
     this.viewBox = {
       x: 0,
       y: 0,
-      w: A3_WIDTH_MM,
-      h: A3_HEIGHT_MM,
+      w: this.sheetW,
+      h: this.sheetH,
     };
     this._updateViewBox();
   }
@@ -266,6 +276,7 @@ export class MatCanvas {
   }
 
   render() {
+    this._syncSheetDimensions();
     this._renderBoardGrid();
     this._renderChassis();
     this._renderConnections();
@@ -273,12 +284,53 @@ export class MatCanvas {
     this._renderWeaponTemplates();
   }
 
+  _syncSheetDimensions() {
+    const chassisTpl = (state.chassis && state.chassis.template) || "Square";
+    const spec = getMatSheetSpec(chassisTpl);
+    const w = (state.chassis && Number(state.chassis.sheet_width_mm)) || spec.sheetW;
+    const h = (state.chassis && Number(state.chassis.sheet_height_mm)) || spec.sheetH;
+    const dimsChanged = (w !== this.sheetW || h !== this.sheetH);
+    this.sheetW = w;
+    this.sheetH = h;
+
+    if (this.sheetBg) {
+      this.sheetBg.setAttribute("width", `${w}`);
+      this.sheetBg.setAttribute("height", `${h}`);
+    }
+    if (this.sheetGrid) {
+      this.sheetGrid.setAttribute("width", `${w}`);
+      this.sheetGrid.setAttribute("height", `${h}`);
+    }
+    if (this.sheetCrossV) {
+      this.sheetCrossV.setAttribute("x1", `${spec.originX}`);
+      this.sheetCrossV.setAttribute("x2", `${spec.originX}`);
+      this.sheetCrossV.setAttribute("y1", "16");
+      this.sheetCrossV.setAttribute("y2", `${h - 12}`);
+    }
+    if (this.sheetCrossH) {
+      this.sheetCrossH.setAttribute("x1", "16");
+      this.sheetCrossH.setAttribute("x2", `${w - 16}`);
+      this.sheetCrossH.setAttribute("y1", `${spec.originY}`);
+      this.sheetCrossH.setAttribute("y2", `${spec.originY}`);
+    }
+    if (this.chassisHeading) {
+      const headingY = String(chassisTpl).toLowerCase() === "wide" ? 16 : 14;
+      this.chassisHeading.setAttribute("transform", `translate(${spec.originX}, ${headingY})`);
+    }
+    if (dimsChanged || this._lastChassisTemplate === null) {
+      this._lastChassisTemplate = chassisTpl;
+      this.zoomFit();
+    } else {
+      this._lastChassisTemplate = chassisTpl;
+    }
+  }
+
   _renderBoardGrid() {
     if (!this.layerBoardGrid) return;
     this.layerBoardGrid.innerHTML = "";
 
     const chassisTpl = (state.chassis && state.chassis.template) || "Square";
-    const grid = getMatBoardGrid(chassisTpl, A3_WIDTH_MM, A3_HEIGHT_MM);
+    const grid = getMatBoardGrid(chassisTpl, this.sheetW, this.sheetH);
 
     for (const tile of grid.occupiedTiles) {
       const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
@@ -297,7 +349,7 @@ export class MatCanvas {
       l.setAttribute("x1", mx.toFixed(2));
       l.setAttribute("y1", "0");
       l.setAttribute("x2", mx.toFixed(2));
-      l.setAttribute("y2", `${A3_HEIGHT_MM}`);
+      l.setAttribute("y2", `${this.sheetH}`);
       l.setAttribute("stroke", "rgba(148, 163, 184, 0.22)");
       l.setAttribute("stroke-width", "0.45");
       l.setAttribute("stroke-dasharray", "2.5,2.5");
@@ -308,7 +360,7 @@ export class MatCanvas {
       const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
       l.setAttribute("x1", "0");
       l.setAttribute("y1", my.toFixed(2));
-      l.setAttribute("x2", `${A3_WIDTH_MM}`);
+      l.setAttribute("x2", `${this.sheetW}`);
       l.setAttribute("y2", my.toFixed(2));
       l.setAttribute("stroke", "rgba(148, 163, 184, 0.22)");
       l.setAttribute("stroke-width", "0.45");
@@ -321,7 +373,7 @@ export class MatCanvas {
       l.setAttribute("x1", mx.toFixed(2));
       l.setAttribute("y1", "0");
       l.setAttribute("x2", mx.toFixed(2));
-      l.setAttribute("y2", `${A3_HEIGHT_MM}`);
+      l.setAttribute("y2", `${this.sheetH}`);
       l.setAttribute("stroke", "rgba(148, 163, 184, 0.58)");
       l.setAttribute("stroke-width", "0.95");
       this.layerBoardGrid.appendChild(l);
@@ -331,7 +383,7 @@ export class MatCanvas {
       const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
       l.setAttribute("x1", "0");
       l.setAttribute("y1", my.toFixed(2));
-      l.setAttribute("x2", `${A3_WIDTH_MM}`);
+      l.setAttribute("x2", `${this.sheetW}`);
       l.setAttribute("y2", my.toFixed(2));
       l.setAttribute("stroke", "rgba(148, 163, 184, 0.58)");
       l.setAttribute("stroke-width", "0.95");
@@ -355,7 +407,7 @@ export class MatCanvas {
     this.layerWeaponTemplates.innerHTML = "";
 
     const chassisTpl = (state.chassis && state.chassis.template) || "Square";
-    const { originY, scaleX, scaleY } = getMatToMiniScales(chassisTpl);
+    const { originX, originY, scaleX, scaleY } = getMatToMiniScales(chassisTpl);
     const violations = state.getWeaponTemplateClearanceViolations();
 
     const violatingWeaponIds = new Set();
@@ -369,7 +421,7 @@ export class MatCanvas {
       }
     }
 
-    const miniToMat = ([lx, ly]) => [MAT_CENTER_X + lx / scaleX, originY + ly / scaleY];
+    const miniToMat = ([lx, ly]) => [originX + lx / scaleX, originY + ly / scaleY];
 
     for (const card of state.placedCards) {
       const cd = card.cardData || {};
@@ -378,7 +430,7 @@ export class MatCanvas {
       const box = state.getCardBox(card);
       const cardCx = box.xMin + box.width / 2.0;
       const cardCy = box.yMin + box.height / 2.0;
-      const offset = [(cardCx - MAT_CENTER_X) * scaleX, (cardCy - originY) * scaleY];
+      const offset = [(cardCx - originX) * scaleX, (cardCy - originY) * scaleY];
       const tpl = normalizeWeaponTemplateName(cd.template || "Line");
       const geom = getWeaponTemplateGeometryMini(tpl, offset);
       const rot = ((Number(card.rotation) || 0) % 360 + 360) % 360;

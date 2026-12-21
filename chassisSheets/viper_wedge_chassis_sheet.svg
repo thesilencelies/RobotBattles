@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420.0 297.0" width="420.0mm" height="297.0mm" class="a3-sheet-svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420.0 297.0" width="420.0mm" height="297.0mm" class="chassis-sheet-svg">
   <defs>
     <pattern id="grid-10" width="10" height="10" patternUnits="userSpaceOnUse">
       <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#f1f5f9" stroke-width="0.3"/>
@@ -18,72 +18,77 @@
   <!-- Subtle 10mm Snap Grid Layer -->
   <rect x="0" y="0" width="420.0" height="297.0" fill="url(#grid-50)"/>
 
-  <!-- Arena Board-Unit Grid Layer (1.0u major, 0.5u minor, occupied footprint tiles) -->
+  <!-- Arena Board-Unit Grid Layer (1.0u = 140mm isotropic, tile-center aligned) -->
   <g class="board-unit-grid">
-    <rect x="63.48" y="3.48" width="146.52" height="146.52" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
-    <rect x="210.00" y="3.48" width="146.52" height="146.52" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
-    <rect x="63.48" y="150.00" width="146.52" height="146.52" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
-    <rect x="210.00" y="150.00" width="146.52" height="146.52" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
-    <line x1="136.74" y1="0" x2="136.74" y2="297.0" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
-    <line x1="283.26" y1="0" x2="283.26" y2="297.0" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
-    <line x1="0" y1="76.74" x2="420.0" y2="76.74" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
-    <line x1="0" y1="223.26" x2="420.0" y2="223.26" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
-    <line x1="63.48" y1="0" x2="63.48" y2="297.0" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
-    <line x1="210.00" y1="0" x2="210.00" y2="297.0" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
-    <line x1="356.52" y1="0" x2="356.52" y2="297.0" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
-    <line x1="0" y1="3.48" x2="420.0" y2="3.48" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
-    <line x1="0" y1="150.00" x2="420.0" y2="150.00" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
-    <circle cx="63.48" cy="3.48" r="1.1" fill="#475569" opacity="0.8"/>
-    <circle cx="63.48" cy="150.00" r="1.1" fill="#475569" opacity="0.8"/>
-    <circle cx="210.00" cy="3.48" r="1.1" fill="#475569" opacity="0.8"/>
-    <circle cx="210.00" cy="150.00" r="1.1" fill="#475569" opacity="0.8"/>
-    <circle cx="356.52" cy="3.48" r="1.1" fill="#475569" opacity="0.8"/>
-    <circle cx="356.52" cy="150.00" r="1.1" fill="#475569" opacity="0.8"/>
+    <rect x="70.00" y="10.00" width="70.00" height="70.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <rect x="140.00" y="10.00" width="140.00" height="70.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <rect x="280.00" y="10.00" width="70.00" height="70.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <rect x="70.00" y="80.00" width="70.00" height="140.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <rect x="140.00" y="80.00" width="140.00" height="140.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <rect x="280.00" y="80.00" width="70.00" height="140.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <rect x="70.00" y="220.00" width="70.00" height="70.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <rect x="140.00" y="220.00" width="140.00" height="70.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <rect x="280.00" y="220.00" width="70.00" height="70.00" fill="rgba(59, 130, 246, 0.06)" stroke="#64748b" stroke-width="0.9"/>
+    <line x1="70.00" y1="0" x2="70.00" y2="297.0" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+    <line x1="210.00" y1="0" x2="210.00" y2="297.0" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+    <line x1="350.00" y1="0" x2="350.00" y2="297.0" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+    <line x1="0" y1="10.00" x2="420.0" y2="10.00" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+    <line x1="0" y1="150.00" x2="420.0" y2="150.00" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+    <line x1="0" y1="290.00" x2="420.0" y2="290.00" stroke="#94a3b8" stroke-width="0.45" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+    <line x1="140.00" y1="0" x2="140.00" y2="297.0" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
+    <line x1="280.00" y1="0" x2="280.00" y2="297.0" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
+    <line x1="0" y1="80.00" x2="420.0" y2="80.00" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
+    <line x1="0" y1="220.00" x2="420.0" y2="220.00" stroke="#475569" stroke-width="0.95" opacity="0.75"/>
+    <circle cx="140.00" cy="80.00" r="1.1" fill="#475569" opacity="0.8"/>
+    <circle cx="140.00" cy="220.00" r="1.1" fill="#475569" opacity="0.8"/>
+    <circle cx="280.00" cy="80.00" r="1.1" fill="#475569" opacity="0.8"/>
+    <circle cx="280.00" cy="220.00" r="1.1" fill="#475569" opacity="0.8"/>
   </g>
 
-  <!-- Centerlines -->
-  <line x1="210.0" y1="35" x2="210.0" y2="272.0" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
-  <line x1="30" y1="148.5" x2="390.0" y2="148.5" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
+  <!-- Centerlines (through chassis center pin) -->
+  <line x1="210.0" y1="24" x2="210.0" y2="281.0" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
+  <line x1="20" y1="150.0" x2="400.0" y2="150.0" stroke="#93c5fd" stroke-width="0.4" stroke-dasharray="4,4" opacity="0.5"/>
+  <circle cx="210.0" cy="150.0" r="2.2" fill="#0f172a" opacity="0.75"/>
 
   <!-- Chassis Boundary Shape -->
-  <polygon points="100.0,24.0 320.0,24.0 320.0,280.0 100.0,280.0" fill="rgba(2, 132, 199, 0.03)" stroke="#0284c7" stroke-width="2.0" stroke-dasharray="6,4" stroke-linejoin="round" class="chassis-boundary-shape"/>
-  <text x="316.0" y="28.5" fill="#0284c7" font-family="sans-serif" font-size="3.8" font-weight="bold" text-anchor="end">Chassis Boundary (Square)</text>
+  <polygon points="81.2,21.2 338.8,21.2 338.8,278.8 81.2,278.8" fill="rgba(2, 132, 199, 0.03)" stroke="#0284c7" stroke-width="2.0" stroke-dasharray="6,4" stroke-linejoin="round" class="chassis-boundary-shape"/>
+  <text x="334.8" y="27.5" fill="#0284c7" font-family="sans-serif" font-size="3.8" font-weight="bold" text-anchor="end">Chassis Boundary (Square)</text>
 
   <!-- Forward / Facing Indicator -->
-  <g class="facing-indicator" transform="translate(210.0, 20)">
-    <line x1="0" y1="8" x2="0" y2="0" stroke="#15803d" stroke-width="1.8" marker-end="url(#arrow)"/>
-    <text x="0" y="-2" fill="#15803d" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle" letter-spacing="1">FRONT / HEADING</text>
+  <g class="facing-indicator" transform="translate(210.0, 13.0)">
+    <line x1="0" y1="7" x2="0" y2="0" stroke="#15803d" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="0" y="-2" fill="#15803d" font-family="sans-serif" font-size="4.8" font-weight="bold" text-anchor="middle" letter-spacing="1">FRONT / HEADING</text>
   </g>
 
   <!-- Chassis Corner Information Plate (Card-Coherent Styling) -->
-  <g class="chassis-corner-plate" transform="translate(12, 12)">
-    <rect x="0" y="0" width="88" height="54" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
-    <text x="44" y="7.5" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="5.2" font-weight="bold" text-anchor="middle">Viper Wedge Chassis</text>
-    <text x="44" y="12.5" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="3.5" text-anchor="middle">Template: Square</text>
-    <image href="/components/kits_and_chassis/viper-combat-robot-kit-base.png" x="4" y="15" width="80" height="23" preserveAspectRatio="xMidYMid meet"/>
+  <g class="chassis-corner-plate" transform="translate(6, 10)">
+    <rect x="0" y="0" width="72" height="54" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+    <text x="36.0" y="7.5" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="4.6" font-weight="bold" text-anchor="middle">Viper Wedge Chassis</text>
+    <text x="36.0" y="12.5" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="3.5" text-anchor="middle">Template: Square</text>
+    <image href="/components/kits_and_chassis/viper-combat-robot-kit-base.png" x="4" y="15" width="64" height="23" preserveAspectRatio="xMidYMid meet"/>
     <g transform="translate(4, 39.5)">
-      <rect x="0" y="0" width="80" height="11" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.5"/>
-      <text x="13" y="4" fill="#64748b" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">WEIGHT</text>
-      <text x="13" y="9" fill="#0f172a" font-family="sans-serif" font-size="4.2" font-weight="bold" text-anchor="middle">2</text>
-      <line x1="27" y1="1.5" x2="27" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
-      <text x="40" y="4" fill="#64748b" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">COST</text>
-      <text x="40" y="9" fill="#008014" font-family="sans-serif" font-size="4.2" font-weight="bold" text-anchor="middle">$2</text>
-      <line x1="53" y1="1.5" x2="53" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
-      <text x="66" y="4" fill="#64748b" font-family="sans-serif" font-size="2.6" font-weight="bold" text-anchor="middle">FLIP STR</text>
-      <text x="66" y="9" fill="#b91c1c" font-family="sans-serif" font-size="4.2" font-weight="bold" text-anchor="middle">4</text>
+      <rect x="0" y="0" width="64" height="11" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="10.7" y="4" fill="#64748b" font-family="sans-serif" font-size="2.4" font-weight="bold" text-anchor="middle">WEIGHT</text>
+      <text x="10.7" y="9" fill="#0f172a" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">2</text>
+      <line x1="21.3" y1="1.5" x2="21.3" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="32.0" y="4" fill="#64748b" font-family="sans-serif" font-size="2.4" font-weight="bold" text-anchor="middle">COST</text>
+      <text x="32.0" y="9" fill="#008014" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">$2</text>
+      <line x1="42.7" y1="1.5" x2="42.7" y2="9.5" stroke="#e2e8f0" stroke-width="0.5"/>
+      <text x="53.3" y="4" fill="#64748b" font-family="sans-serif" font-size="2.4" font-weight="bold" text-anchor="middle">FLIP STR</text>
+      <text x="53.3" y="9" fill="#b91c1c" font-family="sans-serif" font-size="4.0" font-weight="bold" text-anchor="middle">4</text>
     </g>
     
     
   </g>
 
   <!-- Rules Note on Sheet -->
-  <g class="sheet-rules-note" transform="translate(270.0, 10)">
-    <text x="0" y="6" fill="#64748b" font-family="sans-serif" font-size="3.6">A3 Mat (420mm x 297mm) - Cards: 44mm x 64mm (Half-Poker)</text>
-    <text x="0" y="11" fill="#64748b" font-family="sans-serif" font-size="3.6">All installed robot cards must sit on the chassis boundary</text>
+  <g class="sheet-rules-note" transform="translate(270.0, 8)">
+    <text x="142" y="6" fill="#64748b" font-family="sans-serif" font-size="3.4" text-anchor="end">A3 Mat (420mm x 297mm) - 1 Tile = 140mm - Cards: 44mm x 64mm</text>
+    <text x="142" y="10.5" fill="#64748b" font-family="sans-serif" font-size="3.4" text-anchor="end">All installed robot cards must sit on or within the chassis boundary</text>
   </g>
 
   <!-- Scale Bar (Bottom Right) -->
-  <g class="scale-bar" transform="translate(355.0, 287.0)">
+  <g class="scale-bar" transform="translate(360.0, 288.0)">
     <line x1="0" y1="0" x2="44" y2="0" stroke="#64748b" stroke-width="0.8"/>
     <line x1="0" y1="-2" x2="0" y2="2" stroke="#64748b" stroke-width="0.8"/>
     <line x1="44" y1="-2" x2="44" y2="2" stroke="#64748b" stroke-width="0.8"/>
