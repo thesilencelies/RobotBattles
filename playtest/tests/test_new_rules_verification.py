@@ -36,29 +36,35 @@ class TestNewRulesVerification(unittest.TestCase):
 
     def test_wall_push_in_on_rotation(self):
         """
-        Rule: when a robot would occupy any tile past a wall (say due to rotating)
-        it is pushed into the arena until all of it is inside the arena.
+        Rule: If a robot's template extends past a wall (e.g. due to rotating),
+        it is pushed back into the arena tile-by-tile until completely inside.
         Arena interior is [100, 700] x [100, 700].
         """
-        pose_wide = Pose(x=420.0, y=140.0, theta=90.0)
+        from playtest.engine.field import get_chassis_polygon, is_chassis_template_past_wall
+
+        pose_wide = Pose(x=400.0, y=120.0, theta=90.0)
+        self.assertTrue(is_chassis_template_past_wall(pose_wide, "Wide"))
         pushed = push_robot_inside_arena_if_past_wall(pose_wide, "Wide")
-        self.assertGreaterEqual(pushed.y, 180.0)
+        self.assertEqual(pushed.y, 200.0)
+        self.assertFalse(is_chassis_template_past_wall(pushed, "Wide"))
 
-        cells = get_chassis_grid_cells("Wide", pushed)
-        for cx, cy in cells:
-            self.assertGreaterEqual(cx * 40, 100)
-            self.assertLessEqual((cx + 1) * 40, 700)
-            self.assertGreaterEqual(cy * 40, 100)
-            self.assertLessEqual((cy + 1) * 40, 700)
+        for vx, vy in get_chassis_polygon("Wide", pushed.x, pushed.y, pushed.theta):
+            self.assertGreaterEqual(vx, 100.0)
+            self.assertLessEqual(vx, 700.0)
+            self.assertGreaterEqual(vy, 100.0)
+            self.assertLessEqual(vy, 700.0)
 
-        pose_tri = Pose(x=140.0, y=420.0, theta=90.0)
+        pose_tri = Pose(x=120.0, y=400.0, theta=270.0)
+        self.assertTrue(is_chassis_template_past_wall(pose_tri, "Triangle"))
         pushed_tri = push_robot_inside_arena_if_past_wall(pose_tri, "Triangle")
-        cells_tri = get_chassis_grid_cells("Triangle", pushed_tri)
-        for cx, cy in cells_tri:
-            self.assertGreaterEqual(cx * 40, 100)
-            self.assertLessEqual((cx + 1) * 40, 700)
-            self.assertGreaterEqual(cy * 40, 100)
-            self.assertLessEqual((cy + 1) * 40, 700)
+        self.assertEqual(pushed_tri.x, 160.0)
+        self.assertFalse(is_chassis_template_past_wall(pushed_tri, "Triangle"))
+
+        for vx, vy in get_chassis_polygon("Triangle", pushed_tri.x, pushed_tri.y, pushed_tri.theta):
+            self.assertGreaterEqual(vx, 100.0)
+            self.assertLessEqual(vx, 700.0)
+            self.assertGreaterEqual(vy, 100.0)
+            self.assertLessEqual(vy, 700.0)
 
     def test_raised_robot_deflection_on_push(self):
         """

@@ -1717,6 +1717,8 @@ class TestPlaytestEngine(unittest.TestCase):
         match = create_match(csv_text, "Vyper_Spinner", "Player Flipper")
         p_bot = match.player_robot
         a_bot = match.automaton_robot
+        # Keep automaton centered away from corner hazard walls during the throw
+        a_bot.pose = Pose(x=400.0, y=360.0, theta=180.0)
 
         # Four-Bar Lifter has Reset keyword
         lifter = next(c for c in p_bot.components.values() if "four-bar lifter" in c.name.lower())
@@ -2614,8 +2616,9 @@ class TestPlaytestEngine(unittest.TestCase):
         # Straight forward 3 units = 75mm west -> from 150 to 75, hitting WALL_LEFT (100)
         execute_turn(match, MoveChoice(3, 3), fixed_automaton_roll=1)
 
-        # Verify robot stopped at the wall (clamped to perimeter and snapped to discrete 40mm grid = 120)
-        self.assertAlmostEqual(p_bot.pose.x, 120.0, places=1)
+        # Verify robot stopped completely inside the arena at the left wall
+        # (Square half-width 36.8mm -> x=160 has min_x=123.2 >= WALL_LEFT=100; x=120 would extend past wall)
+        self.assertAlmostEqual(p_bot.pose.x, 160.0, places=1)
 
         # Verify weapon contacted wall: damage marker reset to Stage 1
         wall_logs = [e.message for e in match.log if "contacted the wall" in e.message]
@@ -3579,89 +3582,230 @@ class TestPlaytestEngine(unittest.TestCase):
 
     def test_discrete_grid_chassis_occupancy_cells(self):
         """
-        Tests snapped chassis footprints across all 8 headings (0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°):
-        - Square: always 4 squares (2x2) regardless of heading.
-        - Wide: always 5 squares (5x1 orthogonal, 5-square diagonal line at 45°).
-        - Triangle: 4 squares orthogonally (T-piece), 6 squares diagonally (3-2-1 staircase).
+        Tests tile-center positioning across all 8 headings (0°, 45°, ..., 315°)
+        and all 3 chassis templates (Square, Wide, Triangle):
+        Every chassis moves with its center on the middle of a single grid tile
+        and rotates around that center point (no discrete tile-occupancy envelopes).
         """
         from playtest.engine.field import get_chassis_grid_cells
         from playtest.engine.types import Pose
 
         all_headings = [0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0]
 
-        # 1. Square Chassis: ALWAYS 4 squares across all 8 headings
-        for h in all_headings:
-            sq_cells = get_chassis_grid_cells("Square", Pose(400.0, 400.0, h))
-            self.assertEqual(len(sq_cells), 4, f"Square at {h}° must have 4 cells, got {len(sq_cells)}")
-            self.assertEqual(sq_cells, {(9, 9), (10, 9), (9, 10), (10, 10)})
-
-        # 2. Wide Chassis: ALWAYS 5 squares across all 8 headings
-        for h in all_headings:
-            w_cells = get_chassis_grid_cells("Wide", Pose(400.0, 400.0, h))
-            self.assertEqual(len(w_cells), 5, f"Wide at {h}° must have 5 cells, got {len(w_cells)}")
-
-        # Verify Wide orthogonal line and diagonal line
-        w_north = get_chassis_grid_cells("Wide", Pose(400.0, 400.0, 0.0))
-        self.assertEqual(w_north, {(8, 10), (9, 10), (10, 10), (11, 10), (12, 10)})
-        w_ne = get_chassis_grid_cells("Wide", Pose(400.0, 400.0, 45.0))
-        self.assertEqual(w_ne, {(8, 8), (9, 9), (10, 10), (11, 11), (12, 12)})
-
-        # 3. Triangle Chassis (anchored at center of middle back tile):
-        # 4 squares orthogonal, 6 squares diagonal (3-2-1 staircase)
-        for h in [0.0, 90.0, 180.0, 270.0]:
-            tri_ortho = get_chassis_grid_cells("Triangle", Pose(400.0, 400.0, h))
-            self.assertEqual(len(tri_ortho), 4, f"Triangle at orthogonal {h}° must have 4 cells, got {len(tri_ortho)}")
-        for h in [45.0, 135.0, 225.0, 315.0]:
-            tri_diag = get_chassis_grid_cells("Triangle", Pose(400.0, 400.0, h))
-            self.assertEqual(len(tri_diag), 6, f"Triangle at diagonal {h}° must have 6 cells, got {len(tri_diag)}")
-
-        # Verify Triangle anchor alignment at 0° (North):
-        # Anchor at (400, 400) -> middle back tile is (10, 10)
-        # Rear base is at row 10: (9, 10), (10, 10), (11, 10)
-        # Front stem is at row 9: (10, 9)
-        tri_north = get_chassis_grid_cells("Triangle", Pose(400.0, 400.0, 0.0))
-        self.assertEqual(tri_north, {(9, 10), (10, 10), (11, 10), (10, 9)})
-
-        # Verify Triangle at 45°: 3 leading, 2 middle, 1 trailing
-        tri_ne = get_chassis_grid_cells("Triangle", Pose(400.0, 400.0, 45.0))
-        self.assertEqual(tri_ne, {(9, 9), (10, 9), (11, 9), (10, 10), (11, 10), (11, 11)})
+        for tpl in ("Square", "Wide", "Triangle"):
+            for h in all_headings:
+                cells = get_chassis_grid_cells(tpl, Pose(400.0, 400.0, h))
+                self.assertEqual(len(cells), 1, f"{tpl} at {h}° must sit on 1 center tile")
+                # (400, 400) is tile center (col=7, row=7) on the [100, 700] 15x15 grid
+                self.assertEqual(cells, {(7, 7)})
 
     def test_discrete_turn_and_pivot_grid_snapping(self):
-        """Tests that Turn and Pivot movement steps snap cleanly to grid units without floating-point drift."""
-        from playtest.engine.movement import apply_movement_step
+        """
+        Tests unified tile-center movement steps across Square, Triangle, and Wide:
+        - Pivot rotates in place around the current tile center.
+        - 45° Turn moves 1 tile forward, then turns 45°.
+        - 90° Turn moves 1 tile along the 45° bisector, then turns 90°.
+        - All chassis snap to the exact same tile centers.
+        """
+        from playtest.engine.movement import apply_movement_step, get_action_card_steps
         from playtest.engine.types import Pose
 
         p_start = Pose(400.0, 400.0, 0.0)
 
-        # 1. Pivot step: 45° rotation in place (x, y do not change)
+        # 1. Pivot step: 45° rotation in place around tile center (x, y do not change)
         step_piv = {"type": "pivot", "rotation_deg": 45.0}
-        p_piv = apply_movement_step(p_start, step_piv, chassis_template="Square")
-        self.assertEqual(p_piv.x, 400.0)
-        self.assertEqual(p_piv.y, 400.0)
-        self.assertEqual(p_piv.theta, 45.0)
+        for tpl in ("Square", "Triangle", "Wide"):
+            p_piv = apply_movement_step(p_start, step_piv, chassis_template=tpl)
+            self.assertEqual(p_piv.x, 400.0)
+            self.assertEqual(p_piv.y, 400.0)
+            self.assertEqual(p_piv.theta, 45.0)
 
-        # 2. Square Turn step: swings right around outer pinned wheel
-        step_turn_cw = {"type": "turn", "rotation_deg": 45.0, "pinned_side": "right"}
-        p_sq_turn = apply_movement_step(p_start, step_turn_cw, chassis_template="Square")
-        self.assertEqual(p_sq_turn.x, 440.0)  # shifted +1 grid unit East
-        self.assertEqual(p_sq_turn.y, 400.0)
-        self.assertEqual(p_sq_turn.theta, 45.0)
+        # 2. 45 R from North (0°): move 1 tile North (400, 360), then turn 45° CW -> NE (45°)
+        for tpl in ("Square", "Triangle", "Wide"):
+            curr = p_start.clone()
+            for st in get_action_card_steps("45 R", chassis_template=tpl):
+                curr = apply_movement_step(curr, st, chassis_template=tpl)
+            self.assertEqual((curr.x, curr.y, curr.theta), (400.0, 360.0, 45.0))
 
-        # Second turn step completes 90° turn: shifts North
-        p_sq_turn2 = apply_movement_step(p_sq_turn, step_turn_cw, chassis_template="Square")
-        self.assertEqual(p_sq_turn2.x, 440.0)
-        self.assertEqual(p_sq_turn2.y, 360.0)  # shifted -1 grid unit North
-        self.assertEqual(p_sq_turn2.theta, 90.0)
+        # 3. 90 R from North (0°): move 1 tile NE (440, 360), then turn 90° CW -> East (90°)
+        for tpl in ("Square", "Triangle", "Wide"):
+            curr = p_start.clone()
+            for st in get_action_card_steps("90 R", chassis_template=tpl):
+                curr = apply_movement_step(curr, st, chassis_template=tpl)
+            self.assertEqual((curr.x, curr.y, curr.theta), (440.0, 360.0, 90.0))
 
-        # 3. Triangle Turn step: shifts forward along turn arc, snapped to tile center
-        p_tri_turn = apply_movement_step(p_start, step_turn_cw, chassis_template="Triangle")
-        self.assertEqual(p_tri_turn.x, 420.0)
-        self.assertEqual(p_tri_turn.theta, 45.0)
+        # 4. 90 R from NE (45°): move 1 tile East (440, 400), then turn 90° CW -> SE (135°)
+        p_ne = Pose(400.0, 400.0, 45.0)
+        for tpl in ("Square", "Triangle", "Wide"):
+            curr = p_ne.clone()
+            for st in get_action_card_steps("90 R", chassis_template=tpl):
+                curr = apply_movement_step(curr, st, chassis_template=tpl)
+            self.assertEqual((curr.x, curr.y, curr.theta), (440.0, 400.0, 135.0))
 
-        # 4. Wide Turn step: shifts forward along turn arc, snapped to tile center
-        p_wide_turn = apply_movement_step(p_start, step_turn_cw, chassis_template="Wide")
-        self.assertEqual(p_wide_turn.x, 420.0)
-        self.assertEqual(p_wide_turn.theta, 45.0)
+        # Verify Wide and Triangle also obey identical tile-center movement rules
+        self.assertEqual(p_start.x, 400.0)
+
+    def test_all_18_action_cards_match_rulebook_mini_grid_specs(self):
+        """
+        Verifies all 18 Movement Action Cards against the exact start/end tile deltas
+        and end facings in cardCreation/generate_action_cards.py MINI_GRID_SPECS
+        across Square, Triangle, and Wide chassis.
+        """
+        from playtest.engine.movement import ACTION_CARDS, apply_movement_step, get_action_card_steps
+        from playtest.engine.types import Pose
+
+        # Expected (dx_tiles, dy_tiles_svg, end_theta) from North (0°), where SVG -Y is North
+        expected_from_north = {
+            "Wait": (0, 0, 0.0),
+            "1F": (0, -1, 0.0),
+            "2 F": (0, -2, 0.0),
+            "3 F": (0, -3, 0.0),
+            "1 B": (0, 1, 0.0),
+            "2 B": (0, 2, 0.0),
+            "3 B": (0, 3, 0.0),
+            "45 R": (0, -1, 45.0),
+            "90 R": (1, -1, 90.0),
+            "45 L": (0, -1, 315.0),
+            "90 L": (-1, -1, 270.0),
+            "-45 L": (0, 1, 315.0),
+            "-90 L": (1, 1, 270.0),
+            "-45 R": (0, 1, 45.0),
+            "-90 R": (-1, 1, 90.0),
+            "90 PR": (0, 0, 90.0),
+            "90 PL": (0, 0, 270.0),
+            "180 P": (0, 0, 180.0),
+        }
+        self.assertEqual(set(expected_from_north.keys()), set(ACTION_CARDS.keys()))
+
+        start = Pose(400.0, 400.0, 0.0)
+        for tpl in ("Square", "Triangle", "Wide"):
+            for code, (dx_t, dy_t, end_th) in expected_from_north.items():
+                curr = start.clone()
+                for step in get_action_card_steps(code, chassis_template=tpl):
+                    curr = apply_movement_step(curr, step, chassis_template=tpl)
+                self.assertEqual(
+                    (curr.x, curr.y, curr.theta),
+                    (400.0 + dx_t * 40.0, 400.0 + dy_t * 40.0, end_th),
+                    f"Card {code} on {tpl} from North failed",
+                )
+
+        # Diagonal start (NE = 45°): verify 45° and 90° turns match bisector rule
+        expected_from_ne = {
+            "1F": (1, -1, 45.0),
+            "1 B": (-1, 1, 45.0),
+            "45 R": (1, -1, 90.0),
+            "45 L": (1, -1, 0.0),
+            "-45 L": (-1, 1, 0.0),
+            "-45 R": (-1, 1, 90.0),
+            "90 R": (1, 0, 135.0),    # +1 East, face SE
+            "90 L": (0, -1, 315.0),   # +1 North, face NW
+            "-90 L": (0, 1, 315.0),   # +1 South, face NW
+            "-90 R": (-1, 0, 135.0),  # +1 West, face SE
+            "90 PR": (0, 0, 135.0),
+            "90 PL": (0, 0, 315.0),
+            "180 P": (0, 0, 225.0),
+        }
+        start_ne = Pose(400.0, 400.0, 45.0)
+        for tpl in ("Square", "Triangle", "Wide"):
+            for code, (dx_t, dy_t, end_th) in expected_from_ne.items():
+                curr = start_ne.clone()
+                for step in get_action_card_steps(code, chassis_template=tpl):
+                    curr = apply_movement_step(curr, step, chassis_template=tpl)
+                self.assertEqual(
+                    (curr.x, curr.y, curr.theta),
+                    (400.0 + dx_t * 40.0, 400.0 + dy_t * 40.0, end_th),
+                    f"Card {code} on {tpl} from NE (45°) failed",
+                )
+
+    def test_start_poses_are_tile_centers_and_in_bounds_for_all_chassis(self):
+        """Start poses must sit on exact tile centers and keep every chassis template inside walls."""
+        from playtest.engine.field import (
+            AUTOMATON_START_POSE,
+            PLAYER_START_POSE,
+            is_chassis_template_past_wall,
+        )
+        from playtest.engine.movement import snap_pose_to_grid
+        from playtest.engine.types import Pose
+
+        for raw in (PLAYER_START_POSE, AUTOMATON_START_POSE):
+            p = Pose(*raw)
+            for tpl in ("Square", "Triangle", "Wide"):
+                snapped = snap_pose_to_grid(p, tpl)
+                self.assertEqual((snapped.x, snapped.y, snapped.theta), (p.x, p.y, p.theta))
+                self.assertFalse(
+                    is_chassis_template_past_wall(p, tpl),
+                    f"{tpl} at start pose {raw} extends past arena wall",
+                )
+
+    def test_inert_contact_push_and_separation_matches_rulebook_diagram(self):
+        """
+        Matches Figure 'Step-by-Step Resolution of Inert Contact, Deflection Without Rotation, and Separation':
+        - Open arena: Square (facing West) executes '2 B' (2 tiles East) into Triangle 3 tiles East ->
+          Step 1 overlaps, Step 2 pushes Triangle 1 tile East (facing unchanged), Move Out of Overlap
+          moves Triangle 1 more tile East so templates clear.
+        - Wall behind Passive: moving Passive out of overlap would hit the wall, so Active moves
+          back 1 tile West instead.
+        """
+        from playtest.engine.combat import check_robots_overlapping
+        from playtest.engine.match import create_match, execute_turn
+        from playtest.engine.types import MoveChoice, Pose
+
+        csv_sq = read_saved_robot("Vyper_flipper.csv")
+        match = create_match(csv_sq, "Vyper_Spinner", "Active Sq")
+        active = match.player_robot
+        passive = match.automaton_robot
+
+        # Strip weapons so contact is strictly inert chassis overlap
+        for bot in (active, passive):
+            for c in bot.components.values():
+                if c.card_type == "weapon":
+                    c.is_destroyed = True
+                c.is_wedge = False
+                c.is_forks = False
+        passive.chassis_template = "Triangle"
+        active.left_drive_max = 5
+        active.right_drive_max = 5
+        passive.left_drive_max = 0
+        passive.right_drive_max = 0
+
+        # Case 1: Open arena — Active at x=240 (facing West 270), Passive at x=360 (facing North 0)
+        # Step 1 (2 B): Active 240->280 (overlaps Triangle at 360: 280+36.8=316.8 > 360-56=304)
+        # Step 2 (2 B): Active 280->320, Passive pushed 360->400 (theta still 0)
+        # Separation: Passive moved out of overlap 400->440 (440-56=384 > 320+36.8=356.8)
+        active.pose = Pose(x=240.0, y=400.0, theta=270.0)
+        passive.pose = Pose(x=360.0, y=400.0, theta=0.0)
+
+        execute_turn(match, MoveChoice(cards=["2 B", "Wait"]), fixed_automaton_roll=1)
+        self.assertEqual((active.pose.x, active.pose.y, active.pose.theta), (320.0, 400.0, 270.0))
+        self.assertEqual((passive.pose.x, passive.pose.y, passive.pose.theta), (440.0, 400.0, 0.0))
+        self.assertFalse(check_robots_overlapping(active, passive))
+
+        # Case 2: Wall behind Passive — Right wall at x=700; Triangle at x=640 has max_x=696 <= 700,
+        # while x=680 would extend past 700 (680+56=736 > 700).
+        # Start Active at x=480 (facing West 270), Passive at x=600 (facing North 0).
+        # Step 1: Active 480->520 (overlaps Passive at 600).
+        # Step 2: Active 520->560, Passive pushed 600->640 (still inside wall: 696 <= 700, still overlapping Active!).
+        # Separation: Moving Passive 640->680 hits right wall -> Active moves back 560->520!
+        match2 = create_match(csv_sq, "Vyper_Spinner", "Active Sq")
+        a2, p2 = match2.player_robot, match2.automaton_robot
+        for bot in (a2, p2):
+            for c in bot.components.values():
+                if c.card_type == "weapon":
+                    c.is_destroyed = True
+                c.is_wedge = False
+                c.is_forks = False
+        p2.chassis_template = "Triangle"
+        a2.left_drive_max = 5
+        a2.right_drive_max = 5
+        p2.left_drive_max = 0
+        p2.right_drive_max = 0
+        a2.pose = Pose(x=480.0, y=400.0, theta=270.0)
+        p2.pose = Pose(x=600.0, y=400.0, theta=0.0)
+
+        execute_turn(match2, MoveChoice(cards=["2 B", "Wait"]), fixed_automaton_roll=1)
+        self.assertEqual((p2.pose.x, p2.pose.y, p2.pose.theta), (640.0, 400.0, 0.0))
+        self.assertEqual((a2.pose.x, a2.pose.y, a2.pose.theta), (520.0, 400.0, 270.0))
+        self.assertFalse(check_robots_overlapping(a2, p2))
 
     def test_chassis_diagonal_collision_detection(self):
         """Tests that 45° diagonal robot footprints trigger grid collision when overlapping."""
@@ -3736,33 +3880,45 @@ class TestPlaytestEngine(unittest.TestCase):
 
     def test_reversing_turn_rotation_directions(self):
         """
-        Tests that reversing turn action cards rotate in the proper direction:
-        - Reversing Left (-45 L / -90 L) rotates counter-clockwise (Left: delta theta < 0).
-        - Reversing Right (-45 R / -90 R) rotates clockwise (Right: delta theta > 0).
+        Tests that reversing turn action cards follow tile-center movement & rotation directions:
+        - -45 L: move 1 tile backward (180°), then rotate -45° CCW.
+        - -90 L: move 1 tile backward-right bisector (+135°), then rotate -90° CCW (2 x -45°).
+        - -45 R: move 1 tile backward (180°), then rotate +45° CW.
+        - -90 R: move 1 tile backward-left bisector (+225°), then rotate +90° CW (2 x +45°).
         """
         from playtest.engine.movement import get_action_card_steps
 
-        # -45 L: Counter-Clockwise (CCW / Left: rotation_deg = -45.0)
+        # -45 L: translate backward (180°), then pivot -45° CCW
         steps_45_l = get_action_card_steps("-45 L")
-        self.assertEqual(len(steps_45_l), 1)
-        self.assertEqual(steps_45_l[0]["rotation_deg"], -45.0)
+        self.assertEqual(len(steps_45_l), 2)
+        self.assertEqual(steps_45_l[0]["type"], "translate")
+        self.assertEqual(steps_45_l[0]["heading_offset_deg"], 180.0)
+        self.assertEqual(steps_45_l[1]["type"], "pivot")
+        self.assertEqual(steps_45_l[1]["rotation_deg"], -45.0)
 
-        # -90 L: Counter-Clockwise (CCW / Left: rotation_deg = -45.0 per step)
+        # -90 L: translate along +135° bisector (SE from N), then 2 x -45° CCW
         steps_90_l = get_action_card_steps("-90 L")
-        self.assertEqual(len(steps_90_l), 2)
-        self.assertEqual(steps_90_l[0]["rotation_deg"], -45.0)
+        self.assertEqual(len(steps_90_l), 3)
+        self.assertEqual(steps_90_l[0]["type"], "translate")
+        self.assertEqual(steps_90_l[0]["heading_offset_deg"], 135.0)
         self.assertEqual(steps_90_l[1]["rotation_deg"], -45.0)
+        self.assertEqual(steps_90_l[2]["rotation_deg"], -45.0)
 
-        # -45 R: Clockwise (CW / Right: rotation_deg = 45.0)
+        # -45 R: translate backward (180°), then pivot +45° CW
         steps_45_r = get_action_card_steps("-45 R")
-        self.assertEqual(len(steps_45_r), 1)
-        self.assertEqual(steps_45_r[0]["rotation_deg"], 45.0)
+        self.assertEqual(len(steps_45_r), 2)
+        self.assertEqual(steps_45_r[0]["type"], "translate")
+        self.assertEqual(steps_45_r[0]["heading_offset_deg"], 180.0)
+        self.assertEqual(steps_45_r[1]["type"], "pivot")
+        self.assertEqual(steps_45_r[1]["rotation_deg"], 45.0)
 
-        # -90 R: Clockwise (CW / Right: rotation_deg = 45.0 per step)
+        # -90 R: translate along +225° bisector (SW from N), then 2 x +45° CW
         steps_90_r = get_action_card_steps("-90 R")
-        self.assertEqual(len(steps_90_r), 2)
-        self.assertEqual(steps_90_r[0]["rotation_deg"], 45.0)
+        self.assertEqual(len(steps_90_r), 3)
+        self.assertEqual(steps_90_r[0]["type"], "translate")
+        self.assertEqual(steps_90_r[0]["heading_offset_deg"], 225.0)
         self.assertEqual(steps_90_r[1]["rotation_deg"], 45.0)
+        self.assertEqual(steps_90_r[2]["rotation_deg"], 45.0)
 
     def test_strict_45_degree_snapping_for_all_poses(self):
         """Tests that snap_pose_to_grid enforces strictly multiples of 45° angles."""
@@ -3920,14 +4076,14 @@ class TestPlaytestEngine(unittest.TestCase):
         pusher = match.player_robot
         static_bot = match.automaton_robot
 
-        # Static bot is at grid cell (120.0, 400.0) against the left wall
-        # Pusher is directly East of static bot at (160.0, 400.0), driving West towards the wall
-        static_bot.pose = Pose(x=120.0, y=400.0, theta=90.0)
-        pusher.pose = Pose(x=160.0, y=400.0, theta=270.0)
+        # Static bot (Square, half-width 36.8mm) is at tile center (160.0, 400.0) against the left wall (100.0)
+        # Pusher is directly East of static bot at (200.0, 400.0), driving West towards the wall
+        static_bot.pose = Pose(x=160.0, y=400.0, theta=90.0)
+        pusher.pose = Pose(x=200.0, y=400.0, theta=270.0)
 
         col = CollisionEvent(
             time_t=0.5,
-            contact_point=(140.0, 400.0),
+            contact_point=(180.0, 400.0),
             robot1_octant="Front",
             robot2_octant="Front",
             robot1_components=[list(pusher.components.keys())[0]],
@@ -3944,10 +4100,10 @@ class TestPlaytestEngine(unittest.TestCase):
         )
         log_msgs = [e.message for e in logs]
 
-        # Static robot should stop at wall (120.0) and pushing robot should be deflected back 1 space (from 160.0 to 200.0)
+        # Static robot stops at wall (160.0) and pushing robot is deflected back out of overlap (200.0 -> 240.0)
         self.assertTrue(any("stops at the wall and Pusher is deflected back one space" in m for m in log_msgs))
-        self.assertAlmostEqual(static_bot.pose.x, 120.0, delta=2.0)
-        self.assertAlmostEqual(pusher.pose.x, 200.0, delta=2.0)
+        self.assertAlmostEqual(static_bot.pose.x, 160.0, delta=2.0)
+        self.assertAlmostEqual(pusher.pose.x, 240.0, delta=2.0)
 
     def test_rule_wall_contact_deals_zero_feedback(self):
         """Rule: Remove feedback when we touch a wall."""

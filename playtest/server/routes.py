@@ -344,7 +344,7 @@ class Router:
             else:
                 cards = [c.strip() for c in cards_raw.split(",") if c.strip()]
             x = float(query.get("x", 400.0))
-            y = float(query.get("y", 630.0))
+            y = float(query.get("y", 640.0))
             theta = float(query.get("theta", 0.0))
             chassis = query.get("chassis", "Square")
         except Exception as exc:

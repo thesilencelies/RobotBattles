@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .field import (
     WALL_BOTTOM,
     WALL_LEFT,
     WALL_RIGHT,
     WALL_TOP,
+    get_tile_center_indices,
     push_robot_inside_arena_if_past_wall,
+    tile_to_world_center,
 )
 from .types import MoveChoice, Pose, TrajectoryPoint
 
@@ -144,7 +146,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "45 R": {
         "code": "45 R",
         "name": "45° Right Turn",
-        "motion": "right turn 45",
+        "motion": "Move 1 tile forward, then turn 45° CW",
         "left": 1,
         "right": 0,
         "type": "turn_r_45",
@@ -156,7 +158,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "90 R": {
         "code": "90 R",
         "name": "90° Right Turn",
-        "motion": "right turn 90",
+        "motion": "Move 1 tile along forward-right 45° bisector, then turn 90° CW",
         "left": 2,
         "right": 0,
         "type": "turn_r_90",
@@ -168,7 +170,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "45 L": {
         "code": "45 L",
         "name": "45° Left Turn",
-        "motion": "left turn 45",
+        "motion": "Move 1 tile forward, then turn 45° CCW",
         "left": 0,
         "right": 1,
         "type": "turn_l_45",
@@ -180,7 +182,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "90 L": {
         "code": "90 L",
         "name": "90° Left Turn",
-        "motion": "left turn 90",
+        "motion": "Move 1 tile along forward-left 45° bisector, then turn 90° CCW",
         "left": 0,
         "right": 2,
         "type": "turn_l_90",
@@ -192,7 +194,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "-45 L": {
         "code": "-45 L",
         "name": "45° Reversing Left",
-        "motion": "reversing left turn 45",
+        "motion": "Move 1 tile backward, then turn 45° CCW",
         "left": 1,
         "right": 0,
         "type": "rev_turn_l_45",
@@ -204,7 +206,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "-90 L": {
         "code": "-90 L",
         "name": "90° Reversing Left",
-        "motion": "reversing left turn 90",
+        "motion": "Move 1 tile along backward-right 45° bisector, then turn 90° CCW",
         "left": 2,
         "right": 0,
         "type": "rev_turn_l_90",
@@ -216,7 +218,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "-45 R": {
         "code": "-45 R",
         "name": "45° Reversing Right",
-        "motion": "reversing right turn 45",
+        "motion": "Move 1 tile backward, then turn 45° CW",
         "left": 0,
         "right": 1,
         "type": "rev_turn_r_45",
@@ -228,7 +230,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "-90 R": {
         "code": "-90 R",
         "name": "90° Reversing Right",
-        "motion": "reversing right turn 90",
+        "motion": "Move 1 tile along backward-left 45° bisector, then turn 90° CW",
         "left": 0,
         "right": 2,
         "type": "rev_turn_r_90",
@@ -240,7 +242,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "90 PR": {
         "code": "90 PR",
         "name": "90° Pivot Right",
-        "motion": "pivot 90 right",
+        "motion": "Pivot 90° CW in place around tile center",
         "left": 1,
         "right": 1,
         "type": "pivot_r_90",
@@ -252,7 +254,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "90 PL": {
         "code": "90 PL",
         "name": "90° Pivot Left",
-        "motion": "pivot 90 left",
+        "motion": "Pivot 90° CCW in place around tile center",
         "left": 1,
         "right": 1,
         "type": "pivot_l_90",
@@ -264,7 +266,7 @@ ACTION_CARDS: Dict[str, Dict[str, Any]] = {
     "180 P": {
         "code": "180 P",
         "name": "180° Pivot",
-        "motion": "180 pivot",
+        "motion": "Pivot 180° in place around tile center",
         "left": 2,
         "right": 2,
         "type": "pivot_180",
@@ -383,21 +385,17 @@ def validate_action_plan(
 
 def get_action_card_steps(code: str, chassis_template: str = "Square") -> List[Dict[str, Any]]:
     """
-    Decomposes an Action Card into its discrete movement steps across the grid.
+    Decomposes an Action Card into its discrete tile-center movement steps
+    (identical across Square, Triangle, and Wide chassis):
     - Wait: []
-    - 1F, 2 F, 3 F: 1, 2, or 3 forwards steps
-    - 1 B, 2 B, 3 B: 1, 2, or 3 reverse steps
-    - 45 R: 1 turn step CW pinned right
-    - 90 R: 2 turn steps CW pinned right
-    - 45 L: 1 turn step CCW pinned left
-    - 90 L: 2 turn steps CCW pinned left
-    - -45 L: 1 reversing turn step CW pinned right (reverse=True)
-    - -90 L: 2 reversing turn steps CW pinned right (reverse=True)
-    - -45 R: 1 reversing turn step CCW pinned left (reverse=True)
-    - -90 R: 2 reversing turn steps CCW pinned left (reverse=True)
-    - 90 PR: 2 pivot steps CW
-    - 90 PL: 2 pivot steps CCW
-    - 180 P: 4 pivot steps CW
+    - 1F, 2 F, 3 F: 1, 2, or 3 forward tile steps along current facing
+    - 1 B, 2 B, 3 B: 1, 2, or 3 backward tile steps along current facing
+    - 45 R / 45 L: move 1 tile forward, then rotate 45° CW / CCW around tile center
+    - -45 L / -45 R: move 1 tile backward, then rotate 45° CCW / CW around tile center
+    - 90 R / 90 L: move 1 tile along forward 45° bisector (+45° / -45°), then rotate 90° CW / CCW (2 x 45° steps)
+    - -90 L / -90 R: move 1 tile along backward 45° bisector (+135° / +225°), then rotate 90° CCW / CW (2 x 45° steps)
+    - 90 PR / 90 PL: rotate 90° CW / CCW in place around tile center (2 x 45° steps)
+    - 180 P: rotate 180° CW in place around tile center (4 x 45° steps)
     """
     norm = normalize_action_code(code)
     steps: List[Dict[str, Any]] = []
@@ -426,28 +424,36 @@ def get_action_card_steps(code: str, chassis_template: str = "Square") -> List[D
         steps.append({"type": "reverse", "direction": -1, "card": "3 B"})
 
     elif norm == "45 R":
-        steps.append({"type": "turn", "pinned_side": "right", "rotation_deg": 45.0, "reverse": False, "card": "45 R"})
+        steps.append({"type": "translate", "heading_offset_deg": 0.0, "card": "45 R"})
+        steps.append({"type": "pivot", "rotation_deg": 45.0, "card": "45 R"})
     elif norm == "90 R":
-        steps.append({"type": "turn", "pinned_side": "right", "rotation_deg": 45.0, "reverse": False, "card": "90 R"})
-        steps.append({"type": "turn", "pinned_side": "right", "rotation_deg": 45.0, "reverse": False, "card": "90 R"})
+        steps.append({"type": "translate", "heading_offset_deg": 45.0, "card": "90 R"})
+        steps.append({"type": "pivot", "rotation_deg": 45.0, "card": "90 R"})
+        steps.append({"type": "pivot", "rotation_deg": 45.0, "card": "90 R"})
 
     elif norm == "45 L":
-        steps.append({"type": "turn", "pinned_side": "left", "rotation_deg": -45.0, "reverse": False, "card": "45 L"})
+        steps.append({"type": "translate", "heading_offset_deg": 0.0, "card": "45 L"})
+        steps.append({"type": "pivot", "rotation_deg": -45.0, "card": "45 L"})
     elif norm == "90 L":
-        steps.append({"type": "turn", "pinned_side": "left", "rotation_deg": -45.0, "reverse": False, "card": "90 L"})
-        steps.append({"type": "turn", "pinned_side": "left", "rotation_deg": -45.0, "reverse": False, "card": "90 L"})
+        steps.append({"type": "translate", "heading_offset_deg": -45.0, "card": "90 L"})
+        steps.append({"type": "pivot", "rotation_deg": -45.0, "card": "90 L"})
+        steps.append({"type": "pivot", "rotation_deg": -45.0, "card": "90 L"})
 
     elif norm == "-45 L":
-        steps.append({"type": "turn", "pinned_side": "right", "rotation_deg": -45.0, "reverse": True, "card": "-45 L"})
+        steps.append({"type": "translate", "heading_offset_deg": 180.0, "card": "-45 L"})
+        steps.append({"type": "pivot", "rotation_deg": -45.0, "card": "-45 L"})
     elif norm == "-90 L":
-        steps.append({"type": "turn", "pinned_side": "right", "rotation_deg": -45.0, "reverse": True, "card": "-90 L"})
-        steps.append({"type": "turn", "pinned_side": "right", "rotation_deg": -45.0, "reverse": True, "card": "-90 L"})
+        steps.append({"type": "translate", "heading_offset_deg": 135.0, "card": "-90 L"})
+        steps.append({"type": "pivot", "rotation_deg": -45.0, "card": "-90 L"})
+        steps.append({"type": "pivot", "rotation_deg": -45.0, "card": "-90 L"})
 
     elif norm == "-45 R":
-        steps.append({"type": "turn", "pinned_side": "left", "rotation_deg": 45.0, "reverse": True, "card": "-45 R"})
+        steps.append({"type": "translate", "heading_offset_deg": 180.0, "card": "-45 R"})
+        steps.append({"type": "pivot", "rotation_deg": 45.0, "card": "-45 R"})
     elif norm == "-90 R":
-        steps.append({"type": "turn", "pinned_side": "left", "rotation_deg": 45.0, "reverse": True, "card": "-90 R"})
-        steps.append({"type": "turn", "pinned_side": "left", "rotation_deg": 45.0, "reverse": True, "card": "-90 R"})
+        steps.append({"type": "translate", "heading_offset_deg": 225.0, "card": "-90 R"})
+        steps.append({"type": "pivot", "rotation_deg": 45.0, "card": "-90 R"})
+        steps.append({"type": "pivot", "rotation_deg": 45.0, "card": "-90 R"})
 
     elif norm == "90 PR":
         steps.append({"type": "pivot", "rotation_deg": 45.0, "card": "90 PR"})
@@ -749,90 +755,31 @@ def get_turn_grid_delta(
     reverse: bool = False,
 ) -> Tuple[int, int]:
     """
-    Returns the integer (dx, dy) grid direction for a 45-degree Turn step,
-    where heading 0 is North (-y), 90 is East (+x), 180 is South (+y), 270 is West (-x).
-
-    - Square chassis swings around its outer pinned wheel/edge into the adjacent cell.
-    - Wide and Triangle chassis shift 1 grid cell forward along the turn arc.
-    - If reverse is True, the displacement direction is reversed (-dx, -dy).
+    Returns the integer (dx, dy) tile delta for a Turn step under the unified
+    tile-center movement rules (identical across Square, Triangle, and Wide):
+    - 45° turn: move 1 tile forward along current facing (or 1 tile backward if reverse).
+    - 90° turn: move 1 tile along the 45° bisector between start and end facing
+      (or the opposite backward bisector if reverse).
+    Heading 0 is North (-y), 90 is East (+x), 180 is South (+y), 270 is West (-x).
     """
-    snapped = int(round((heading_deg % 360.0) / 45.0) * 45) % 360
-    is_cw = (rot_deg > 0)
-    tname = (chassis_template or "Square").capitalize()
-
-    if tname in ("Wide", "Triangle"):
-        # Shifts 1 grid square forward along the turn arc
-        if is_cw:
-            deltas_cw = {
-                0: (0, -1),    # 0 -> 45: North
-                45: (1, 0),    # 45 -> 90: East
-                90: (1, 0),    # 90 -> 135: East
-                135: (0, 1),   # 135 -> 180: South
-                180: (0, 1),   # 180 -> 225: South
-                225: (-1, 0),  # 225 -> 270: West
-                270: (-1, 0),  # 270 -> 315: West
-                315: (0, -1),  # 315 -> 0: North
-            }
-            dx, dy = deltas_cw.get(snapped, (0, -1))
-        else:
-            deltas_ccw = {
-                0: (0, -1),    # 0 -> 315: North
-                315: (-1, 0),  # 315 -> 270: West
-                270: (-1, 0),  # 270 -> 225: West
-                225: (0, 1),   # 225 -> 180: South
-                180: (0, 1),   # 180 -> 135: South
-                135: (1, 0),   # 135 -> 90: East
-                90: (1, 0),    # 90 -> 45: East
-                45: (0, -1),   # 45 -> 0: North
-            }
-            dx, dy = deltas_ccw.get(snapped, (0, -1))
+    if abs(rot_deg) >= 67.5:
+        bisector = heading_deg + (45.0 if rot_deg > 0 else -45.0)
+        move_dir = (bisector + (180.0 if reverse else 0.0)) % 360.0
     else:
-        # Square: swings around outer pinned edge into adjacent cell
-        if is_cw:
-            deltas_cw = {
-                0: (1, 0),     # 0 -> 45: East
-                45: (0, -1),   # 45 -> 90: North
-                90: (0, 1),    # 90 -> 135: South
-                135: (1, 0),   # 135 -> 180: East
-                180: (-1, 0),  # 180 -> 225: West
-                225: (0, 1),   # 225 -> 270: South
-                270: (0, -1),  # 270 -> 315: North
-                315: (-1, 0),  # 315 -> 0: West
-            }
-            dx, dy = deltas_cw.get(snapped, (1, 0))
-        else:
-            deltas_ccw = {
-                0: (-1, 0),    # 0 -> 315: West
-                315: (0, -1),  # 315 -> 270: North
-                270: (0, 1),   # 270 -> 225: South
-                225: (-1, 0),  # 225 -> 180: West
-                180: (1, 0),   # 180 -> 135: East
-                135: (0, 1),   # 135 -> 90: South
-                90: (0, -1),   # 90 -> 45: North
-                45: (1, 0),    # 45 -> 0: East
-            }
-            dx, dy = deltas_ccw.get(snapped, (-1, 0))
-
-    if reverse:
-        return (-dx, -dy)
-    return (dx, dy)
+        move_dir = (heading_deg + (180.0 if reverse else 0.0)) % 360.0
+    return get_heading_grid_delta(move_dir)
 
 
 def snap_pose_to_grid(pose: Pose, chassis_template: str = "Square") -> Pose:
     """
-    Snaps a robot Pose strictly to the discrete 40mm arena grid and 45-degree heading increments:
-    - Heading theta is snapped to the nearest 45 degree multiple (0, 45, 90, 135, 180, 225, 270, 315).
-    - Square chassis (2x2) is centered on a grid vertex (multiple of 40.0).
-    - Wide (5x1) and Triangle chassis are centered on a tile center ((floor(coord / 40.0) + 0.5) * 40.0).
+    Snaps a robot Pose strictly to the center of the nearest 40mm arena grid tile
+    and nearest 45-degree heading increment (0, 45, 90, 135, 180, 225, 270, 315).
+    Rule: Every chassis (Square, Triangle, Wide) moves with its center on the
+    middle of a grid tile and rotates around that center point.
     """
     snapped_th = float(int(round((pose.theta % 360.0) / 45.0)) * 45) % 360.0
-    tname = (chassis_template or "Square").capitalize()
-    if tname == "Square":
-        snapped_x = round(pose.x / 40.0) * 40.0
-        snapped_y = round(pose.y / 40.0) * 40.0
-    else:
-        snapped_x = (math.floor(pose.x / 40.0) + 0.5) * 40.0
-        snapped_y = (math.floor(pose.y / 40.0) + 0.5) * 40.0
+    col, row = get_tile_center_indices(pose.x, pose.y, grid_unit=DRIVE_UNIT_MM)
+    snapped_x, snapped_y = tile_to_world_center(col, row, grid_unit=DRIVE_UNIT_MM)
     return Pose(snapped_x, snapped_y, snapped_th)
 
 
@@ -845,12 +792,15 @@ def apply_movement_step(
     chassis_template: str = "Square",
 ) -> Pose:
     """
-    Applies a single discrete movement step to a robot Pose.
-    - forwards / reverse: translates 1 grid cell along heading delta.
-    - pivot: rotates 45 degrees in place around geometric center.
-    - turn: pivots 45 degrees around outer wheel/edge, snapping to discrete grid.
+    Applies a single discrete tile-center movement step to a robot Pose:
+    - forwards / reverse: translates 1 tile along current facing (or opposite).
+    - translate: translates 1 tile along (heading + heading_offset_deg).
+    - pivot: rotates in place around the current tile center.
+    - turn: legacy combined translate + rotate step using unified tile-center rules.
     - wait: no change.
-    All outputs strictly snap to discrete 40mm grid vertices and 45-degree heading increments.
+    All outputs strictly snap to grid tile centers and 45-degree heading increments;
+    when clamp_to_walls is True, any template extending past a wall is pushed back
+    into the arena tile-by-tile until completely inside.
     """
     stype = step["type"]
     new_pose = pose.clone()
@@ -861,10 +811,14 @@ def apply_movement_step(
     elif stype in ("forwards", "reverse"):
         dx_g, dy_g = get_heading_grid_delta(new_pose.theta)
         direction = step.get("direction", 1 if stype == "forwards" else -1)
-        dx_mm = dx_g * direction * grid_unit_mm
-        dy_mm = dy_g * direction * grid_unit_mm
-        new_pose.x += dx_mm
-        new_pose.y += dy_mm
+        new_pose.x += dx_g * direction * grid_unit_mm
+        new_pose.y += dy_g * direction * grid_unit_mm
+
+    elif stype == "translate":
+        offset_deg = float(step.get("heading_offset_deg", 0.0))
+        dx_g, dy_g = get_heading_grid_delta((new_pose.theta + offset_deg) % 360.0)
+        new_pose.x += dx_g * grid_unit_mm
+        new_pose.y += dy_g * grid_unit_mm
 
     elif stype == "pivot":
         rot_deg = step["rotation_deg"]
@@ -879,13 +833,11 @@ def apply_movement_step(
         new_pose.y += dy_g * grid_unit_mm
         new_pose.theta = (new_pose.theta + rot_deg) % 360.0
 
+    new_pose = snap_pose_to_grid(new_pose, chassis_template)
     if clamp_to_walls:
-        new_pose.x = max(WALL_LEFT + MINIATURE_RADIUS, min(WALL_RIGHT - MINIATURE_RADIUS, new_pose.x))
-        new_pose.y = max(WALL_TOP + MINIATURE_RADIUS, min(WALL_BOTTOM - MINIATURE_RADIUS, new_pose.y))
-        new_pose = snap_pose_to_grid(new_pose, chassis_template)
-        if stype in ("pivot", "turn"):
-            new_pose = push_robot_inside_arena_if_past_wall(new_pose, chassis_template)
-    else:
+        new_pose = push_robot_inside_arena_if_past_wall(
+            new_pose, chassis_template, grid_unit=grid_unit_mm
+        )
         new_pose = snap_pose_to_grid(new_pose, chassis_template)
 
     return new_pose
@@ -903,11 +855,13 @@ def apply_joint_step(
     rotate_passive: bool = False,
 ) -> Tuple[Pose, Pose]:
     """
-    Executes a movement step on active_pose, moving passive_pose along like it is stuck to it.
-    - Forwards / Reverse: both robots translate by the same grid delta.
-    - Pivot: both robots rotate about active robot's center by rotation_deg (passive robot does not rotate its orientation if rotate_passive is False).
-    - Turn: both robots rotate about active robot's pinned edge/wheel by rotation_deg (passive robot does not rotate its orientation if rotate_passive is False).
-    Both outputs are strictly snapped to discrete 40mm grid vertices and 45-degree heading increments.
+    Executes a movement step on active_pose, deflecting passive_pose along with it.
+    - Forwards / Reverse / Translate: both robots translate by the same tile delta.
+    - Pivot: active rotates around its tile center; passive is deflected around
+      active's center while keeping its facing unchanged (unless rotate_passive is True).
+    - Turn (legacy): active translates and rotates; passive is deflected without
+      rotating its facing (unless rotate_passive is True).
+    Both outputs strictly snap to grid tile centers and 45-degree heading increments.
     """
     stype = step["type"]
     new_active = active_pose.clone()
@@ -921,6 +875,16 @@ def apply_joint_step(
         direction = step.get("direction", 1 if stype == "forwards" else -1)
         dx_mm = dx_g * direction * grid_unit_mm
         dy_mm = dy_g * direction * grid_unit_mm
+        new_active.x += dx_mm
+        new_active.y += dy_mm
+        new_passive.x += dx_mm
+        new_passive.y += dy_mm
+
+    elif stype == "translate":
+        offset_deg = float(step.get("heading_offset_deg", 0.0))
+        dx_g, dy_g = get_heading_grid_delta((active_pose.theta + offset_deg) % 360.0)
+        dx_mm = dx_g * grid_unit_mm
+        dy_mm = dy_g * grid_unit_mm
         new_active.x += dx_mm
         new_active.y += dy_mm
         new_passive.x += dx_mm
@@ -964,17 +928,15 @@ def apply_joint_step(
         else:
             new_passive.theta = passive_pose.theta
 
+    new_active = snap_pose_to_grid(new_active, active_chassis)
+    new_passive = snap_pose_to_grid(new_passive, passive_chassis)
     if clamp_to_walls:
-        new_active.x = max(WALL_LEFT + MINIATURE_RADIUS, min(WALL_RIGHT - MINIATURE_RADIUS, new_active.x))
-        new_active.y = max(WALL_TOP + MINIATURE_RADIUS, min(WALL_BOTTOM - MINIATURE_RADIUS, new_active.y))
-        new_passive.x = max(WALL_LEFT + MINIATURE_RADIUS, min(WALL_RIGHT - MINIATURE_RADIUS, new_passive.x))
-        new_passive.y = max(WALL_TOP + MINIATURE_RADIUS, min(WALL_BOTTOM - MINIATURE_RADIUS, new_passive.y))
-        new_active = snap_pose_to_grid(new_active, active_chassis)
-        new_passive = snap_pose_to_grid(new_passive, passive_chassis)
-        if stype in ("pivot", "turn"):
-            new_active = push_robot_inside_arena_if_past_wall(new_active, active_chassis)
-            new_passive = push_robot_inside_arena_if_past_wall(new_passive, passive_chassis)
-    else:
+        new_active = push_robot_inside_arena_if_past_wall(
+            new_active, active_chassis, grid_unit=grid_unit_mm
+        )
+        new_passive = push_robot_inside_arena_if_past_wall(
+            new_passive, passive_chassis, grid_unit=grid_unit_mm
+        )
         new_active = snap_pose_to_grid(new_active, active_chassis)
         new_passive = snap_pose_to_grid(new_passive, passive_chassis)
     return (new_active, new_passive)

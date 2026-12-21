@@ -27,55 +27,16 @@ const CHASSIS_MINIATURE_SHAPES = {
 };
 
 /**
- * Returns integer grid cell coordinates [gx, gy] occupied by the robot.
- * Aligns strictly with field.py get_chassis_grid_cells.
+ * Returns the single center grid tile [col, row] (0-indexed from arena origin 100, 100)
+ * on which the robot's chassis center pin sits.
+ * Aligns strictly with field.py get_chassis_grid_cells / tile-center movement rules.
  */
 export function getChassisGridCells(chassisTemplate, pose, gridUnit = 40.0) {
-  const tname = (chassisTemplate || "Square").toLowerCase();
-  const gx = pose.x / gridUnit;
-  const gy = pose.y / gridUnit;
-  const heading = ((Math.round((pose.theta % 360) / 45) * 45) % 360 + 360) % 360;
-
-  if (tname.includes("square")) {
-    const vx = Math.round(gx);
-    const vy = Math.round(gy);
-    return [
-      [vx - 1, vy - 1], [vx, vy - 1],
-      [vx - 1, vy], [vx, vy]
-    ];
-  } else if (tname.includes("wide")) {
-    const cx = Math.floor(gx);
-    const cy = Math.floor(gy);
-    if (heading === 0 || heading === 180) {
-      return [[cx - 2, cy], [cx - 1, cy], [cx, cy], [cx + 1, cy], [cx + 2, cy]];
-    } else if (heading === 90 || heading === 270) {
-      return [[cx, cy - 2], [cx, cy - 1], [cx, cy], [cx, cy + 1], [cx, cy + 2]];
-    } else if (heading === 45 || heading === 225) {
-      return [[cx - 2, cy - 2], [cx - 1, cy - 1], [cx, cy], [cx + 1, cy + 1], [cx + 2, cy + 2]];
-    } else {
-      return [[cx - 2, cy + 2], [cx - 1, cy + 1], [cx, cy], [cx + 1, cy - 1], [cx + 2, cy - 2]];
-    }
-  } else { // Triangle
-    const cx = Math.floor(gx);
-    const cy = Math.floor(gy);
-    if (heading === 0) {
-      return [[cx - 1, cy], [cx, cy], [cx + 1, cy], [cx, cy - 1]];
-    } else if (heading === 180) {
-      return [[cx - 1, cy], [cx, cy], [cx + 1, cy], [cx, cy + 1]];
-    } else if (heading === 90) {
-      return [[cx, cy - 1], [cx, cy], [cx, cy + 1], [cx + 1, cy]];
-    } else if (heading === 270) {
-      return [[cx, cy - 1], [cx, cy], [cx, cy + 1], [cx - 1, cy]];
-    } else if (heading === 45) {
-      return [[cx - 1, cy - 1], [cx, cy - 1], [cx + 1, cy - 1], [cx, cy], [cx + 1, cy], [cx + 1, cy + 1]];
-    } else if (heading === 315) {
-      return [[cx - 1, cy - 1], [cx, cy - 1], [cx + 1, cy - 1], [cx - 1, cy], [cx, cy], [cx - 1, cy + 1]];
-    } else if (heading === 135) {
-      return [[cx + 1, cy - 1], [cx, cy], [cx + 1, cy], [cx - 1, cy + 1], [cx, cy + 1], [cx + 1, cy + 1]];
-    } else { // 225
-      return [[cx - 1, cy - 1], [cx - 1, cy], [cx, cy], [cx - 1, cy + 1], [cx, cy + 1], [cx + 1, cy + 1]];
-    }
-  }
+  const gridOriginX = 100.0;
+  const gridOriginY = 100.0;
+  const col = Math.round((pose.x - gridOriginX) / gridUnit - 0.5);
+  const row = Math.round((pose.y - gridOriginY) / gridUnit - 0.5);
+  return [[col, row]];
 }
 
 export class ArenaRenderer {
@@ -320,10 +281,10 @@ export class ArenaRenderer {
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.setAttribute("class", `bot-footprint footprint-${role}`);
 
-    for (const [gx, gy] of cells) {
+    for (const [col, row] of cells) {
       const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      rect.setAttribute("x", `${gx * 40.0 + 1.5}`);
-      rect.setAttribute("y", `${gy * 40.0 + 1.5}`);
+      rect.setAttribute("x", `${100.0 + col * 40.0 + 1.5}`);
+      rect.setAttribute("y", `${100.0 + row * 40.0 + 1.5}`);
       rect.setAttribute("width", "37");
       rect.setAttribute("height", "37");
       rect.setAttribute("rx", "4");
@@ -523,10 +484,10 @@ export class ArenaRenderer {
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.setAttribute("class", "action-preview-footprint");
 
-    for (const [gx, gy] of cells) {
+    for (const [col, row] of cells) {
       const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      rect.setAttribute("x", `${gx * 40.0 + 2}`);
-      rect.setAttribute("y", `${gy * 40.0 + 2}`);
+      rect.setAttribute("x", `${100.0 + col * 40.0 + 2}`);
+      rect.setAttribute("y", `${100.0 + row * 40.0 + 2}`);
       rect.setAttribute("width", "36");
       rect.setAttribute("height", "36");
       rect.setAttribute("rx", "4");
@@ -536,6 +497,34 @@ export class ArenaRenderer {
       rect.setAttribute("stroke-dasharray", isFinal ? "none" : "3,2");
       g.appendChild(rect);
     }
+
+    // Translucent rotated chassis silhouette centered on the destination tile
+    const templateName = bot.chassis_template || "Square";
+    const shape = CHASSIS_MINIATURE_SHAPES[templateName] || CHASSIS_MINIATURE_SHAPES.Square;
+    const ghostGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    ghostGroup.setAttribute("transform", `translate(${bot.pose.x}, ${bot.pose.y}) rotate(${bot.pose.theta || 0})`);
+
+    const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+    poly.setAttribute("points", shape.map(pt => `${pt[0]},${pt[1]}`).join(" "));
+    poly.setAttribute("fill", isFinal ? "rgba(0, 229, 255, 0.12)" : "rgba(0, 229, 255, 0.06)");
+    poly.setAttribute("stroke", color);
+    poly.setAttribute("stroke-width", isFinal ? "1.8" : "1.2");
+    poly.setAttribute("stroke-dasharray", isFinal ? "4,2" : "3,3");
+    poly.setAttribute("opacity", isFinal ? "0.9" : "0.65");
+    ghostGroup.appendChild(poly);
+
+    const headingArrow = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    headingArrow.setAttribute("x1", "0");
+    headingArrow.setAttribute("y1", "-4");
+    headingArrow.setAttribute("x2", "0");
+    headingArrow.setAttribute("y2", "-24");
+    headingArrow.setAttribute("stroke", color);
+    headingArrow.setAttribute("stroke-width", "2");
+    headingArrow.setAttribute("marker-end", `url(#arrow-${role})`);
+    headingArrow.setAttribute("opacity", isFinal ? "0.95" : "0.7");
+    ghostGroup.appendChild(headingArrow);
+
+    g.appendChild(ghostGroup);
 
     if (label) {
       const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");

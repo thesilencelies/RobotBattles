@@ -632,16 +632,6 @@ def detect_collision(
             has_contact = True
             contact_pt = find_polygon_contact_center(contact_pair[0], contact_pair[1])
 
-        # Check discrete grid cell overlap
-        if not has_contact:
-            cells1 = get_chassis_grid_cells(r1.chassis_template, p1)
-            cells2 = get_chassis_grid_cells(r2.chassis_template, p2)
-            shared_cells = cells1 & cells2
-            if shared_cells:
-                has_contact = True
-                sc = list(shared_cells)[0]
-                contact_pt = ((sc[0] + 0.5) * 40.0, (sc[1] + 0.5) * 40.0)
-
         if has_contact:
             # Check Active weapon contact across ALL active weapons:
             # Does R1 active weapons touch any part of R2?

@@ -384,12 +384,13 @@ def test_rule_step_by_step_turning_active_weapon_overlap_halts_action():
     p_bot = match.player_robot
     a_bot = match.automaton_robot
 
-    # Position Crusher facing North (0.0). Opponent is to the right at (440.0, 400.0).
-    # Turn 90 R consists of two 45-degree turn steps.
-    # Step 0 (45 degrees CW): Crusher turns to theta=45.0 and swings its forward weapon into opponent.
-    # Step 1 (second 45 degrees to 90.0): should NOT occur!
+    # Position Crusher facing North (0.0) at (400, 400).
+    # Under tile-center movement rules, 90 R executes:
+    # Step 0: move 1 tile along forward-right 45° bisector -> (440, 360), still facing North (0.0).
+    # Step 1: rotate +45° CW -> (440, 360), facing NE (45.0), swinging forward weapon into opponent at (520, 320).
+    # Step 2 (second +45° CW to 90.0): should NOT occur!
     p_bot.pose = Pose(x=400.0, y=400.0, theta=0.0)
-    a_bot.pose = Pose(x=440.0, y=360.0, theta=180.0)
+    a_bot.pose = Pose(x=520.0, y=320.0, theta=180.0)
 
     # Disable opponent weapon by destroying it so refresh does not re-enable it
     for c in a_bot.components.values():
@@ -397,7 +398,7 @@ def test_rule_step_by_step_turning_active_weapon_overlap_halts_action():
             c.is_destroyed = True
         c.absorption = 30
 
-    choice = MoveChoice(left=0, right=0, cards=["90 R", "Wait", "Wait"])
+    choice = MoveChoice(left=0, right=0, cards=["90 R", "Wait"])
     p_bot.left_drive_max = 5
     p_bot.right_drive_max = 5
     a_bot.left_drive_max = 1

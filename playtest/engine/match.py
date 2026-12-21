@@ -37,7 +37,8 @@ from .combat import (
 from .field import (
     AUTOMATON_START_POSE,
     PLAYER_START_POSE,
-    get_chassis_grid_cells,
+    is_chassis_template_past_wall,
+    push_robot_inside_arena_if_past_wall,
     validate_weapon_template_clearance,
 )
 from .movement import (
@@ -670,6 +671,7 @@ def execute_turn(
         full_p_traj: List[TrajectoryPoint] = [TrajectoryPoint(p_start.x, p_start.y, p_start.theta, t=0.0)]
         full_a_traj: List[TrajectoryPoint] = [TrajectoryPoint(a_start.x, a_start.y, a_start.theta, t=0.0)]
         turn_collision: Optional[CollisionEvent] = None
+        thrown_robot_ids: set[str] = set()
 
         for phase_idx in range(4):
             act_card_idx = phase_idx // 2
@@ -683,7 +685,7 @@ def execute_turn(
             t_phase_start = phase_idx / 4.0
             t_phase_span = 1.0 / 4.0
 
-            # 1. Elimination / Knockout Check
+            # 1. Elimination / Knockout / Thrown Check
             if moving_bot.is_knocked_out or moving_bot.is_eliminated:
                 action_step_results.append({
                     "phase_index": phase_idx,
@@ -697,7 +699,28 @@ def execute_turn(
                     "cancelled": True,
                     "reason": "Eliminated / Knocked Out",
                 })
-            # 2. Step-by-step movement resolution with grid collision check
+                full_p_traj.append(TrajectoryPoint(p_bot.pose.x, p_bot.pose.y, p_bot.pose.theta, t=t_phase_start + t_phase_span))
+                full_a_traj.append(TrajectoryPoint(a_bot.pose.x, a_bot.pose.y, a_bot.pose.theta, t=t_phase_start + t_phase_span))
+                continue
+
+            if moving_bot.id in thrown_robot_ids:
+                action_step_results.append({
+                    "phase_index": phase_idx,
+                    "action_index": act_card_idx,
+                    "robot_id": moving_bot.id,
+                    "robot_name": moving_bot.name,
+                    "card": moving_card,
+                    "player_card": p_cards[act_card_idx],
+                    "automaton_card": a_cards[act_card_idx],
+                    "collision": False,
+                    "cancelled": True,
+                    "reason": "Thrown earlier this round",
+                })
+                full_p_traj.append(TrajectoryPoint(p_bot.pose.x, p_bot.pose.y, p_bot.pose.theta, t=t_phase_start + t_phase_span))
+                full_a_traj.append(TrajectoryPoint(a_bot.pose.x, a_bot.pose.y, a_bot.pose.theta, t=t_phase_start + t_phase_span))
+                continue
+
+            # 2. Step-by-step tile-center movement resolution with wall & template-overlap checks
             steps = get_action_card_steps(moving_card, chassis_template=moving_bot.chassis_template)
             if not steps:
                 # Wait / Stop card
@@ -724,19 +747,38 @@ def execute_turn(
                 prev_m = moving_bot.pose.clone()
                 prev_s = stationary_bot.pose.clone()
 
-                cand_m = apply_movement_step(prev_m, step, clamp_to_walls=True, chassis_template=moving_bot.chassis_template)
-                cand_m = snap_pose_to_grid(cand_m, moving_bot.chassis_template)
+                raw_m = apply_movement_step(prev_m, step, clamp_to_walls=False, chassis_template=moving_bot.chassis_template)
+                extended_past_wall = is_chassis_template_past_wall(raw_m, moving_bot.chassis_template)
 
-                # Check if moving bot enters any tile currently occupied by the stationary robot
-                stat_cells = get_chassis_grid_cells(stationary_bot.chassis_template, stationary_bot.pose)
-                cand_cells = get_chassis_grid_cells(moving_bot.chassis_template, cand_m)
-                shared_cells = cand_cells & stat_cells
+                # Wall check (before template overlap check per round flowchart):
+                # If a robot's template extends past a wall, push it back into the arena tile-by-tile
+                # until completely inside; if an active weapon touches a wall, reset to Stage 1.
+                weapon_hit_wall = False
+                if extended_past_wall:
+                    moving_bot.pose = raw_m
+                    w_logs_pre = resolve_weapon_wall_contact(
+                        moving_bot, throw_strength=0, round_num=r_num,
+                        phase="movement", steps=match.damage_steps,
+                    )
+                    if w_logs_pre:
+                        weapon_hit_wall = True
+                        match.log.extend(w_logs_pre)
+                    cand_m = push_robot_inside_arena_if_past_wall(raw_m, moving_bot.chassis_template)
+                    cand_m = snap_pose_to_grid(cand_m, moving_bot.chassis_template)
+                else:
+                    cand_m = raw_m
 
-                # Check contact in the overlapping state
                 moving_bot.pose = cand_m
+                if not weapon_hit_wall:
+                    w_logs = resolve_weapon_wall_contact(
+                        moving_bot, throw_strength=0, round_num=r_num,
+                        phase="movement", steps=match.damage_steps,
+                    )
+                    match.log.extend(w_logs)
+
+                # Check template overlap directly (chassis or weapon templates)
                 in_contact = (
-                    bool(shared_cells)
-                    or check_robots_in_contact(moving_bot, stationary_bot)
+                    check_robots_in_contact(moving_bot, stationary_bot)
                     or check_weapon_template_overlap(moving_bot, stationary_bot)
                 )
 
@@ -748,8 +790,7 @@ def execute_turn(
                         stationary_bot, [TrajectoryPoint(stationary_bot.pose.x, stationary_bot.pose.y, stationary_bot.pose.theta, 0.0)],
                     )
                     if col is None:
-                        sc = list(shared_cells)[0] if shared_cells else (int(cand_m.x / 40.0), int(cand_m.y / 40.0))
-                        c_pt = ((sc[0] + 0.5) * 40.0, (sc[1] + 0.5) * 40.0)
+                        c_pt = ((cand_m.x + stationary_bot.pose.x) / 2.0, (cand_m.y + stationary_bot.pose.y) / 2.0)
                         oct_m = get_octant(cand_m.x, cand_m.y, c_pt[0], c_pt[1], cand_m.theta)
                         oct_s = get_octant(stationary_bot.pose.x, stationary_bot.pose.y, c_pt[0], c_pt[1], stationary_bot.pose.theta)
                         col = CollisionEvent(
@@ -773,21 +814,21 @@ def execute_turn(
                         message=f"💥 COLLISION during {moving_bot.name}'s Action {act_card_idx + 1} ({moving_card}) with {stationary_bot.name}! {col.description}",
                     ))
 
+                    # Record the movement step that brought moving_bot into template overlap
+                    for sub in range(1, 5):
+                        alpha = sub / 4.0
+                        ix_m = prev_m.x + (cand_m.x - prev_m.x) * alpha
+                        iy_m = prev_m.y + (cand_m.y - prev_m.y) * alpha
+                        d_th = (cand_m.theta - prev_m.theta + 180.0) % 360.0 - 180.0
+                        ith = (prev_m.theta + d_th * alpha) % 360.0
+                        phase_m_pts.append(Pose(ix_m, iy_m, ith))
+                        phase_s_pts.append(prev_s.clone())
+
                     if col.contact_type == "ACTIVE":
-                        # Rule: "If the weapon template overlaps an opposing robot then there is active contact at that point,
-                        # and the rest of the movement for that action does not occur."
+                        # Rule: "If either robot's active weapon template overlaps the opponent,
+                        # it is an Active Contact and the rest of the current Action Card stops."
                         moving_bot.pose = cand_m
                         stationary_bot.pose = prev_s.clone()
-
-                        # Append substeps moving from prev_m to cand_m
-                        for sub in range(1, 5):
-                            alpha = sub / 4.0
-                            ix_m = prev_m.x + (cand_m.x - prev_m.x) * alpha
-                            iy_m = prev_m.y + (cand_m.y - prev_m.y) * alpha
-                            d_th = (cand_m.theta - prev_m.theta + 180.0) % 360.0 - 180.0
-                            ith = (prev_m.theta + d_th * alpha) % 360.0
-                            phase_m_pts.append(Pose(ix_m, iy_m, ith))
-                            phase_s_pts.append(prev_s.clone())
 
                         push_trajs: Dict[str, List[TrajectoryPoint]] = {moving_bot.id: [], stationary_bot.id: []}
                         c_logs = resolve_collision_combat(
@@ -800,7 +841,15 @@ def execute_turn(
                         )
                         match.log.extend(c_logs)
 
-                        # Record final positions after throw or adjacent pushback
+                        # Rule: "If a collision throws a robot, its remaining Action Cards for the round do not happen."
+                        for entry in c_logs:
+                            if "is THROWN" in entry.message:
+                                if entry.message.startswith(f"🚀 {moving_bot.name} is THROWN"):
+                                    thrown_robot_ids.add(moving_bot.id)
+                                if entry.message.startswith(f"🚀 {stationary_bot.name} is THROWN"):
+                                    thrown_robot_ids.add(stationary_bot.id)
+
+                        # Record final positions after throw or separation
                         phase_m_pts.append(moving_bot.pose.clone())
                         phase_s_pts.append(stationary_bot.pose.clone())
 
@@ -808,11 +857,12 @@ def execute_turn(
                         break
 
                     else:
-                        # Inert contact: moving robot pushes stationary robot along remaining steps of current action card
-                        moving_bot.pose = prev_m.clone()
+                        # Inert contact: active robot is in overlap at cand_m; push passive robot
+                        # along remaining steps of current action card, then move out of overlap.
+                        moving_bot.pose = cand_m
                         stationary_bot.pose = prev_s.clone()
 
-                        rem_steps = steps[s_idx:]
+                        rem_steps = steps[s_idx + 1:]
                         push_trajs: Dict[str, List[TrajectoryPoint]] = {moving_bot.id: [], stationary_bot.id: []}
 
                         c_logs = resolve_collision_combat(
@@ -825,7 +875,7 @@ def execute_turn(
                         )
                         match.log.extend(c_logs)
 
-                        # Add push trajectory points to phase trajectory
+                        # Add push/separation trajectory points to phase trajectory
                         m_pts = push_trajs.get(moving_bot.id, [])
                         s_pts = push_trajs.get(stationary_bot.id, [])
                         if m_pts and s_pts:
@@ -849,13 +899,6 @@ def execute_turn(
                         ith = (prev_m.theta + d_th * alpha) % 360.0
                         phase_m_pts.append(Pose(ix_m, iy_m, ith))
                         phase_s_pts.append(prev_s.clone())
-
-                    # Check arena wall contact for active weapons during this step
-                    w_logs = resolve_weapon_wall_contact(
-                        moving_bot, throw_strength=0, round_num=r_num,
-                        phase="movement", steps=match.damage_steps,
-                    )
-                    match.log.extend(w_logs)
 
             action_step_results.append({
                 "phase_index": phase_idx,

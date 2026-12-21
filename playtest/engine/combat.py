@@ -28,6 +28,7 @@ from .field import (
     get_chassis_grid_cells,
     get_chassis_polygon,
     get_mat_origin,
+    is_chassis_template_past_wall,
     is_hazard_wall_contact,
     is_in_hazard,
     push_robot_inside_arena_if_past_wall,
@@ -1157,7 +1158,30 @@ def get_largest_absolute_drive_strength(robot: RobotState, choice: Optional[Move
     return max(abs(robot.left_drive_max), abs(robot.right_drive_max))
 
 
-def check_wall_penetration(pose: Pose) -> Tuple[bool, Tuple[float, float], float]:
+def check_wall_penetration(
+    pose: Pose,
+    chassis_template: Optional[str] = None,
+) -> Tuple[bool, Tuple[float, float], float]:
+    if chassis_template is not None:
+        poly = get_chassis_polygon(chassis_template, pose.x, pose.y, pose.theta)
+        if poly:
+            d_left = WALL_LEFT - min(vx for vx, _ in poly)
+            d_right = max(vx for vx, _ in poly) - WALL_RIGHT
+            d_top = WALL_TOP - min(vy for _, vy in poly)
+            d_bottom = max(vy for _, vy in poly) - WALL_BOTTOM
+            max_pen = max(d_left, d_right, d_top, d_bottom)
+            if max_pen > 1e-4:
+                nx = 1.0 if d_left > 1e-4 else (-1.0 if d_right > 1e-4 else 0.0)
+                ny = 1.0 if d_top > 1e-4 else (-1.0 if d_bottom > 1e-4 else 0.0)
+                norm = math.hypot(nx, ny)
+                if norm > 1e-4:
+                    nx /= norm
+                    ny /= norm
+                else:
+                    nx, ny = 1.0, 0.0
+                return True, (nx, ny), max_pen
+            return False, (0.0, 0.0), 0.0
+
     d_left = (WALL_LEFT + MINIATURE_RADIUS) - pose.x
     d_right = pose.x - (WALL_RIGHT - MINIATURE_RADIUS)
     d_top = (WALL_TOP + MINIATURE_RADIUS) - pose.y
@@ -1178,16 +1202,10 @@ def check_wall_penetration(pose: Pose) -> Tuple[bool, Tuple[float, float], float
 
 def check_robots_overlapping(r1: RobotState, r2: RobotState) -> bool:
     """
-    Checks if two robots are overlapping on top of each other (sharing grid cells
-    or chassis polygons intersecting).
-    Note: Contact between adjacent robots touching at their outer boundaries without
-    chassis intersection is NOT overlapping.
+    Checks if two robots' chassis templates are overlapping.
+    Rule: There are no discrete tile-occupancy envelopes; collisions and overlap
+    are determined directly by template polygon intersection.
     """
-    cells1 = get_chassis_grid_cells(r1.chassis_template, r1.pose)
-    cells2 = get_chassis_grid_cells(r2.chassis_template, r2.pose)
-    if bool(cells1 & cells2):
-        return True
-
     poly1 = get_chassis_polygon(r1.chassis_template, r1.pose.x, r1.pose.y, r1.pose.theta)
     poly2 = get_chassis_polygon(r2.chassis_template, r2.pose.x, r2.pose.y, r2.pose.theta)
     return polygons_intersect(poly1, poly2)
@@ -1200,12 +1218,11 @@ def ensure_robots_not_overlapping(
     logs: List[CombatLogEntry],
 ) -> None:
     """
-    Guarantees robots cannot end a turn on top of each other.
-    Rule: 'Robots should not be able to end a turn on top of each other:
-    if there is not a throw on contact then the static robot is pushed back
-    until it is not overlapping. (Pushing does not rotate any more)'
-    Rule: 'We also need to cover the case where a robot would be pushed into a wall:
-    in that case instead the pushing robot is deflected back one space'
+    Guarantees robots cannot end contact overlapping.
+    Rule: 'After movement concludes (or after an active contact without a throw),
+    move the passive robot back out of overlap---unless moving it back would hit
+    a wall (or the active robot is Raised), in which case move the active robot
+    back instead.'
     """
     for _ in range(10):
         if not check_robots_overlapping(moving_bot, stationary_bot):
@@ -1235,13 +1252,17 @@ def ensure_robots_not_overlapping(
             p_step_y = -DRIVE_UNIT_MM
 
         if moving_bot.is_raised:
-            # While a robot is raised, any time it would push another robot instead it is moved back from the contact.
+            # While the active robot is raised, move the active robot back out of overlap instead.
+            prev_m_x, prev_m_y = moving_bot.pose.x, moving_bot.pose.y
             deflect_m = Pose(
                 moving_bot.pose.x - p_step_x,
                 moving_bot.pose.y - p_step_y,
                 moving_bot.pose.theta,
             )
-            deflect_m = push_robot_inside_arena_if_past_wall(snap_pose_to_grid(deflect_m, moving_bot.chassis_template), moving_bot.chassis_template)
+            deflect_m = push_robot_inside_arena_if_past_wall(
+                snap_pose_to_grid(deflect_m, moving_bot.chassis_template),
+                moving_bot.chassis_template,
+            )
             moving_bot.pose = deflect_m
             logs.append(CombatLogEntry(
                 round=round_num, phase="collision",
@@ -1249,38 +1270,35 @@ def ensure_robots_not_overlapping(
                     f"🔱 {moving_bot.name} is RAISED: instead of pushing {stationary_bot.name}, it is moved back from the contact to ({moving_bot.pose.x:.1f}, {moving_bot.pose.y:.1f})."
                 ),
             ))
-            break
+            if abs(moving_bot.pose.x - prev_m_x) < 1e-4 and abs(moving_bot.pose.y - prev_m_y) < 1e-4:
+                break
+            continue
 
         cand_s = Pose(
             stationary_bot.pose.x + p_step_x,
             stationary_bot.pose.y + p_step_y,
-            stationary_bot.pose.theta,  # Pushing does not rotate the static robot
+            stationary_bot.pose.theta,  # Pushing does not rotate the passive robot
         )
         cand_s = snap_pose_to_grid(cand_s, stationary_bot.chassis_template)
+        hit_s = is_chassis_template_past_wall(cand_s, stationary_bot.chassis_template)
 
-        hit_s, _, _ = check_wall_penetration(cand_s)
-        out_of_bounds_s = (
-            cand_s.x < (WALL_LEFT + MINIATURE_RADIUS - 0.5) or
-            cand_s.x > (WALL_RIGHT - MINIATURE_RADIUS + 0.5) or
-            cand_s.y < (WALL_TOP + MINIATURE_RADIUS - 0.5) or
-            cand_s.y > (WALL_BOTTOM - MINIATURE_RADIUS + 0.5)
-        )
+        if hit_s:
+            # Moving passive robot back would hit a wall: move active robot back instead
+            stationary_bot.pose = push_robot_inside_arena_if_past_wall(
+                snap_pose_to_grid(stationary_bot.pose, stationary_bot.chassis_template),
+                stationary_bot.chassis_template,
+            )
 
-        if hit_s or out_of_bounds_s:
-            # Static robot would be pushed into wall:
-            # Pushed robot stops at the wall, pushing robot is deflected back one space
-            stationary_bot.pose.x = max(WALL_LEFT + MINIATURE_RADIUS, min(WALL_RIGHT - MINIATURE_RADIUS, stationary_bot.pose.x))
-            stationary_bot.pose.y = max(WALL_TOP + MINIATURE_RADIUS, min(WALL_BOTTOM - MINIATURE_RADIUS, stationary_bot.pose.y))
-            stationary_bot.pose = push_robot_inside_arena_if_past_wall(snap_pose_to_grid(stationary_bot.pose, stationary_bot.chassis_template), stationary_bot.chassis_template)
-
+            prev_m_x, prev_m_y = moving_bot.pose.x, moving_bot.pose.y
             deflect_m = Pose(
                 moving_bot.pose.x - p_step_x,
                 moving_bot.pose.y - p_step_y,
                 moving_bot.pose.theta,
             )
-            deflect_m.x = max(WALL_LEFT + MINIATURE_RADIUS, min(WALL_RIGHT - MINIATURE_RADIUS, deflect_m.x))
-            deflect_m.y = max(WALL_TOP + MINIATURE_RADIUS, min(WALL_BOTTOM - MINIATURE_RADIUS, deflect_m.y))
-            moving_bot.pose = push_robot_inside_arena_if_past_wall(snap_pose_to_grid(deflect_m, moving_bot.chassis_template), moving_bot.chassis_template)
+            moving_bot.pose = push_robot_inside_arena_if_past_wall(
+                snap_pose_to_grid(deflect_m, moving_bot.chassis_template),
+                moving_bot.chassis_template,
+            )
 
             logs.append(CombatLogEntry(
                 round=round_num, phase="collision",
@@ -1293,9 +1311,10 @@ def ensure_robots_not_overlapping(
             logs.extend(w_logs_s)
             w_logs_m = resolve_weapon_wall_contact(moving_bot, throw_strength=0, round_num=round_num, phase="collision")
             logs.extend(w_logs_m)
-            break
+            if abs(moving_bot.pose.x - prev_m_x) < 1e-4 and abs(moving_bot.pose.y - prev_m_y) < 1e-4:
+                break
         else:
-            stationary_bot.pose = push_robot_inside_arena_if_past_wall(cand_s, stationary_bot.chassis_template)
+            stationary_bot.pose = cand_s
             logs.append(CombatLogEntry(
                 round=round_num, phase="collision",
                 message=(
@@ -1351,71 +1370,79 @@ def resolve_inert_contact(
         ))
 
         if moving_bot.is_raised:
-            # While a robot is raised, any time it would push another robot instead it is moved back from the contact.
-            dx = stationary_bot.pose.x - moving_bot.pose.x
-            dy = stationary_bot.pose.y - moving_bot.pose.y
-            dist = math.hypot(dx, dy)
-            if dist > 1e-4:
-                ux, uy = dx / dist, dy / dist
+            # While the active robot is raised, whenever it would push or move the passive robot
+            # back from contact, the active robot is moved back from the contact instead.
+            if check_robots_overlapping(moving_bot, stationary_bot):
+                ensure_robots_not_overlapping(moving_bot, stationary_bot, round_num, logs)
             else:
-                dx_g, dy_g = get_heading_grid_delta(moving_bot.pose.theta)
-                ux, uy = float(dx_g), float(dy_g)
-                mag = math.hypot(ux, uy)
-                if mag > 1e-4:
-                    ux, uy = ux / mag, uy / mag
+                dx = stationary_bot.pose.x - moving_bot.pose.x
+                dy = stationary_bot.pose.y - moving_bot.pose.y
+                dist = math.hypot(dx, dy)
+                if dist > 1e-4:
+                    ux, uy = dx / dist, dy / dist
                 else:
-                    ux, uy = 0.0, -1.0
+                    dx_g, dy_g = get_heading_grid_delta(moving_bot.pose.theta)
+                    ux, uy = float(dx_g), float(dy_g)
+                    mag = math.hypot(ux, uy)
+                    if mag > 1e-4:
+                        ux, uy = ux / mag, uy / mag
+                    else:
+                        ux, uy = 0.0, -1.0
 
-            p_step_x = round(ux) * DRIVE_UNIT_MM
-            p_step_y = round(uy) * DRIVE_UNIT_MM
-            deflect_m = Pose(
-                moving_bot.pose.x - p_step_x,
-                moving_bot.pose.y - p_step_y,
-                moving_bot.pose.theta,
-            )
-            deflect_m.x = max(WALL_LEFT + MINIATURE_RADIUS, min(WALL_RIGHT - MINIATURE_RADIUS, deflect_m.x))
-            deflect_m.y = max(WALL_TOP + MINIATURE_RADIUS, min(WALL_BOTTOM - MINIATURE_RADIUS, deflect_m.y))
-            moving_bot.pose = push_robot_inside_arena_if_past_wall(snap_pose_to_grid(deflect_m, moving_bot.chassis_template), moving_bot.chassis_template)
-
-            logs.append(CombatLogEntry(
-                round=round_num, phase="collision",
-                message=(
-                    f"🔱 {moving_bot.name} is RAISED: instead of pushing {stationary_bot.name}, "
-                    f"it is moved back from the contact to ({moving_bot.pose.x:.1f}, {moving_bot.pose.y:.1f})."
-                ),
-            ))
-            if push_trajectories is not None and moving_bot.id in push_trajectories:
-                push_trajectories[moving_bot.id].append(TrajectoryPoint(moving_bot.pose.x, moving_bot.pose.y, moving_bot.pose.theta, 0.0))
+                p_step_x = round(ux) * DRIVE_UNIT_MM
+                p_step_y = round(uy) * DRIVE_UNIT_MM
+                deflect_m = Pose(
+                    moving_bot.pose.x - p_step_x,
+                    moving_bot.pose.y - p_step_y,
+                    moving_bot.pose.theta,
+                )
+                moving_bot.pose = push_robot_inside_arena_if_past_wall(
+                    snap_pose_to_grid(deflect_m, moving_bot.chassis_template),
+                    moving_bot.chassis_template,
+                )
+                logs.append(CombatLogEntry(
+                    round=round_num, phase="collision",
+                    message=(
+                        f"🔱 {moving_bot.name} is RAISED: instead of pushing {stationary_bot.name}, "
+                        f"it is moved back from the contact to ({moving_bot.pose.x:.1f}, {moving_bot.pose.y:.1f})."
+                    ),
+                ))
+            if push_trajectories is not None:
+                if moving_bot.id in push_trajectories:
+                    push_trajectories[moving_bot.id].append(TrajectoryPoint(moving_bot.pose.x, moving_bot.pose.y, moving_bot.pose.theta, 0.0))
+                if stationary_bot.id in push_trajectories:
+                    push_trajectories[stationary_bot.id].append(TrajectoryPoint(stationary_bot.pose.x, stationary_bot.pose.y, stationary_bot.pose.theta, 0.0))
             return logs
 
         for step in moving_rem:
             prev_m = moving_bot.pose.clone()
             prev_s = stationary_bot.pose.clone()
 
-            cand_m, cand_s = apply_joint_step(
-                moving_bot.pose, stationary_bot.pose, step, clamp_to_walls=True,
+            raw_m, raw_s = apply_joint_step(
+                moving_bot.pose, stationary_bot.pose, step, clamp_to_walls=False,
                 active_chassis=moving_bot.chassis_template,
                 passive_chassis=stationary_bot.chassis_template,
                 rotate_passive=False,
             )
-            cand_m = snap_pose_to_grid(cand_m, moving_bot.chassis_template)
-            cand_s = snap_pose_to_grid(cand_s, stationary_bot.chassis_template)
 
-            hit_m, _, _ = check_wall_penetration(cand_m)
-            hit_s, _, _ = check_wall_penetration(cand_s)
+            hit_m = is_chassis_template_past_wall(raw_m, moving_bot.chassis_template)
+            hit_s = is_chassis_template_past_wall(raw_s, stationary_bot.chassis_template)
 
             if hit_m or hit_s:
                 if hit_s:
-                    # Static robot would be pushed into wall:
-                    # Static robot stops at wall, pushing robot is deflected back one space
-                    if is_hazard_wall_contact(cand_s.x, cand_s.y):
+                    # Passive robot would be pushed into wall:
+                    # Passive robot stops at wall, active robot is deflected back one space
+                    if is_hazard_wall_contact(raw_s.x, raw_s.y):
                         stationary_bot.is_knocked_out = True
                         stationary_bot.is_eliminated = True
                         logs.append(CombatLogEntry(
                             round=round_num, phase="collision",
                             message=f"☠️ {stationary_bot.name} was pushed into a marked HAZARD WALL! KNOCKED OUT!",
                         ))
-                    stationary_bot.pose = cand_s
+                    stationary_bot.pose = push_robot_inside_arena_if_past_wall(
+                        snap_pose_to_grid(prev_s, stationary_bot.chassis_template),
+                        stationary_bot.chassis_template,
+                    )
                     w_logs_s = resolve_weapon_wall_contact(stationary_bot, throw_strength=0, round_num=round_num, phase="collision", steps=steps)
                     logs.extend(w_logs_s)
 
@@ -1441,9 +1468,10 @@ def resolve_inert_contact(
                         moving_bot.pose.y - p_step_y,
                         moving_bot.pose.theta,
                     )
-                    deflect_m.x = max(WALL_LEFT + MINIATURE_RADIUS, min(WALL_RIGHT - MINIATURE_RADIUS, deflect_m.x))
-                    deflect_m.y = max(WALL_TOP + MINIATURE_RADIUS, min(WALL_BOTTOM - MINIATURE_RADIUS, deflect_m.y))
-                    moving_bot.pose = snap_pose_to_grid(deflect_m, moving_bot.chassis_template)
+                    moving_bot.pose = push_robot_inside_arena_if_past_wall(
+                        snap_pose_to_grid(deflect_m, moving_bot.chassis_template),
+                        moving_bot.chassis_template,
+                    )
 
                     w_logs_m = resolve_weapon_wall_contact(moving_bot, throw_strength=0, round_num=round_num, phase="collision", steps=steps)
                     logs.extend(w_logs_m)
@@ -1453,8 +1481,9 @@ def resolve_inert_contact(
                         message=f"🧱 {stationary_bot.name} was pushed into the wall! {stationary_bot.name} stops at the wall and {moving_bot.name} is deflected back one space to ({moving_bot.pose.x:.1f}, {moving_bot.pose.y:.1f}).",
                     ))
                 else:
+                    cand_m = push_robot_inside_arena_if_past_wall(raw_m, moving_bot.chassis_template)
                     moving_bot.pose = cand_m
-                    if is_hazard_wall_contact(moving_bot.pose.x, moving_bot.pose.y):
+                    if is_hazard_wall_contact(raw_m.x, raw_m.y):
                         moving_bot.is_knocked_out = True
                         moving_bot.is_eliminated = True
                         logs.append(CombatLogEntry(
@@ -1469,6 +1498,8 @@ def resolve_inert_contact(
                     ))
                 break
             else:
+                cand_m = raw_m
+                cand_s = raw_s
                 if push_trajectories is not None:
                     sub = 4
                     for s in range(1, sub + 1):
@@ -1491,6 +1522,11 @@ def resolve_inert_contact(
                 stationary_bot.pose = cand_s
 
         ensure_robots_not_overlapping(moving_bot, stationary_bot, round_num, logs)
+        if push_trajectories is not None:
+            if moving_bot.id in push_trajectories:
+                push_trajectories[moving_bot.id].append(TrajectoryPoint(moving_bot.pose.x, moving_bot.pose.y, moving_bot.pose.theta, 0.0))
+            if stationary_bot.id in push_trajectories:
+                push_trajectories[stationary_bot.id].append(TrajectoryPoint(stationary_bot.pose.x, stationary_bot.pose.y, stationary_bot.pose.theta, 0.0))
 
     else:
         # Legacy fallback when moving_robot_id is not specified
@@ -1578,26 +1614,27 @@ def resolve_inert_contact(
             ))
 
             for step in bot_steps:
-                cand_pushing, cand_pushed = apply_joint_step(
-                    pushing_bot.pose, pushed_bot.pose, step, clamp_to_walls=True,
+                raw_pushing, raw_pushed = apply_joint_step(
+                    pushing_bot.pose, pushed_bot.pose, step, clamp_to_walls=False,
                     active_chassis=pushing_bot.chassis_template, passive_chassis=pushed_bot.chassis_template,
                 )
-                cand_pushing = snap_pose_to_grid(cand_pushing, pushing_bot.chassis_template)
-                cand_pushed = snap_pose_to_grid(cand_pushed, pushed_bot.chassis_template)
 
-                hit_pushing, _, _ = check_wall_penetration(cand_pushing)
-                hit_pushed, _, _ = check_wall_penetration(cand_pushed)
+                hit_pushing = is_chassis_template_past_wall(raw_pushing, pushing_bot.chassis_template)
+                hit_pushed = is_chassis_template_past_wall(raw_pushed, pushed_bot.chassis_template)
 
                 if hit_pushing or hit_pushed:
                     wall_throw_occurred = True
                     wall_bot = pushed_bot if hit_pushed else pushing_bot
-                    if is_hazard_wall_contact(wall_bot.pose.x, wall_bot.pose.y):
+                    wall_raw = raw_pushed if hit_pushed else raw_pushing
+                    if is_hazard_wall_contact(wall_raw.x, wall_raw.y):
                         wall_bot.is_knocked_out = True
                         wall_bot.is_eliminated = True
                         logs.append(CombatLogEntry(
                             round=round_num, phase="collision",
                             message=f"☠️ {wall_bot.name} was pushed into a marked HAZARD WALL! KNOCKED OUT!",
                         ))
+                    pushing_bot.pose = push_robot_inside_arena_if_past_wall(raw_pushing, pushing_bot.chassis_template)
+                    pushed_bot.pose = push_robot_inside_arena_if_past_wall(raw_pushed, pushed_bot.chassis_template)
                     w_logs = resolve_weapon_wall_contact(wall_bot, throw_strength=0, round_num=round_num, phase="collision", steps=steps)
                     logs.extend(w_logs)
                     logs.append(CombatLogEntry(
@@ -1606,8 +1643,8 @@ def resolve_inert_contact(
                     ))
                     break
                 else:
-                    pushing_bot.pose = cand_pushing
-                    pushed_bot.pose = cand_pushed
+                    pushing_bot.pose = raw_pushing
+                    pushed_bot.pose = raw_pushed
 
     # Hazard pit / out of arena knockout check
     for robot in (r1, r2):
@@ -1875,25 +1912,26 @@ def _execute_throw(
     target_x = robot.pose.x + nx * displacement_mm
     target_y = robot.pose.y + ny * displacement_mm
 
-    # Check if throw hits a wall
+    # Robot orientation after active contact: decided by throwing a dice and looking up the d6 rotation table
+    orientation_roll = random.randint(1, 6)
+    spin_rot = THROW_ROTATION_MAP[orientation_roll]
+    new_theta = (robot.pose.theta + spin_rot) % 360.0
+
+    # Check if throw hits a wall (either center reaches perimeter or rotated template extends past wall)
+    unclamped_pose = Pose(target_x, target_y, new_theta)
+    raw_target_pose = snap_pose_to_grid(unclamped_pose, robot.chassis_template)
     hit_wall = (
         target_x <= (WALL_LEFT + 20)
         or target_x >= (WALL_RIGHT - 20)
         or target_y <= (WALL_TOP + 20)
         or target_y >= (WALL_BOTTOM - 20)
+        or is_chassis_template_past_wall(unclamped_pose, robot.chassis_template)
     )
 
     wall_contact_x = max(WALL_LEFT + 20, min(WALL_RIGHT - 20, target_x))
     wall_contact_y = max(WALL_TOP + 20, min(WALL_BOTTOM - 20, target_y))
-    robot.pose.x = wall_contact_x
-    robot.pose.y = wall_contact_y
-
-    # Robot orientation after active contact: decided by throwing a dice and looking up the d6 rotation table
-    orientation_roll = random.randint(1, 6)
-    spin_rot = THROW_ROTATION_MAP[orientation_roll]
-    robot.pose.theta = (robot.pose.theta + spin_rot) % 360.0
+    robot.pose = push_robot_inside_arena_if_past_wall(raw_target_pose, robot.chassis_template)
     robot.pose = snap_pose_to_grid(robot.pose, robot.chassis_template)
-    robot.pose = push_robot_inside_arena_if_past_wall(robot.pose, robot.chassis_template)
 
     # Throw damage rule: always equal to throw strength
     throw_dmg = throw_str

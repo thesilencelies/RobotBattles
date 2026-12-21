@@ -18,8 +18,8 @@ WALL_BOTTOM = 700.0
 PLAYER_START_ZONE = (300.0, 580.0, 500.0, 680.0)       # [min_x, min_y, max_x, max_y]
 AUTOMATON_START_ZONE = (300.0, 120.0, 500.0, 220.0)
 
-PLAYER_START_POSE = (400.0, 630.0, 0.0)      # (x, y, theta) facing North (0 deg)
-AUTOMATON_START_POSE = (400.0, 170.0, 180.0)  # (x, y, theta) facing South (180 deg)
+PLAYER_START_POSE = (400.0, 640.0, 0.0)      # (x, y, theta) facing North (0 deg), tile center (col=7, row=13)
+AUTOMATON_START_POSE = (400.0, 160.0, 180.0)  # (x, y, theta) facing South (180 deg), tile center (col=7, row=1)
 
 # 4 Corner hazard pit zones: [min_x, min_y, max_x, max_y]
 HAZARD_PITS = [
@@ -290,90 +290,77 @@ CHASSIS_MINIATURE_SHAPES: Dict[str, List[Tuple[float, float]]] = {
 }
 
 
+def get_tile_center_indices(
+    x: float,
+    y: float,
+    grid_unit: float = BOARD_UNIT_MM,
+    wall_left: float = WALL_LEFT,
+    wall_top: float = WALL_TOP,
+) -> Tuple[int, int]:
+    """
+    Returns integer (col, row) tile indices on the arena grid whose tile center
+    is closest to (x, y). Tile (0, 0) spans [wall_left, wall_left + grid_unit]
+    x [wall_top, wall_top + grid_unit] with center (120, 120).
+    """
+    col = int(round((x - wall_left) / grid_unit - 0.5))
+    row = int(round((y - wall_top) / grid_unit - 0.5))
+    return (col, row)
+
+
+def tile_to_world_center(
+    col: int,
+    row: int,
+    grid_unit: float = BOARD_UNIT_MM,
+    wall_left: float = WALL_LEFT,
+    wall_top: float = WALL_TOP,
+) -> Tuple[float, float]:
+    """Converts integer (col, row) tile indices to world center coordinates (mm)."""
+    return (
+        wall_left + (col + 0.5) * grid_unit,
+        wall_top + (row + 0.5) * grid_unit,
+    )
+
+
 def get_chassis_grid_cells(
     chassis_template: str,
     pose: Any,
     grid_unit: float = 40.0,
 ) -> set[Tuple[int, int]]:
     """
-    Returns the set of integer grid coordinates (gx, gy) occupied by a robot
-    at the given pose according to the official snapped footprint rules:
-    - Square (2x2): Always occupies a 2x2 block (4 squares) across all 8 headings.
-    - Wide (5x1): Always occupies 5 squares across all 8 headings.
-      Orthogonally: a straight 5-cell line centered at (cx, cy).
-      Diagonally: a straight 5-cell diagonal line passing through (cx, cy).
-    - Triangle (T-piece): Anchored at the center of the middle back tile.
-      Occupies 4 squares orthogonally (3 rear base tiles + 1 front stem tile),
-      and 6 squares diagonally arranged as a stepped 3-2-1 staircase.
+    Returns the single center tile {(col, row)} on which the robot's chassis center
+    pin sits. Under the tile-center movement rules, every chassis (Square, Triangle,
+    Wide) moves with its center on the middle of a grid tile and rotates around that
+    point in 45-degree increments; there are no discrete tile-occupancy envelopes.
     """
-    tname = (chassis_template or "Square").capitalize()
-    gx = pose.x / grid_unit
-    gy = pose.y / grid_unit
-    heading = int(round((pose.theta % 360.0) / 45.0) * 45) % 360
+    return {get_tile_center_indices(pose.x, pose.y, grid_unit=grid_unit)}
 
-    if tname == "Square":
-        vx = int(round(gx))
-        vy = int(round(gy))
-        return {(vx - 1, vy - 1), (vx, vy - 1), (vx - 1, vy), (vx, vy)}
 
-    elif tname == "Wide":
-        cx = int(math.floor(gx))
-        cy = int(math.floor(gy))
-        if heading in (0, 180):
-            return {(cx - 2, cy), (cx - 1, cy), (cx, cy), (cx + 1, cy), (cx + 2, cy)}
-        elif heading in (90, 270):
-            return {(cx, cy - 2), (cx, cy - 1), (cx, cy), (cx, cy + 1), (cx, cy + 2)}
-        elif heading in (45, 225):
-            return {
-                (cx - 2, cy - 2), (cx - 1, cy - 1), (cx, cy),
-                (cx + 1, cy + 1), (cx + 2, cy + 2),
-            }
-        else:  # 135, 315
-            return {
-                (cx - 2, cy + 2), (cx - 1, cy + 1), (cx, cy),
-                (cx + 1, cy - 1), (cx + 2, cy - 2),
-            }
-
-    elif tname == "Triangle":
-        cx = int(math.floor(gx))
-        cy = int(math.floor(gy))
-        if heading == 0:
-            return {(cx - 1, cy), (cx, cy), (cx + 1, cy), (cx, cy - 1)}
-        elif heading == 180:
-            return {(cx - 1, cy), (cx, cy), (cx + 1, cy), (cx, cy + 1)}
-        elif heading == 90:
-            return {(cx, cy - 1), (cx, cy), (cx, cy + 1), (cx + 1, cy)}
-        elif heading == 270:
-            return {(cx, cy - 1), (cx, cy), (cx, cy + 1), (cx - 1, cy)}
-        elif heading == 45:
-            return {
-                (cx - 1, cy - 1), (cx, cy - 1), (cx + 1, cy - 1),
-                (cx, cy), (cx + 1, cy),
-                (cx + 1, cy + 1),
-            }
-        elif heading == 315:
-            return {
-                (cx - 1, cy - 1), (cx, cy - 1), (cx + 1, cy - 1),
-                (cx - 1, cy), (cx, cy),
-                (cx - 1, cy + 1),
-            }
-        elif heading == 135:
-            return {
-                (cx + 1, cy - 1),
-                (cx, cy), (cx + 1, cy),
-                (cx - 1, cy + 1), (cx, cy + 1), (cx + 1, cy + 1),
-            }
-        elif heading == 225:
-            return {
-                (cx - 1, cy - 1),
-                (cx - 1, cy), (cx, cy),
-                (cx - 1, cy + 1), (cx, cy + 1), (cx + 1, cy + 1),
-            }
-
-    # Fallback to Square
-    vx = int(round(gx))
-    vy = int(round(gy))
-    return {(vx - 1, vy - 1), (vx, vy - 1), (vx - 1, vy), (vx, vy)}
+def is_chassis_template_past_wall(
+    pose: Any,
+    chassis_template: str = "Square",
+    wall_left: float = WALL_LEFT,
+    wall_right: float = WALL_RIGHT,
+    wall_top: float = WALL_TOP,
+    wall_bottom: float = WALL_BOTTOM,
+    tol: float = 1e-4,
+) -> bool:
+    """
+    Returns True if any vertex of the rotated chassis template polygon extends
+    past the arena perimeter walls [wall_left, wall_right] x [wall_top, wall_bottom].
+    """
+    poly = get_chassis_polygon(chassis_template, pose.x, pose.y, pose.theta)
+    if not poly:
+        return False
+    min_x = min(vx for vx, _ in poly)
+    max_x = max(vx for vx, _ in poly)
+    min_y = min(vy for _, vy in poly)
+    max_y = max(vy for _, vy in poly)
+    return (
+        min_x < wall_left - tol
+        or max_x > wall_right + tol
+        or min_y < wall_top - tol
+        or max_y > wall_bottom + tol
+    )
 
 
 def push_robot_inside_arena_if_past_wall(
@@ -386,20 +373,20 @@ def push_robot_inside_arena_if_past_wall(
     wall_bottom: float = WALL_BOTTOM,
 ) -> Any:
     """
-    Rule: 'when a robot would occupy any tile past a wall (say due to rotating)
-    it is pushed into the arena until all of it is inside the arena.'
-    Pushes the pose inward along the discrete grid until all occupied tiles
-    fall strictly within the perimeter walls [wall_left, wall_right] and [wall_top, wall_bottom].
+    Rule: 'If a robot's template extends past a wall, push it back into the arena
+    tile-by-tile until completely inside.'
+    Pushes the pose inward along the discrete grid (tile-by-tile) until all vertices
+    of its rotated chassis template fall within [wall_left, wall_right] x [wall_top, wall_bottom].
     """
     res = pose.clone()
     for _ in range(16):
-        cells = get_chassis_grid_cells(chassis_template, res, grid_unit=grid_unit)
-        if not cells:
+        poly = get_chassis_polygon(chassis_template, res.x, res.y, res.theta)
+        if not poly:
             break
-        min_x = min(cx * grid_unit for cx, cy in cells)
-        max_x = max((cx + 1) * grid_unit for cx, cy in cells)
-        min_y = min(cy * grid_unit for cx, cy in cells)
-        max_y = max((cy + 1) * grid_unit for cx, cy in cells)
+        min_x = min(vx for vx, _ in poly)
+        max_x = max(vx for vx, _ in poly)
+        min_y = min(vy for _, vy in poly)
+        max_y = max(vy for _, vy in poly)
 
         pushed = False
         if min_x < wall_left - 1e-4:
