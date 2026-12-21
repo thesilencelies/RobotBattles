@@ -29,11 +29,15 @@
 \graphicspath{{../}{../pictures/icons/}{../components/}{images/}{./}}
 
 % Card and Icon rendering macros
+\newsavebox{\rbCardBox}
 \newcommand{\renderCard}[1]{%
+  \sbox{\rbCardBox}{\resizebox{!}{8.5cm}{#1}}%
   \begin{tikzpicture}
-    \node[draw=boxBorder, line width=0.8pt, rounded corners=2.5mm, fill=white, inner sep=0pt] {%
-      \resizebox{!}{8.5cm}{#1}%
-    };
+    \begin{scope}
+      \clip[rounded corners=2.5mm] (0,0) rectangle (\wd\rbCardBox, \ht\rbCardBox);
+      \node[anchor=south west, inner sep=0pt] at (0,0) {\usebox{\rbCardBox}};
+    \end{scope}
+    \draw[draw=boxBorder, line width=0.8pt, rounded corners=2.5mm] (0,0) rectangle (\wd\rbCardBox, \ht\rbCardBox);
   \end{tikzpicture}%
 }
 \newcommand{\inlineIcon}[1]{\raisebox{-0.22ex}{\resizebox{!}{1.15em}{#1}}}
