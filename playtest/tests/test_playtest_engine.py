@@ -2621,9 +2621,9 @@ class TestPlaytestEngine(unittest.TestCase):
         wall_logs = [e.message for e in match.log if "contacted the wall" in e.message]
         self.assertTrue(len(wall_logs) > 0, "Driving weapon into wall should log contact and reset")
         self.assertTrue(any("reset to Stage 1 (was 4)" in msg for msg in wall_logs))
-        # At start of round 2, undamaged active weapon advances from Stage 1 to Stage 2
-        self.assertEqual(p_bot.weapon_spin_counters[w_id], 2)
-        self.assertEqual(w_comp.spin_counters, 2)
+        # End of round 1: weapon reset to Stage 1 this turn -> stays at Stage 1 for round 2!
+        self.assertEqual(p_bot.weapon_spin_counters[w_id], 1)
+        self.assertEqual(w_comp.spin_counters, 1)
 
     def test_physical_curve_templates_trajectory(self):
         """Tests that discrete grid movement steps generate 45-degree snapped trajectories."""
@@ -4891,6 +4891,29 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertTrue(any("Strength 7" in e.message for e in logs))
         self.assertEqual(beater.spin_counters, 1)
         self.assertEqual(p_bot.weapon_spin_counters[beater.id], 1)
+        self.assertTrue(beater.damage_reset_this_turn)
+
+        # End of the attack turn: weapon reset to Stage 1 this turn -> MUST stay at Stage 1 for next turn!
+        start_of_turn_spin_up(p_bot)
+        self.assertEqual(beater.spin_counters, 1, "Turn after attack must still be at Stage 1")
+        self.assertEqual(p_bot.weapon_spin_counters[beater.id], 1)
+        self.assertFalse(beater.damage_reset_this_turn)
+
+        # End of the following turn (no reset): advances to Stage 2
+        start_of_turn_spin_up(p_bot)
+        self.assertEqual(beater.spin_counters, 2)
+
+        # Wall contact resets to Stage 1 and prevents end-of-turn advance that turn
+        from playtest.engine.combat import resolve_weapon_wall_contact
+        from unittest.mock import patch
+        p_bot.weapon_spin_counters[beater.id] = 3
+        beater.spin_counters = 3
+        with patch("playtest.engine.combat.get_weapon_wall_contacts", return_value=[beater.id]):
+            resolve_weapon_wall_contact(p_bot, round_num=4)
+        self.assertEqual(beater.spin_counters, 1)
+        self.assertTrue(beater.damage_reset_this_turn)
+        start_of_turn_spin_up(p_bot)
+        self.assertEqual(beater.spin_counters, 1, "Turn after wall reset must still be at Stage 1")
 
         # Inverted non-invertible weapon resets to Stage 1 and does not advance
         p_bot.weapon_spin_counters[beater.id] = 3
@@ -4898,6 +4921,7 @@ class TestPlaytestEngine(unittest.TestCase):
         p_bot.is_inverted = True
         refresh_robot_drive_and_power(p_bot)
         self.assertEqual(beater.spin_counters, 1)
+        self.assertTrue(beater.damage_reset_this_turn)
         start_of_turn_spin_up(p_bot)
         self.assertEqual(beater.spin_counters, 1)
 

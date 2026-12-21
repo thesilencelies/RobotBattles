@@ -75,6 +75,7 @@ class ComponentHealth:
     template: str = ""
     spin_counters: int = 0
     damage_stages: List[int] = field(default_factory=list)
+    damage_reset_this_turn: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {

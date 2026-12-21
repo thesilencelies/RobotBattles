@@ -294,7 +294,12 @@ def create_match(
             f"Invalid automaton '{auto_robot.name}': " + "; ".join(v["message"] for v in a_violations)
         )
 
-    # Round 1: Active weapons start on Stage 1 of their damage bar (first advance occurs at Turn 2).
+    # Clear any initialization-time reset flags so active weapons can advance at end of Turn 1
+    for bot in (player_robot, auto_robot):
+        for comp in bot.components.values():
+            comp.damage_reset_this_turn = False
+
+    # Round 1: Active weapons start on Stage 1 of their damage bar (first advance occurs at end of Turn 1).
     # For any legacy weapons without damage_stages, run legacy spin-up initialization.
     p_spin_logs = (
         start_of_turn_spin_up(player_robot)
@@ -354,7 +359,11 @@ def can_robot_uninvert_to_regain_drive(robot: RobotState) -> bool:
     orig_inverted = robot.is_inverted
     orig_left = robot.left_drive_max
     orig_right = robot.right_drive_max
-    orig_states = {cid: (c.is_resetting, c.is_active) for cid, c in robot.components.items()}
+    orig_spin_map = dict(robot.weapon_spin_counters)
+    orig_states = {
+        cid: (c.is_resetting, c.is_active, c.spin_counters, c.damage_reset_this_turn)
+        for cid, c in robot.components.items()
+    }
 
     try:
         if has_resetting_sr and not has_active_sr:
@@ -380,9 +389,12 @@ def can_robot_uninvert_to_regain_drive(robot: RobotState) -> bool:
         robot.is_inverted = orig_inverted
         robot.left_drive_max = orig_left
         robot.right_drive_max = orig_right
-        for cid, (was_rst, was_act) in orig_states.items():
+        robot.weapon_spin_counters = orig_spin_map
+        for cid, (was_rst, was_act, was_spin, was_dmg_rst) in orig_states.items():
             robot.components[cid].is_resetting = was_rst
             robot.components[cid].is_active = was_act
+            robot.components[cid].spin_counters = was_spin
+            robot.components[cid].damage_reset_this_turn = was_dmg_rst
 
 
 def is_robot_knocked_out(robot: RobotState) -> bool:
@@ -1018,15 +1030,15 @@ def execute_turn(
                 f"({p_destroyed} destroyed, {p_damaged} damaged each)!"
             )
     else:
-        # Advance to next round
-        match.round += 1
-        match.phase = "planning"
-
-        # Start of Next Round: Spin Up keyword
+        # End of Turn: advance active weapon Damage Bars +1 stage (unless reset to Stage 1 this turn)
         p_spin = start_of_turn_spin_up(p_bot)
         a_spin = start_of_turn_spin_up(a_bot)
         for smsg in p_spin + a_spin:
-            match.log.append(CombatLogEntry(round=match.round, phase="planning", message=smsg))
+            match.log.append(CombatLogEntry(round=r_num, phase="cleanup", message=smsg))
+
+        # Advance to next round
+        match.round += 1
+        match.phase = "planning"
 
     if match.phase == "game_over":
         match.log.append(CombatLogEntry(

@@ -511,9 +511,10 @@ def resolve_weapon_wall_contact(
             reset_stage = 1 if w_comp.damage_stages else 0
             prev_stage = robot.weapon_spin_counters.get(cid, reset_stage)
 
-            # Reset damage marker to first stage
+            # Reset damage marker to first stage and prevent end-of-turn advance this turn
             robot.weapon_spin_counters[cid] = reset_stage
             w_comp.spin_counters = reset_stage
+            w_comp.damage_reset_this_turn = True
 
             logs.append(CombatLogEntry(
                 round=round_num, phase=phase,
@@ -970,6 +971,7 @@ def refresh_robot_drive_and_power(
             if not c.is_active or c.is_destroyed or is_inv_disabled:
                 robot.weapon_spin_counters[cid] = reset_stage
                 c.spin_counters = reset_stage
+                c.damage_reset_this_turn = True
             else:
                 cur = robot.weapon_spin_counters.get(cid, reset_stage)
                 if c.damage_stages and cur < 1:
@@ -1041,12 +1043,12 @@ def detect_supply_shortfall(robot: RobotState) -> Tuple[bool, List[str]]:
     return False, []
 
 
-def start_of_turn_spin_up(robot: RobotState) -> List[str]:
+def end_of_turn_damage_advance(robot: RobotState) -> List[str]:
     """
     Advances each active weapon's damage marker up one stage on its damage bar
-    (up to max power) at the start of the turn.
-    If the weapon is inactive (unpowered, inverted without Invertible, resetting, or destroyed),
-    its damage marker is reset to Stage 1 and does not advance.
+    (up to max power) at the END of each turn, UNLESS that weapon reset to Stage 1
+    during that turn (from attacking, touching a wall, or becoming inactive).
+    Clears damage_reset_this_turn flags for the next turn.
     """
     logs: List[str] = []
     for cid, comp in robot.components.items():
@@ -1057,6 +1059,13 @@ def start_of_turn_spin_up(robot: RobotState) -> List[str]:
         if comp.is_destroyed or not comp.is_active or is_inv_disabled:
             robot.weapon_spin_counters[cid] = reset_stage
             comp.spin_counters = reset_stage
+            comp.damage_reset_this_turn = False
+            continue
+        if comp.damage_reset_this_turn:
+            # Weapon reset to Stage 1 during this turn -> stays at Stage 1 for next turn
+            robot.weapon_spin_counters[cid] = reset_stage
+            comp.spin_counters = reset_stage
+            comp.damage_reset_this_turn = False
             continue
         advance_rate, max_stage, _, _ = parse_weapon_spin_and_damage(
             comp.outputs, comp.keywords, comp.text, comp.damage_stages
@@ -1084,7 +1093,8 @@ def start_of_turn_spin_up(robot: RobotState) -> List[str]:
     return logs
 
 
-start_of_turn_damage_advance = start_of_turn_spin_up
+start_of_turn_spin_up = end_of_turn_damage_advance
+start_of_turn_damage_advance = end_of_turn_damage_advance
 
 
 def separate_robots_full_unit(
@@ -1824,10 +1834,11 @@ def _resolve_single_weapon_attack(
             message=f"🗜️ {attacker.name}'s Crushing Claw grabs {defender.name}! Next turn {defender.name} will move with {attacker.name} as if raised.",
         ))
 
-    # Reset damage marker back to first stage after attacking
+    # Reset damage marker back to first stage after attacking (prevents end-of-turn advance this turn)
     reset_stage = 1 if weapon.damage_stages else 0
     attacker.weapon_spin_counters[weapon.id] = reset_stage
     weapon.spin_counters = reset_stage
+    weapon.damage_reset_this_turn = True
 
     return atk_str, throw_str
 

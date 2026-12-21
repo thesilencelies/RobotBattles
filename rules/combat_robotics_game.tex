@@ -31,7 +31,7 @@
 % Card and Icon rendering macros
 \newsavebox{\rbCardBox}
 \newcommand{\renderCard}[1]{%
-  \sbox{\rbCardBox}{\resizebox{!}{8.5cm}{#1}}%
+  \sbox{\rbCardBox}{\resizebox{!}{7.7cm}{#1}}%
   \begin{tikzpicture}
     \begin{scope}
       \clip[rounded corners=2.5mm] (0,0) rectangle (\wd\rbCardBox, \ht\rbCardBox);
@@ -235,7 +235,7 @@ The cards that make up your robot are called \textbf{components}. They represent
 Instead of an output chevron, weapon cards show a \textbf{Damage Bar} of 1 to 4 stages (each with a damage number and \inlineIcon{\resourceW}) plus a \textbf{template marker} showing where the weapon strikes (Figure~\ref{fig:card_weapon}):
 \begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
   \item \textbf{Start of Battle:} Active weapons start Turn~1 on Stage~1.
-  \item \textbf{Powering Up:} At the start of each turn (Turn~2 onwards), move each active weapon's marker up one stage (up to max power). Inactive weapons do not advance.
+  \item \textbf{Powering Up (End of Turn):} At the \textbf{end of each turn}, move each active weapon's marker up one stage on its bar (up to max power), \textbf{unless that weapon reset to Stage~1 during that turn} (so on the turn after an attack, the weapon is still on Stage~1). Inactive weapons do not advance.
   \item \textbf{Resets to Stage~1:} Move the marker back to Stage~1 after hitting an opponent, touching an arena wall, or becoming inactive.
 \end{itemize}
 
@@ -425,12 +425,12 @@ Combat takes place inside an enclosed arena with hazard walls at each corner. Bo
     \node[fcheader, anchor=north west] at (0.15, 4.20) {Round Sequence \& Movement Resolution Loop};
 
     % Top row: 3 main phases
-    \node[fcblue, text width=3.5cm] (p0) at (2.20, 3.05) {\textbf{1. Start of Turn (T2+)}\\Advance active weapon Damage Bars +1 stage};
-    \node[fcbox, text width=3.9cm]  (p1) at (6.80, 3.05) {\textbf{2. Secret Planning}\\Pick 2 Action Cards within L/R drive; allocate power};
-    \node[fcblue, text width=4.3cm] (p2) at (12.10, 3.05) {\textbf{3. Alternating Execution}\\Higher total drive goes first (tie: youngest):\\A1 $\rightarrow$ B1 $\rightarrow$ A2 $\rightarrow$ B2};
+    \node[fcbox, text width=3.9cm]  (p1) at (2.30, 3.05) {\textbf{1. Secret Planning}\\Pick 2 Action Cards within L/R drive; allocate power};
+    \node[fcblue, text width=4.4cm] (p2) at (7.45, 3.05) {\textbf{2. Alternating Execution}\\Higher total drive goes first (tie: youngest):\\A1 $\rightarrow$ B1 $\rightarrow$ A2 $\rightarrow$ B2};
+    \node[fcblue, text width=4.6cm] (p3) at (13.10, 3.05) {\textbf{3. End of Turn}\\Self-right (no contact); advance active Damage Bars +1 (unless reset this turn)};
 
-    \draw[fcarrow] (p0.east) -- (p1.west);
     \draw[fcarrow] (p1.east) -- (p2.west);
+    \draw[fcarrow] (p2.east) -- (p3.west);
 
     % Bottom row: per-step check loop
     \node[fcbox, text width=3.3cm]      (s1) at (2.20, 1.00) {\textbf{Move 1 Step}\\1 tile move or rotation};

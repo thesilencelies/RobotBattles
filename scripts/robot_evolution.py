@@ -172,8 +172,13 @@ def simulate_single_match(
         catalog=catalog,
     )
 
-    start_of_turn_spin_up(p_robot)
-    start_of_turn_spin_up(a_robot)
+    for bot in (p_robot, a_robot):
+        for comp in bot.components.values():
+            comp.damage_reset_this_turn = False
+    if any(c.card_type == "weapon" and not c.damage_stages for c in p_robot.components.values()):
+        start_of_turn_spin_up(p_robot)
+    if any(c.card_type == "weapon" and not c.damage_stages for c in a_robot.components.values()):
+        start_of_turn_spin_up(a_robot)
 
     # Temporarily apply archetype overrides if requested (used by optimizer)
     prev_a = prev_b = None
