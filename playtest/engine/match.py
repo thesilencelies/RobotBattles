@@ -425,8 +425,8 @@ def execute_turn(
             raw_cards.append("Wait")
         raw_cards = raw_cards[:2]
 
-        eff_l = max(1, p_bot.left_drive_max)
-        eff_r = max(1, p_bot.right_drive_max)
+        eff_l = max(0, p_bot.left_drive_max)
+        eff_r = max(0, p_bot.right_drive_max)
         is_valid, _, _, _ = validate_action_plan(raw_cards, eff_l, eff_r)
         if is_valid:
             p_cards = raw_cards

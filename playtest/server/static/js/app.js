@@ -720,8 +720,8 @@ class PlaytestApp {
 
   _updateTurnPlanningControls() {
     const pBot = this.currentMatch?.player_robot;
-    const maxL = Math.max(1, pBot?.left_drive_max ?? 1);
-    const maxR = Math.max(1, pBot?.right_drive_max ?? 1);
+    const maxL = Math.max(0, pBot?.left_drive_max ?? 0);
+    const maxR = Math.max(0, pBot?.right_drive_max ?? 0);
 
     // Calculate spent drive budget
     let totalL = 0;
@@ -737,8 +737,8 @@ class PlaytestApp {
     if (this.budgetRightSpent) this.budgetRightSpent.textContent = String(totalR);
     if (this.budgetRightMax) this.budgetRightMax.textContent = String(maxR);
 
-    const pctL = Math.min(100, Math.round((totalL / maxL) * 100));
-    const pctR = Math.min(100, Math.round((totalR / maxR) * 100));
+    const pctL = maxL > 0 ? Math.min(100, Math.round((totalL / maxL) * 100)) : (totalL > 0 ? 100 : 0);
+    const pctR = maxR > 0 ? Math.min(100, Math.round((totalR / maxR) * 100)) : (totalR > 0 ? 100 : 0);
 
     if (this.budgetBarLeft) {
       this.budgetBarLeft.style.width = `${pctL}%`;

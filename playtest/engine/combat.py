@@ -296,17 +296,109 @@ def resolve_inward_damage_progression(
     return logs
 
 
+def compute_battery_distances(robot: RobotState) -> Dict[str, int]:
+    """
+    Computes shortest supply-hop distance from any battery component to each component.
+    Batteries have distance 0; components directly supplied by a battery have distance 1, etc.
+    Uses both robot.reverse_supply and robot.supply_graph so tests setting either work.
+    """
+    from collections import deque
+
+    rev_map: Dict[str, List[str]] = {}
+    for sup_id, consumers in robot.reverse_supply.items():
+        rev_map.setdefault(sup_id, []).extend(consumers)
+    for cons_id, suppliers in robot.supply_graph.items():
+        for sup_id in suppliers:
+            lst = rev_map.setdefault(sup_id, [])
+            if cons_id not in lst:
+                lst.append(cons_id)
+
+    battery_ids = [
+        cid for cid, comp in robot.components.items()
+        if (not comp.requirements.strip() and "E" in comp.outputs.upper())
+        or "battery" in comp.name.lower()
+        or "tattu" in comp.name.lower()
+        or "galaxy" in comp.name.lower()
+    ]
+    dist: Dict[str, int] = {bid: 0 for bid in battery_ids}
+    queue = deque(battery_ids)
+    while queue:
+        curr = queue.popleft()
+        curr_d = dist[curr]
+        for cons_id in rev_map.get(curr, []):
+            if cons_id not in dist:
+                dist[cons_id] = curr_d + 1
+                queue.append(cons_id)
+    return dist
+
+
+def choose_feedback_supplier(
+    robot: RobotState,
+    supplier_ids: List[str],
+    battery_distances: Optional[Dict[str, int]] = None,
+) -> str:
+    """
+    Chooses ONE supplier at a feedback branch to take the full remaining feedback.
+    Rule (Automaton / default): highest absorption, tie-break highest durability,
+    then farthest from a battery.
+    """
+    if len(supplier_ids) == 1:
+        return supplier_ids[0]
+    if battery_distances is None:
+        battery_distances = compute_battery_distances(robot)
+    return max(
+        supplier_ids,
+        key=lambda sid: (
+            robot.components[sid].absorption,
+            robot.components[sid].max_durability,
+            battery_distances.get(sid, 999999),
+            sid,
+        ),
+    )
+
+
+def select_throw_shock_target(
+    robot: RobotState,
+    touched_cids: List[str],
+    battery_distances: Optional[Dict[str, int]] = None,
+) -> Optional[str]:
+    """
+    Selects at most one touched component to receive throw shock feedback.
+    Rule: if >1 component is touched, the opponent chooses which single touched component is hit.
+    Automata always choose the touched component with the lowest durability,
+    tie-breaking by closest to a battery.
+    """
+    valid = [cid for cid in touched_cids if cid in robot.components and not robot.components[cid].is_destroyed]
+    if not valid:
+        return None
+    if len(valid) == 1:
+        return valid[0]
+    if battery_distances is None:
+        battery_distances = compute_battery_distances(robot)
+    return min(
+        valid,
+        key=lambda cid: (
+            robot.components[cid].max_durability,
+            battery_distances.get(cid, 999999),
+            cid,
+        ),
+    )
+
+
 def resolve_feedback_propagation(
     robot: RobotState,
     source_id: str,
     feedback_amount: int,
     phase: str = "recoil_feedback",
     steps: Optional[List[DamageTrainStep]] = None,
+    branch_selector: Optional[Any] = None,
 ) -> List[str]:
     """
     Propagates feedback backwards along the supply graph
-    (from weapon/drive back to motors, ESCs, batteries).
-    When sharing among suppliers, shared equally (rounding up).
+    (from weapon/drive back to motors, ESCs, batteries) until absorbed.
+    At any branch with multiple suppliers, one chosen supplier takes the full remaining feedback
+    (owning player's choice; automata pick highest absorption, then highest durability,
+    then farthest from a battery).
     """
     logs: List[str] = []
     feedback_amount = int(feedback_amount)
@@ -330,46 +422,47 @@ def resolve_feedback_propagation(
             message=msg,
         ))
 
-    current_layer: List[Tuple[str, int]] = [(source_id, excess)]
+    battery_distances: Optional[Dict[str, int]] = None
+    curr_cid = source_id
+    rem_dmg = excess
     visited = {source_id}
 
-    while current_layer:
-        next_layer: List[Tuple[str, int]] = []
-        for cid, rem_dmg in current_layer:
-            if rem_dmg <= 0:
-                continue
+    while rem_dmg > 0:
+        suppliers = [
+            sid for sid in robot.supply_graph.get(curr_cid, [])
+            if sid not in visited and sid in robot.components and not robot.components[sid].is_destroyed
+        ]
+        if not suppliers:
+            break
 
-            suppliers = [sid for sid in robot.supply_graph.get(cid, []) if sid not in visited and sid in robot.components and not robot.components[sid].is_destroyed]
-            if not suppliers:
-                continue
+        if len(suppliers) == 1:
+            chosen_sid = suppliers[0]
+        elif branch_selector is not None:
+            chosen_sid = branch_selector(robot, suppliers)
+        else:
+            if battery_distances is None:
+                battery_distances = compute_battery_distances(robot)
+            chosen_sid = choose_feedback_supplier(robot, suppliers, battery_distances)
 
-            # Rule: shared equally if there are multiple components (rounding up)
-            split_dmg = (rem_dmg + len(suppliers) - 1) // len(suppliers)
-            if split_dmg <= 0:
-                continue
-
-            for sid in suppliers:
-                visited.add(sid)
-                scomp = robot.components[sid]
-                sstatus, sabsorbed, sexcess = apply_damage_to_component(scomp, split_dmg, is_weapon_damage=False)
-                smsg = f"Feedback passed to supplier {scomp.name} (#{scomp.id}): {split_dmg} -> {sstatus}"
-                logs.append(smsg)
-                if steps is not None:
-                    steps.append(DamageTrainStep(
-                        phase=phase,
-                        robot_id=robot.id,
-                        target_cid=scomp.id,
-                        from_cid=cid,
-                        amount=split_dmg,
-                        absorbed=sabsorbed,
-                        excess=sexcess,
-                        new_status=sstatus,
-                        message=smsg,
-                    ))
-                if sexcess > 0:
-                    next_layer.append((sid, sexcess))
-
-        current_layer = next_layer
+        visited.add(chosen_sid)
+        scomp = robot.components[chosen_sid]
+        sstatus, sabsorbed, sexcess = apply_damage_to_component(scomp, rem_dmg, is_weapon_damage=False)
+        smsg = f"Feedback passed to supplier {scomp.name} (#{scomp.id}): {rem_dmg} -> {sstatus}"
+        logs.append(smsg)
+        if steps is not None:
+            steps.append(DamageTrainStep(
+                phase=phase,
+                robot_id=robot.id,
+                target_cid=scomp.id,
+                from_cid=curr_cid,
+                amount=rem_dmg,
+                absorbed=sabsorbed,
+                excess=sexcess,
+                new_status=sstatus,
+                message=smsg,
+            ))
+        curr_cid = chosen_sid
+        rem_dmg = sexcess
 
     return logs
 
@@ -1771,7 +1864,8 @@ def _execute_throw(
             message=f"🔄 FLIP! (Remaining throw {excess_throw} > Flip value {eff_flip}) -> {robot.name} is now {'INVERTED' if robot.is_inverted else 'UPRIGHT'}!",
         ))
 
-    # Throw shock feedback: flip a card onto the mat; each touched component experiences feedback equal to throw strength
+    # Throw shock feedback: flip a card onto the mat; at most ONE touched component is hit
+    # (if >1 component is touched, opponent chooses; automata pick lowest durability, tie-break closest to battery)
     if throw_dmg > 0:
         raw_hits = simulate_dropping_card(robot)
         if isinstance(raw_hits, str):
@@ -1782,18 +1876,26 @@ def _execute_throw(
             shock_cids = []
 
         valid_cids = [cid for cid in shock_cids if cid in robot.components and not robot.components[cid].is_destroyed]
-        if valid_cids:
-            hit_names = ", ".join(f"{robot.components[cid].name} (#{cid})" for cid in valid_cids)
-            logs.append(CombatLogEntry(
-                round=round_num, phase="collision",
-                message=f"⚡ Flipping card onto mat: throw shock of {throw_dmg} touches {hit_names}!",
-            ))
-            for shock_cid in valid_cids:
-                if robot.components[shock_cid].is_destroyed:
-                    continue
-                shock_logs = resolve_feedback_propagation(robot, shock_cid, throw_dmg, phase="shock_feedback", steps=steps)
-                for sl in shock_logs:
-                    logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Shock Feedback] {sl}"))
+        chosen_cid = select_throw_shock_target(robot, valid_cids)
+        if chosen_cid is not None:
+            chosen_comp = robot.components[chosen_cid]
+            if len(valid_cids) > 1:
+                touched_names = ", ".join(f"{robot.components[cid].name} (#{cid})" for cid in valid_cids)
+                logs.append(CombatLogEntry(
+                    round=round_num, phase="collision",
+                    message=(
+                        f"⚡ Flipping card onto mat: touches {touched_names} -> "
+                        f"throw shock of {throw_dmg} hits {chosen_comp.name} (#{chosen_cid})!"
+                    ),
+                ))
+            else:
+                logs.append(CombatLogEntry(
+                    round=round_num, phase="collision",
+                    message=f"⚡ Flipping card onto mat: throw shock of {throw_dmg} hits {chosen_comp.name} (#{chosen_cid})!",
+                ))
+            shock_logs = resolve_feedback_propagation(robot, chosen_cid, throw_dmg, phase="shock_feedback", steps=steps)
+            for sl in shock_logs:
+                logs.append(CombatLogEntry(round=round_num, phase="collision", message=f"  [Shock Feedback] {sl}"))
         else:
             logs.append(CombatLogEntry(
                 round=round_num, phase="collision",

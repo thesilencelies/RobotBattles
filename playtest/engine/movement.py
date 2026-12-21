@@ -326,10 +326,10 @@ def list_all_action_cards() -> List[Dict[str, Any]]:
 def list_available_action_cards(active_left: int, active_right: int) -> List[Dict[str, Any]]:
     """
     Returns all action cards whose individual drive costs fit within
-    the robot's active left and right drive limits (minimum base drive of 1).
+    the robot's active left and right drive limits.
     """
-    eff_l = max(1, int(active_left))
-    eff_r = max(1, int(active_right))
+    eff_l = max(0, int(active_left))
+    eff_r = max(0, int(active_right))
     return [
         c for c in list_all_action_cards()
         if c["left"] <= eff_l and c["right"] <= eff_r
@@ -341,8 +341,8 @@ def validate_action_plan(
 ) -> Tuple[bool, str, int, int]:
     """
     Validates a 2-card plan against active drive capacity.
-    Rule: sum(Left Costs) <= max(1, active_left) and sum(Right Costs) <= max(1, active_right).
-    Guaranteed Base Drive: Robots always have at least 1 drive on each side.
+    Rule: sum(Left Costs) <= active_left and sum(Right Costs) <= active_right.
+    (If one side has 0 drive, crab-walking is possible via 0-cost turns on that side.)
     Returns (is_valid, error_message, total_left_cost, total_right_cost).
     """
     if len(cards) != 2:
@@ -360,8 +360,8 @@ def validate_action_plan(
         total_l += card["left"]
         total_r += card["right"]
 
-    max_l = max(1, int(active_left))
-    max_r = max(1, int(active_right))
+    max_l = max(0, int(active_left))
+    max_r = max(0, int(active_right))
 
     if total_l > max_l:
         return (

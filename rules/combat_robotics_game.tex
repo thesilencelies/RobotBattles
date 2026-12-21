@@ -450,11 +450,7 @@ The sum drive cost across the 2 selected action cards must be less than or equal
   $\sum \text{Left Drive Costs} \le \text{Active Left Drive } \inlineIcon{\resourceM} \quad\text{and}\quad
    \sum \text{Right Drive Costs} \le \text{Active Right Drive } \inlineIcon{\resourceM}$}
 \end{center}
-\noindent(Active drive \inlineIcon{\resourceM} is the sum output by supplied, undamaged drive components on that side of the robot.)
-
-\vspace{0.2em}
-\noindent\textbf{Guaranteed Base Drive:}\\
-Robots are always considered to have at least \textbf{1 drive on each side}, regardless of component damage or power failure. Even if all drive motors on a side are damaged or unpowered, a robot retains a base drive of 1 on each side. This ensures that even heavily damaged robots can always attempt basic tactical moves or choose to \texttt{Wait}.
+\noindent(Active drive \inlineIcon{\resourceM} is the sum output by supplied, undamaged drive components on that side of the robot. If one side loses all active drive, the robot can still crab-walk using turn cards that cost 0 on that side, or choose \texttt{Wait}.)
 
 \begin{figure}[H]
   \centering
@@ -1225,7 +1221,7 @@ Similarly if a weapon contacts multiple components at once, each component is da
 \begin{tabularx}{\textwidth}{l X}
   \textbf{Contact Type} & \textbf{Resolution Mechanism} \\
   \midrule
-  \textbf{Active Contact} & Weapon strikes component $\rightarrow$ Deals weapon damage \inlineIcon{\resourceW} to outermost component contacted $\rightarrow$ Base throw strength equals weapon damage \inlineIcon{\resourceW} minus absorption of hit component (minimum 0), or 0 against an upright wedge, plus bonuses to throw strength (attacks with 0 base throw after absorption/wedge still throw if total throw strength $> 0$) $\rightarrow$ Weapons take feedback equal to half combined attack strength $\rightarrow$ Thrown distance in grid squares is lower of die roll or throw strength $\rightarrow$ Thrown robot orientation determined by d6 roll ($45^\circ$/$90^\circ$/$180^\circ$/None) $\rightarrow$ Flip a card onto the mat; each component touched experiences feedback equal to throw strength. If robots remain in contact, proceed with inertial contact. \\
+  \textbf{Active Contact} & Weapon strikes component $\rightarrow$ Deals weapon damage \inlineIcon{\resourceW} to outermost component contacted $\rightarrow$ Base throw strength equals weapon damage \inlineIcon{\resourceW} minus absorption of hit component (minimum 0), or 0 against an upright wedge, plus bonuses to throw strength (attacks with 0 base throw after absorption/wedge still throw if total throw strength $> 0$) $\rightarrow$ Weapons take feedback equal to half combined attack strength $\rightarrow$ Thrown distance in grid squares is lower of die roll or throw strength $\rightarrow$ Thrown robot orientation determined by d6 roll ($45^\circ$/$90^\circ$/$180^\circ$/None) $\rightarrow$ Flip a card onto the mat; at most one touched component experiences feedback equal to throw strength (opponent chooses if multiple are touched). If robots remain in contact, proceed with inertial contact. \\
   \addlinespace[3pt]
   \textbf{Inert Contact} & Chassis templates overlap without weapon overlap $\rightarrow$ Active robot pushes passive robot along remaining steps of current Action Card without rotating it (only deflecting) $\rightarrow$ After contact resolution, passive robot moves back out of overlap (unless active robot is raised or moving passive back would hit a wall, in which case active robot moves back instead). \\
 \end{tabularx}
@@ -1250,7 +1246,7 @@ Forks always raise wedges. Otherwise, when both robots would be raised in the sa
 A robot that is thrown is moved a distance in grid squares equal to the lower of a die roll (d6) or the throw strength away from the contact point along the center-to-center line. \textbf{If a robot is thrown, its remaining action cards for the round do not happen.}
 Robot orientation after a throw is decided by rolling a d6 on the random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or no rotation).
 If the throw strength minus the thrown distance is greater than the flip value of the chassis, the robot is \textbf{inverted} (lower rolled distances represent high-arching vertical throws rather than horizontal displacement).
-After the throw, flip a card onto the mat from at least 30cm above. Drop it again if it doesn't land on the mat. Each component the card touches experiences feedback equal to the throw strength.
+After the throw, flip a card onto the mat from at least 30cm above. Drop it again if it doesn't land on the mat. At most one component is hit: if the card touches one component, that component experiences feedback equal to the throw strength; if it touches more than one component, the opponent chooses which single touched component is hit. (If the card touches no components, no throw shock occurs.)
 If the robot is pushed or thrown into a marked \textbf{Hazard Wall}, it is \textbf{immediately knocked out}.
 If an active weapon touches a wall, any spin counters it has are removed.
 
@@ -1343,8 +1339,7 @@ Weapon damage \inlineIcon{\resourceW} applies only to the single outermost compo
 
 \subsection{Feedback}
 
-Feedback represents components over-straining themselves under combat loads. It is damage that progresses back from the source component 
-to each component that supplies it, shared equally if there are multiple components (rounding up), down the tree until the damage is all absorbed.
+Feedback represents components over-straining themselves under combat loads. It is damage that progresses back from the source component down the supply tree until the damage is all absorbed. At any branch where a component is supplied by multiple components, the owning player chooses one supplying component to take the full remaining feedback.
 
 \subsection{Status Effects}
 
@@ -1437,10 +1432,10 @@ to each component that supplies it, shared equally if there are multiple compone
 \begin{itemize}[leftmargin=*, itemsep=1.5pt, topsep=1pt, parsep=0pt]
   \item \textbf{Direct Weapon Damage \inlineIcon{\resourceW}:} Weapon damage \inlineIcon{\resourceW} applies only to the single outermost component hit; excess damage does not penetrate inwards (throw shock covers internals).
   \item \textbf{Damage Conditions:} A component is \textbf{Damaged} if it takes damage equal to or greater than its durability, and \textbf{Destroyed} if it takes damage equal to or greater than twice its durability. Absorption on destruction is equal to its durability. Absorption reduces base throw strength received during attacks (applied before bonuses to throw strength; upright wedges reduce base throw to 0).
-  \item \textbf{Throw Distance \& Shock:} Thrown distance in grid squares is the lower of a die roll (d6) or the throw strength. Thrown robot orientation is determined by the d6 random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or none). Flip a card onto the mat from at least 30cm above (drop it again if it doesn't land on the mat); each component the card touches experiences feedback equal to the throw strength.
+  \item \textbf{Throw Distance \& Shock:} Thrown distance in grid squares is the lower of a die roll (d6) or the throw strength. Thrown robot orientation is determined by the d6 random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or none). Flip a card onto the mat from at least 30cm above (drop it again if it doesn't land on the mat); at most one touched component experiences feedback equal to the throw strength (opponent chooses if multiple are touched).
   \item \textbf{Ending Positions:} After contact resolution (without a throw), the passive robot is moved back out of overlap (unless the active robot is raised or moving the passive robot back would hit a wall, in which case the active robot is moved back instead). Pushing never rotates a robot, only deflects it.
   \item \textbf{Wall Collisions:} Driving into a wall stops the robot. When a robot's template would extend past a wall (e.g. from rotating), it is pushed back into the arena tile-by-tile until completely inside. If moving the passive robot back out of contact would hit a wall, the active robot is moved back instead. If an active weapon touches a wall, all spin counters are removed.
-  \item \textbf{Feedback Backward Propagation:} Reverse flow from component back into power/pressure suppliers, distributed equally (rounding up).
+  \item \textbf{Feedback Backward Propagation:} Reverse flow from component back down the supply tree until absorbed; at any branch with multiple suppliers, the owning player chooses one supplier to take the full remaining feedback.
 \end{itemize}
 \end{summarybox}
 
@@ -1548,6 +1543,14 @@ Roll this after deciding your own 2 action cards.
 \vspace{0.3em}
 \noindent\textbf{Automaton Power Allocation:}\\
 If an automaton robot has insufficient supply to power all connected components, it chooses which components to supply in order: self-righting mechanisms (if it is inverted), then weapons, then drive \inlineIcon{\resourceM}.
+
+\vspace{0.3em}
+\noindent\textbf{Automaton Throw Shock Targeting:}\\
+When a flipped throw-shock card touches more than one component on the player's robot, the automaton chooses the touched component with the \textbf{lowest durability} (tie-break: \textbf{closest to a battery}).
+
+\vspace{0.3em}
+\noindent\textbf{Automaton Feedback Branching:}\\
+When feedback reaches a branch with multiple suppliers on an automaton robot, it chooses the supplier with the \textbf{highest absorption} (tie-break: \textbf{highest durability}, then \textbf{farthest from a battery}).
 
 
 

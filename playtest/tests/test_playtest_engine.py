@@ -2242,9 +2242,11 @@ class TestPlaytestEngine(unittest.TestCase):
         logs_zero = resolve_collision_combat(col, p_bot, a_bot, round_num=4)
         self.assertFalse(any("is THROWN" in entry.message for entry in logs_zero))
 
-    def test_feedback_propagation_rounding_up(self):
+    def test_feedback_propagation_single_branch_choice(self):
         """
-        Rule: 'shared equally if there are multiple components (rounding up), down the tree until the damage is all absorbed.'
+        Rule: At any feedback branch with multiple suppliers, one chosen supplier takes the
+        full remaining blow (owning player's choice; automata pick highest absorption,
+        tie-break highest durability, then farthest from a battery).
         """
         from playtest.engine.combat import resolve_feedback_propagation
         from playtest.engine.types import ComponentHealth
@@ -2254,42 +2256,91 @@ class TestPlaytestEngine(unittest.TestCase):
         match = create_match(csv_text, "Vyper_flipper", "Player")
         bot = match.player_robot
 
-        # Setup component with 2 suppliers
+        # 1. Higher absorption wins
         c_child = ComponentHealth(
             id="child", name="Child Device", card_type="weapon", max_durability=4, current_durability=4,
             absorption=0, requirements="", outputs="", keywords="", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
         )
-        c_sup1 = ComponentHealth(
-            id="sup1", name="Supplier 1", card_type="motor", max_durability=6, current_durability=6,
-            absorption=0, requirements="", outputs="", keywords="", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
+        c_sup_low = ComponentHealth(
+            id="sup_low", name="Supplier LowAbs", card_type="motor", max_durability=6, current_durability=6,
+            absorption=1, requirements="E", outputs="S", keywords="", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
         )
-        c_sup2 = ComponentHealth(
-            id="sup2", name="Supplier 2", card_type="motor", max_durability=6, current_durability=6,
-            absorption=0, requirements="", outputs="", keywords="", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
+        c_sup_high = ComponentHealth(
+            id="sup_high", name="Supplier HighAbs", card_type="motor", max_durability=4, current_durability=4,
+            absorption=3, requirements="E", outputs="S", keywords="", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
         )
+        bot.components = {"child": c_child, "sup_low": c_sup_low, "sup_high": c_sup_high}
+        bot.supply_graph = {"child": ["sup_low", "sup_high"]}
+        bot.reverse_supply = {}
 
-        bot.components["child"] = c_child
-        bot.components["sup1"] = c_sup1
-        bot.components["sup2"] = c_sup2
-        bot.supply_graph["child"] = ["sup1", "sup2"]
-
-        # If child takes 3 feedback, excess is 3.
-        # Shared equally between 2 suppliers rounding up: ceil(3 / 2) = 2 to each supplier!
+        # Child takes 3 feedback (abs 0 -> excess 3). Only sup_high takes the full remaining 3!
         logs = resolve_feedback_propagation(bot, "child", 3, phase="feedback")
-        self.assertTrue(any("Feedback passed to supplier Supplier 1 (#sup1): 2" in msg for msg in logs))
-        self.assertTrue(any("Feedback passed to supplier Supplier 2 (#sup2): 2" in msg for msg in logs))
+        self.assertTrue(any("Feedback passed to supplier Supplier HighAbs (#sup_high): 3" in msg for msg in logs))
+        self.assertFalse(any("Supplier LowAbs" in msg for msg in logs))
 
-    def test_flipping_card_shock_selection_and_multi_component_feedback(self):
+        # 2. Tie-break on absorption -> highest durability -> farthest from battery
+        c_bat = ComponentHealth(
+            id="bat", name="Tattu 450 4S", card_type="component", max_durability=3, current_durability=3,
+            absorption=0, requirements="", outputs="8E", keywords="fragile", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
+        )
+        c_wire = ComponentHealth(
+            id="wire", name="Wires", card_type="component", max_durability=2, current_durability=2,
+            absorption=0, requirements="XE", outputs="XE", keywords="fragile", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
+        )
+        c_near = ComponentHealth(
+            id="near", name="Motor Near", card_type="motor", max_durability=5, current_durability=5,
+            absorption=2, requirements="E", outputs="S", keywords="", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
+        )
+        c_far = ComponentHealth(
+            id="far", name="Motor Far", card_type="motor", max_durability=5, current_durability=5,
+            absorption=2, requirements="E", outputs="S", keywords="", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
+        )
+        c_wpn = ComponentHealth(
+            id="wpn", name="Weapon", card_type="weapon", max_durability=5, current_durability=5,
+            absorption=0, requirements="S", outputs="W", keywords="", text="", x=0, y=0, rotation=0, box=(0, 0, 44, 64)
+        )
+        bot.components = {"bat": c_bat, "wire": c_wire, "near": c_near, "far": c_far, "wpn": c_wpn}
+        # near is distance 1 from bat; far is distance 2 from bat (via wire)
+        bot.supply_graph = {"wpn": ["near", "far"], "near": ["bat"], "far": ["wire"], "wire": ["bat"]}
+        bot.reverse_supply = {}
+        logs_tie = resolve_feedback_propagation(bot, "wpn", 4, phase="feedback")
+        self.assertTrue(any("Motor Far (#far): 4" in msg for msg in logs_tie))
+        self.assertFalse(any("Motor Near" in msg for msg in logs_tie))
+
+    def test_no_minimum_base_drive_allows_crab_walk(self):
+        """
+        Rule: Minimum base drive of 1 is removed; if one side has 0 drive, the robot
+        cannot take actions costing >0 on that side, but can crab-walk using 0-cost turns or Wait.
+        """
+        from playtest.engine.movement import list_available_action_cards, validate_action_plan
+
+        # Left drive = 1, Right drive = 0 -> can use 45 R (L:1,R:0), -45 L (L:1,R:0), Wait (0,0), NOT 1F (1,1)
+        avail_codes = {c["code"] for c in list_available_action_cards(1, 0)}
+        self.assertIn("Wait", avail_codes)
+        self.assertIn("45 R", avail_codes)
+        self.assertIn("-45 L", avail_codes)
+        self.assertNotIn("1F", avail_codes)
+        self.assertNotIn("45 L", avail_codes)
+
+        ok_crab, _, _, _ = validate_action_plan(["45 R", "Wait"], 1, 0)
+        self.assertTrue(ok_crab)
+        ok_fwd, _, _, _ = validate_action_plan(["1F", "Wait"], 1, 0)
+        self.assertFalse(ok_fwd)
+        ok_zero, _, _, _ = validate_action_plan(["Wait", "Wait"], 0, 0)
+        self.assertTrue(ok_zero)
+        ok_zero_move, _, _, _ = validate_action_plan(["45 R", "Wait"], 0, 0)
+        self.assertFalse(ok_zero_move)
+
+    def test_flipping_card_shock_selection_and_single_component_hit(self):
         """
         Rule: 'flip a card onto the mat from at least 30cm above. Drop it again if it
-        doesn't land on the mat. Each component the card touches experiences feedback
-        equal to the throw strength'
-        Simulator: normal distribution over both dimensions of the mat clipped to the
-        sides of the mat, computing overlaps from that position at a random rotation.
+        doesn't land on the mat. At most one component is hit: if more than one is touched,
+        the opponent chooses which gets hit (automata choose lowest durability, tie-break
+        closest to a battery).'
         """
         from unittest.mock import patch
         from builder.server.data import A3_HEIGHT_MM, A3_WIDTH_MM, CARD_HEIGHT_MM, CARD_WIDTH_MM
-        from playtest.engine.combat import _execute_throw, simulate_dropping_card
+        from playtest.engine.combat import _execute_throw, select_throw_shock_target, simulate_dropping_card
         from playtest.engine.match import create_match
 
         csv_text = read_saved_robot("Vyper_Spinner.csv")
@@ -2309,19 +2360,24 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertTrue(any(c >= 2 for c in seen_counts), f"Expected multi-component hits, saw {seen_counts}")
 
         # 2. Controlled layout: test exact overlap, rotation sensitivity, clipping, and empty-mat miss
+        c_bat = ComponentHealth(
+            id="c_bat", name="Tattu 450 4S", card_type="component",
+            max_durability=3, current_durability=3, absorption=0,
+            requirements="", outputs="8E", keywords="fragile", text="",
+            x=120.0, y=116.5, rotation=0, box=(120.0, 116.5, 164.0, 180.5), is_active=True,
+        )
         c_center = ComponentHealth(
             id="c_center", name="Center Comp", card_type="component",
             max_durability=5, current_durability=5, absorption=0,
-            requirements="", outputs="", keywords="", text="",
+            requirements="E", outputs="S", keywords="", text="",
             x=188.0, y=116.5, rotation=0, box=(188.0, 116.5, 232.0, 180.5), is_active=True,
         )
         # Placed 30mm to the right of center (x in [235, 279], y in [116.5, 180.5]):
-        # A card centered at (210, 148.5) has half-width 22mm at 0 deg (reaches x=232 -> misses c_right)
-        # and half-height 32mm at 90 deg (reaches x=242 -> touches c_right!).
+        # Lower durability (4 < 5) so automaton selects c_right over c_center when both are touched.
         c_right = ComponentHealth(
             id="c_right", name="Right Comp", card_type="component",
-            max_durability=5, current_durability=5, absorption=0,
-            requirements="", outputs="", keywords="", text="",
+            max_durability=4, current_durability=4, absorption=0,
+            requirements="S", outputs="D", keywords="", text="",
             x=235.0, y=116.5, rotation=0, box=(235.0, 116.5, 279.0, 180.5), is_active=True,
         )
         # Placed at left mat edge (x in [0, 44], y in [0, 64]) to verify clipping to mat sides
@@ -2338,12 +2394,13 @@ class TestPlaytestEngine(unittest.TestCase):
             x=188.0, y=116.5, rotation=0, box=(188.0, 116.5, 232.0, 180.5), is_active=False, is_destroyed=True,
         )
         bot.components = {
+            "c_bat": c_bat,
             "c_center": c_center,
             "c_right": c_right,
             "c_edge": c_edge,
             "c_dead": c_dead,
         }
-        bot.supply_graph = {}
+        bot.supply_graph = {"c_center": ["c_bat"], "c_right": ["c_center"]}
         bot.reverse_supply = {}
 
         # Rotation 0 deg at (210, 148.5): hits c_center only (ignores destroyed c_dead, misses c_right)
@@ -2368,18 +2425,25 @@ class TestPlaytestEngine(unittest.TestCase):
             hits_clipped_max = simulate_dropping_card(bot)
         self.assertEqual(hits_clipped_max, [])
 
-        # 3. Full throw execution: each touched component experiences feedback equal to throw strength
+        # 2b. Tie-break on durability -> closest to battery wins
+        # c_center (dur 5, dist 1 from c_bat) vs c_edge (dur 5, unreachable from c_bat)
+        self.assertEqual(select_throw_shock_target(bot, ["c_edge", "c_center"]), "c_center")
+
+        # 3. Full throw execution: when multiple components are touched, AT MOST ONE is chosen
+        #    (c_right has durability 4 < c_center durability 5 -> only c_right is hit directly,
+        #     and with absorption=5 on c_right its shock stops there without reaching c_center!)
+        c_right.absorption = 5
         logs = []
         steps = []
         with patch("playtest.engine.combat.simulate_dropping_card", return_value=["c_center", "c_right"]):
             _execute_throw(bot, throw_str=5, contact_point=(0.0, 0.0), round_num=1, logs=logs, steps=steps)
 
-        self.assertTrue(c_center.is_damaged, "c_center should be damaged by throw shock feedback 5")
-        self.assertTrue(c_right.is_damaged, "c_right should be damaged by throw shock feedback 5")
+        self.assertTrue(c_right.is_damaged, "Lowest-durability touched component c_right should be hit")
+        self.assertFalse(c_center.is_damaged, "Second touched component c_center must NOT also be hit")
         self.assertFalse(c_edge.is_damaged, "Untouched c_edge should remain undamaged")
         shock_steps = [s for s in steps if s.phase == "shock_feedback"]
-        self.assertEqual({s.target_cid for s in shock_steps}, {"c_center", "c_right"})
-        self.assertTrue(all(s.amount == 5 for s in shock_steps))
+        self.assertEqual([s.target_cid for s in shock_steps], ["c_right"])
+        self.assertEqual(shock_steps[0].amount, 5)
 
         # 4. Throw landing on empty mat space deals no shock feedback
         c_edge.is_damaged = False

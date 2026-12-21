@@ -464,8 +464,8 @@ def compute_automaton_action_plan(
     - Rush: Drives at the opponent at full speed, turning towards them as needed.
     - Safeguard: None of the AI choices will end facing directly away from where the player starts.
     """
-    max_l = max(1, automaton.left_drive_max)
-    max_r = max(1, automaton.right_drive_max)
+    max_l = max(0, automaton.left_drive_max)
+    max_r = max(0, automaton.right_drive_max)
 
     # Vector from automaton to player
     dx = player.pose.x - automaton.pose.x
@@ -582,7 +582,18 @@ def compute_automaton_action_plan(
     elif action == "Rush":
         # Rush: Drive at the opponent at full speed (turning towards opponent as required)
         if abs(rel_bearing_deg) <= 22.5:
-            cards = ["2 F", "1F"] if max_l >= 3 and max_r >= 3 else (["2 F", "Wait"] if max_l >= 2 and max_r >= 2 else ["1F", "Wait"])
+            if max_l >= 3 and max_r >= 3:
+                cards = ["2 F", "1F"]
+            elif max_l >= 2 and max_r >= 2:
+                cards = ["2 F", "Wait"]
+            elif max_l >= 1 and max_r >= 1:
+                cards = ["1F", "Wait"]
+            elif max_l >= 1:
+                cards = ["45 R", "Wait"]
+            elif max_r >= 1:
+                cards = ["45 L", "Wait"]
+            else:
+                cards = ["Wait", "Wait"]
         elif 22.5 < rel_bearing_deg <= 67.5:
             cards = ["45 R", "1F"]
         elif -67.5 <= rel_bearing_deg < -22.5:

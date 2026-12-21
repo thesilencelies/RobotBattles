@@ -391,6 +391,79 @@ def simulate_inward_damage_progression(
     return results
 
 
+def _compute_battery_distances(robot: RobotModel) -> Dict[str, int]:
+    """
+    Computes shortest supply-hop distance from any battery component to each component.
+    Batteries have distance 0; components directly supplied by a battery have distance 1, etc.
+    Unreachable components get a large sentinel distance.
+    """
+    from collections import deque
+
+    battery_ids = [
+        cid for cid, comp in robot.components.items()
+        if (not comp.requirements.strip() and "E" in comp.outputs.upper())
+        or "battery" in comp.name.lower()
+        or "tattu" in comp.name.lower()
+        or "galaxy" in comp.name.lower()
+    ]
+    dist: Dict[str, int] = {bid: 0 for bid in battery_ids}
+    queue = deque(battery_ids)
+    while queue:
+        curr = queue.popleft()
+        curr_d = dist[curr]
+        for consumer_id in robot.reverse_supply.get(curr, []):
+            if consumer_id not in dist:
+                dist[consumer_id] = curr_d + 1
+                queue.append(consumer_id)
+    return dist
+
+
+def _choose_feedback_supplier(
+    robot: RobotModel,
+    supplier_ids: List[str],
+    battery_distances: Dict[str, int],
+) -> str:
+    """
+    Owning player / automaton choice at a feedback branch:
+    picks ONE supplier to take the full remaining feedback.
+    Heuristic (matches automaton rule): highest absorption, tie-break highest durability,
+    then farthest from a battery.
+    """
+    return max(
+        supplier_ids,
+        key=lambda sid: (
+            robot.components[sid].absorption,
+            robot.components[sid].durability,
+            battery_distances.get(sid, 999999),
+            sid,
+        ),
+    )
+
+
+def select_throw_shock_target(
+    robot: RobotModel,
+    touched_cids: List[str],
+) -> Optional[str]:
+    """
+    Selects at most one touched component for throw shock (automaton / opponent heuristic):
+    lowest durability, tie-break closest to a battery.
+    """
+    valid = [cid for cid in touched_cids if cid in robot.components]
+    if not valid:
+        return None
+    if len(valid) == 1:
+        return valid[0]
+    battery_distances = _compute_battery_distances(robot)
+    return min(
+        valid,
+        key=lambda cid: (
+            robot.components[cid].durability,
+            battery_distances.get(cid, 999999),
+            cid,
+        ),
+    )
+
+
 def simulate_weapon_feedback(
     robot: RobotModel,
     weapon_comp: PlacedComponent,
@@ -401,34 +474,32 @@ def simulate_weapon_feedback(
     if recoil_feedback <= 0:
         return results
 
+    battery_distances = _compute_battery_distances(robot)
     first_step = resolve_single_component_hit(weapon_comp, float(recoil_feedback), is_weapon_damage=False)
     results.append(first_step)
 
-    current_layer = [(weapon_comp.id, first_step.excess_damage)]
+    curr_cid = weapon_comp.id
+    rem_dmg = first_step.excess_damage
     visited = {weapon_comp.id}
 
-    while current_layer:
-        next_layer = []
-        for cid, rem_dmg in current_layer:
-            if rem_dmg <= 0.05:
-                continue
+    while rem_dmg > 0.05:
+        suppliers = robot.supply_graph.get(curr_cid, [])
+        valid_suppliers = [sid for sid in suppliers if sid not in visited]
+        if not valid_suppliers:
+            break
 
-            suppliers = robot.supply_graph.get(cid, [])
-            valid_suppliers = [sid for sid in suppliers if sid not in visited]
-            if not valid_suppliers:
-                continue
-
-            # Shared equally if multiple components (rounding up)
-            split_dmg = math.ceil(rem_dmg / len(valid_suppliers))
-            for sid in valid_suppliers:
-                visited.add(sid)
-                scomp = robot.components[sid]
-                step_res = resolve_single_component_hit(scomp, float(split_dmg), is_weapon_damage=False)
-                results.append(step_res)
-                if step_res.excess_damage > 0:
-                    next_layer.append((sid, step_res.excess_damage))
-
-        current_layer = next_layer
+        # At any branch, one chosen supplier takes the full remaining blow
+        chosen_sid = (
+            valid_suppliers[0]
+            if len(valid_suppliers) == 1
+            else _choose_feedback_supplier(robot, valid_suppliers, battery_distances)
+        )
+        visited.add(chosen_sid)
+        scomp = robot.components[chosen_sid]
+        step_res = resolve_single_component_hit(scomp, float(rem_dmg), is_weapon_damage=False)
+        results.append(step_res)
+        curr_cid = chosen_sid
+        rem_dmg = step_res.excess_damage
 
     return results
 
@@ -448,6 +519,7 @@ def simulate_drive_pushing_feedback(
     if not drive_wheels:
         return results
 
+    battery_distances = _compute_battery_distances(robot)
     fb_per_wheel = opponent_remaining_distance / len(drive_wheels)
     visited = set()
 
@@ -456,24 +528,23 @@ def simulate_drive_pushing_feedback(
         results.append(step)
         visited.add(wheel.id)
 
-        if step.excess_damage > 0:
-            suppliers = [s for s in robot.supply_graph.get(wheel.id, []) if s not in visited]
-            if suppliers:
-                split_dmg = math.ceil(step.excess_damage / len(suppliers))
-                for sid in suppliers:
-                    visited.add(sid)
-                    scomp = robot.components[sid]
-                    sstep = resolve_single_component_hit(scomp, float(split_dmg), is_weapon_damage=False)
-                    results.append(sstep)
-                    if sstep.excess_damage > 0:
-                        bsuppliers = [b for b in robot.supply_graph.get(sid, []) if b not in visited]
-                        if bsuppliers:
-                            bsplit = math.ceil(sstep.excess_damage / len(bsuppliers))
-                            for bid in bsuppliers:
-                                visited.add(bid)
-                                bcomp = robot.components[bid]
-                                bstep = resolve_single_component_hit(bcomp, float(bsplit), is_weapon_damage=False)
-                                results.append(bstep)
+        curr_cid = wheel.id
+        rem_dmg = step.excess_damage
+        while rem_dmg > 0.05:
+            suppliers = [s for s in robot.supply_graph.get(curr_cid, []) if s not in visited]
+            if not suppliers:
+                break
+            chosen_sid = (
+                suppliers[0]
+                if len(suppliers) == 1
+                else _choose_feedback_supplier(robot, suppliers, battery_distances)
+            )
+            visited.add(chosen_sid)
+            scomp = robot.components[chosen_sid]
+            sstep = resolve_single_component_hit(scomp, float(rem_dmg), is_weapon_damage=False)
+            results.append(sstep)
+            curr_cid = chosen_sid
+            rem_dmg = sstep.excess_damage
 
     return results
 
@@ -485,9 +556,11 @@ def simulate_throw_shock(
     is_wall_collision: bool = False,
 ) -> Dict[str, List[DamageStepResult]]:
     """
-    Simulates throw shock damage at each component on the robot.
+    Simulates throw shock damage if each individual component on the robot is the single
+    touched/chosen throw-shock target.
     Rules:
-      - Throw damage equals throw strength.
+      - Throw damage equals throw strength; at most one touched component is hit.
+      - At any feedback branch, one supplier takes the full remaining blow.
       - Base throw strength received is attack damage minus absorption of hit component (minimum 0).
       - Intact upright Wedge components reduce base throw strength to 0 (if destroyed, absorbs durability).
     """
@@ -511,33 +584,32 @@ def simulate_throw_shock(
     if eff_throw <= 0:
         return outcomes
 
+    battery_distances = _compute_battery_distances(robot)
+
     for cid, comp in robot.components.items():
         results: List[DamageStepResult] = []
         first_step = resolve_single_component_hit(comp, float(eff_throw), is_weapon_damage=False)
         results.append(first_step)
 
-        if first_step.excess_damage > 0:
-            current_layer = [(cid, first_step.excess_damage)]
-            visited = {cid}
+        curr_cid = cid
+        rem_dmg = first_step.excess_damage
+        visited = {cid}
 
-            while current_layer:
-                next_layer = []
-                for node_id, rem_dmg in current_layer:
-                    if rem_dmg <= 0.05:
-                        continue
-                    suppliers = [sid for sid in robot.supply_graph.get(node_id, []) if sid not in visited]
-                    if not suppliers:
-                        continue
-                    # Reverse flow into suppliers shared equally (rounding up)
-                    split_dmg = math.ceil(rem_dmg / len(suppliers))
-                    for sid in suppliers:
-                        visited.add(sid)
-                        scomp = robot.components[sid]
-                        sstep = resolve_single_component_hit(scomp, float(split_dmg), is_weapon_damage=False)
-                        results.append(sstep)
-                        if sstep.excess_damage > 0:
-                            next_layer.append((sid, sstep.excess_damage))
-                current_layer = next_layer
+        while rem_dmg > 0.05:
+            suppliers = [sid for sid in robot.supply_graph.get(curr_cid, []) if sid not in visited]
+            if not suppliers:
+                break
+            chosen_sid = (
+                suppliers[0]
+                if len(suppliers) == 1
+                else _choose_feedback_supplier(robot, suppliers, battery_distances)
+            )
+            visited.add(chosen_sid)
+            scomp = robot.components[chosen_sid]
+            sstep = resolve_single_component_hit(scomp, float(rem_dmg), is_weapon_damage=False)
+            results.append(sstep)
+            curr_cid = chosen_sid
+            rem_dmg = sstep.excess_damage
 
         outcomes[cid] = results
 
