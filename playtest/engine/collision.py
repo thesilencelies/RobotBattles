@@ -553,6 +553,52 @@ def find_contacted_components_on_mat(
     )
 
 
+def _find_body_contact_pair(
+    parts1: Dict[str, Any],
+    parts2: Dict[str, Any],
+) -> Optional[Tuple[List[Tuple[float, float]], List[Tuple[float, float]]]]:
+    """
+    Finds the first intersecting pair of body polygons (chassis or weapons) between two robots.
+    Symmetric across r1 and r2:
+    - Chassis vs Chassis: always collides.
+    - Chassis vs any Weapon (Trigger or non-Trigger): collides.
+    - Non-Trigger Weapon vs Non-Trigger Weapon: collides.
+    - Trigger Weapon vs any Weapon (Trigger or non-Trigger): does NOT collide
+      (Trigger weapon templates are kept out of the way until triggered and only
+      contact the opposing chassis).
+    """
+    c1 = parts1["chassis_polygon"]
+    c2 = parts2["chassis_polygon"]
+
+    if polygons_intersect(c1, c2):
+        return (c1, c2)
+
+    for wp2 in parts2["weapon_parts"]:
+        for polyB in wp2.get("polygons", [wp2["polygon"]]):
+            if polygons_intersect(c1, polyB):
+                return (c1, polyB)
+
+    for wp1 in parts1["weapon_parts"]:
+        for polyA in wp1.get("polygons", [wp1["polygon"]]):
+            if polygons_intersect(polyA, c2):
+                return (polyA, c2)
+
+    non_trig_wpn_polys_2 = [
+        p for wp in parts2["weapon_parts"]
+        if not wp.get("is_trigger")
+        for p in wp.get("polygons", [wp["polygon"]])
+    ]
+    for wp1 in parts1["weapon_parts"]:
+        if wp1.get("is_trigger"):
+            continue
+        for polyA in wp1.get("polygons", [wp1["polygon"]]):
+            for polyB in non_trig_wpn_polys_2:
+                if polygons_intersect(polyA, polyB):
+                    return (polyA, polyB)
+
+    return None
+
+
 def detect_collision(
     r1: RobotState,
     traj1: List[TrajectoryPoint],
@@ -575,20 +621,16 @@ def detect_collision(
         parts1 = get_robot_miniature_parts(r1, p1.x, p1.y, p1.theta)
         parts2 = get_robot_miniature_parts(r2, p2.x, p2.y, p2.theta)
 
-        # Check collision across body polygons (Trigger templates do not collide with enemy Trigger templates;
-        # a weapon overlaps an enemy if it hits enemy chassis or enemy non-trigger weapons)
+        # Check collision across body polygons symmetrically:
+        # Trigger weapon templates are kept out of the way for weapon-on-weapon contact
+        # and only trigger contact when overlapping the opposing chassis.
         has_contact = False
         contact_pt = (0.0, 0.0)
 
-        for polyA in parts1["all_body_polygons"]:
-            target_polys_2 = parts2["non_trigger_body_polygons"] if polyA != parts1["chassis_polygon"] else parts2["all_body_polygons"]
-            for polyB in target_polys_2:
-                if polygons_intersect(polyA, polyB):
-                    has_contact = True
-                    contact_pt = find_polygon_contact_center(polyA, polyB)
-                    break
-            if has_contact:
-                break
+        contact_pair = _find_body_contact_pair(parts1, parts2)
+        if contact_pair is not None:
+            has_contact = True
+            contact_pt = find_polygon_contact_center(contact_pair[0], contact_pair[1])
 
         # Check discrete grid cell overlap
         if not has_contact:
@@ -613,16 +655,24 @@ def detect_collision(
                 sub_polys = act.get("polygons", [act["polygon"]])
                 w_targets: List[str] = []
                 w_hit = False
+                is_trig_1 = bool(act.get("is_trigger"))
                 non_trig_wpn_polys_2 = [
                     p for wp in parts2["weapon_parts"]
                     if not wp.get("is_trigger")
                     for p in wp["polygons"]
                 ]
                 for sub_poly in sub_polys:
-                    hit_wpn_polys = [p for p in non_trig_wpn_polys_2 if polygons_intersect(sub_poly, p)]
-                    intersecting_polys = hit_wpn_polys or [
-                        polyB for polyB in parts2["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyB)
-                    ]
+                    if is_trig_1:
+                        intersecting_polys = (
+                            [parts2["chassis_polygon"]]
+                            if polygons_intersect(sub_poly, parts2["chassis_polygon"])
+                            else []
+                        )
+                    else:
+                        hit_wpn_polys = [p for p in non_trig_wpn_polys_2 if polygons_intersect(sub_poly, p)]
+                        intersecting_polys = hit_wpn_polys or [
+                            polyB for polyB in parts2["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyB)
+                        ]
                     if intersecting_polys:
                         w_hit = True
                         wpn_contact_pt = find_polygon_contact_center(sub_poly, intersecting_polys[0])
@@ -650,16 +700,24 @@ def detect_collision(
                 sub_polys = act.get("polygons", [act["polygon"]])
                 w_targets: List[str] = []
                 w_hit = False
+                is_trig_2 = bool(act.get("is_trigger"))
                 non_trig_wpn_polys_1 = [
                     p for wp in parts1["weapon_parts"]
                     if not wp.get("is_trigger")
                     for p in wp["polygons"]
                 ]
                 for sub_poly in sub_polys:
-                    hit_wpn_polys = [p for p in non_trig_wpn_polys_1 if polygons_intersect(sub_poly, p)]
-                    intersecting_polys = hit_wpn_polys or [
-                        polyA for polyA in parts1["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyA)
-                    ]
+                    if is_trig_2:
+                        intersecting_polys = (
+                            [parts1["chassis_polygon"]]
+                            if polygons_intersect(sub_poly, parts1["chassis_polygon"])
+                            else []
+                        )
+                    else:
+                        hit_wpn_polys = [p for p in non_trig_wpn_polys_1 if polygons_intersect(sub_poly, p)]
+                        intersecting_polys = hit_wpn_polys or [
+                            polyA for polyA in parts1["non_trigger_body_polygons"] if polygons_intersect(sub_poly, polyA)
+                        ]
                     if intersecting_polys:
                         w_hit = True
                         wpn_contact_pt = find_polygon_contact_center(sub_poly, intersecting_polys[0])
@@ -749,38 +807,36 @@ def check_robots_in_contact(r1: RobotState, r2: RobotState) -> bool:
     """
     Checks whether any body polygons (chassis or weapons) of r1 and r2
     are currently intersecting in their current poses.
-    Trigger weapon templates do not count for weapon-on-weapon contact.
+    Trigger weapon templates do not count for weapon-on-weapon contact and only
+    contact the opposing chassis.
     """
     parts1 = get_robot_miniature_parts(r1, r1.pose.x, r1.pose.y, r1.pose.theta)
     parts2 = get_robot_miniature_parts(r2, r2.pose.x, r2.pose.y, r2.pose.theta)
-
-    for polyA in parts1["all_body_polygons"]:
-        target_polys_2 = parts2["non_trigger_body_polygons"] if polyA != parts1["chassis_polygon"] else parts2["all_body_polygons"]
-        for polyB in target_polys_2:
-            if polygons_intersect(polyA, polyB):
-                return True
-    return False
+    return _find_body_contact_pair(parts1, parts2) is not None
 
 
 def check_weapon_template_overlap(r1: RobotState, r2: RobotState) -> bool:
     """
-    Checks if any weapon template of r1 overlaps r2 (its chassis or non-trigger weapon templates),
-    or if any weapon template of r2 overlaps r1, in their current poses.
+    Checks if any weapon template of r1 overlaps r2, or if any weapon template
+    of r2 overlaps r1, in their current poses.
     Rule: 'a collision also happens if a weapon template overlaps the opposing robot after the movement.'
-    Rule: 'Templates of weapons with Trigger don't count for weapon-on-weapon contact assignment.'
+    Rule: 'Templates of weapons with Trigger don't count for weapon-on-weapon contact assignment' —
+    Trigger weapon templates only collide with the opposing chassis, not opposing weapon templates.
     """
     parts1 = get_robot_miniature_parts(r1, r1.pose.x, r1.pose.y, r1.pose.theta)
     parts2 = get_robot_miniature_parts(r2, r2.pose.x, r2.pose.y, r2.pose.theta)
 
     for wp1 in parts1["weapon_parts"]:
+        target_polys_2 = [parts2["chassis_polygon"]] if wp1.get("is_trigger") else parts2["non_trigger_body_polygons"]
         for wpoly1 in wp1.get("polygons", [wp1["polygon"]]):
-            for polyB in parts2["non_trigger_body_polygons"]:
+            for polyB in target_polys_2:
                 if polygons_intersect(wpoly1, polyB):
                     return True
 
     for wp2 in parts2["weapon_parts"]:
+        target_polys_1 = [parts1["chassis_polygon"]] if wp2.get("is_trigger") else parts1["non_trigger_body_polygons"]
         for wpoly2 in wp2.get("polygons", [wp2["polygon"]]):
-            for polyA in parts1["non_trigger_body_polygons"]:
+            for polyA in target_polys_1:
                 if polygons_intersect(wpoly2, polyA):
                     return True
 

@@ -4925,6 +4925,89 @@ class TestPlaytestEngine(unittest.TestCase):
         start_of_turn_spin_up(p_bot)
         self.assertEqual(beater.spin_counters, 1)
 
+    def test_trigger_weapon_template_overlap_is_symmetric_and_waits_for_chassis_contact(self):
+        """
+        Regression test for head-on Horizontal Spinner (non-Trigger) vs Four-Bar Lifter (Trigger):
+        - When only the Trigger weapon template and non-Trigger weapon template overlap (neither
+          overlapping the opposing chassis), there is NO contact in either direction.
+        - Once a weapon template overlaps the opposing chassis (1 tile closer), head-on ACTIVE
+          contact resolves (not a bogus INERT fallback): Spinner strikes first, and since the
+          Wedge negates base throw, the Trigger flipper fires afterward and throws the Spinner.
+        """
+        from playtest.engine.collision import (
+            check_robots_in_contact,
+            check_weapon_template_overlap,
+            detect_collision,
+        )
+        from playtest.engine.types import TrajectoryPoint
+
+        p_csv = read_saved_robot("Vyper_Spinner.csv")
+        match = create_match(p_csv, "Vyper_flipper", "Player Spinner")
+        spinner = match.player_robot
+        flipper = match.automaton_robot
+
+        # 1. At 3 tiles apart (y=400 vs y=280): ONLY weapon templates overlap; neither hits chassis.
+        spinner.pose = Pose(400.0, 400.0, 0.0)
+        flipper.pose = Pose(400.0, 280.0, 180.0)
+
+        self.assertFalse(check_robots_in_contact(spinner, flipper))
+        self.assertFalse(check_robots_in_contact(flipper, spinner))
+        self.assertFalse(check_weapon_template_overlap(spinner, flipper))
+        self.assertFalse(check_weapon_template_overlap(flipper, spinner))
+        self.assertIsNone(
+            detect_collision(
+                spinner, [TrajectoryPoint(400.0, 400.0, 0.0, 0.0)],
+                flipper, [TrajectoryPoint(400.0, 280.0, 180.0, 0.0)],
+            )
+        )
+        self.assertIsNone(
+            detect_collision(
+                flipper, [TrajectoryPoint(400.0, 280.0, 180.0, 0.0)],
+                spinner, [TrajectoryPoint(400.0, 400.0, 0.0, 0.0)],
+            )
+        )
+
+        # 2. At 2 tiles apart (y=360 vs y=280): BOTH weapons overlap the opposing chassis -> ACTIVE.
+        spinner.pose = Pose(400.0, 360.0, 0.0)
+        flipper.pose = Pose(400.0, 280.0, 180.0)
+
+        self.assertTrue(check_robots_in_contact(spinner, flipper))
+        self.assertTrue(check_robots_in_contact(flipper, spinner))
+        self.assertTrue(check_weapon_template_overlap(spinner, flipper))
+        self.assertTrue(check_weapon_template_overlap(flipper, spinner))
+
+        col_sf = detect_collision(
+            spinner, [TrajectoryPoint(400.0, 360.0, 0.0, 0.0)],
+            flipper, [TrajectoryPoint(400.0, 280.0, 180.0, 0.0)],
+        )
+        col_fs = detect_collision(
+            flipper, [TrajectoryPoint(400.0, 280.0, 180.0, 0.0)],
+            spinner, [TrajectoryPoint(400.0, 360.0, 0.0, 0.0)],
+        )
+        self.assertIsNotNone(col_sf)
+        self.assertIsNotNone(col_fs)
+        self.assertEqual(col_sf.contact_type, "ACTIVE")
+        self.assertEqual(col_fs.contact_type, "ACTIVE")
+        self.assertEqual(col_sf.r1_active_weapons, ["2"])
+        self.assertEqual(col_sf.r2_active_weapons, ["2"])
+        self.assertEqual(col_fs.r1_active_weapons, ["2"])
+        self.assertEqual(col_fs.r2_active_weapons, ["2"])
+
+        # 3. Full match reproduction (Round 1 Rush + Round 2 Face vs 2F, 2F)
+        match2 = create_match(p_csv, "Vyper_flipper", "Player Spinner")
+        execute_turn(match2, MoveChoice(4, 4, ["2 F", "2 F"]), fixed_automaton_roll=4)
+        self.assertEqual((match2.player_robot.pose.x, match2.player_robot.pose.y), (400.0, 480.0))
+        self.assertEqual((match2.automaton_robot.pose.x, match2.automaton_robot.pose.y), (400.0, 280.0))
+
+        execute_turn(match2, MoveChoice(4, 4, ["2 F", "2 F"]), fixed_automaton_roll=2)
+        r2_logs = [e.message for e in match2.log if e.round == 2]
+        self.assertIsNotNone(match2.last_collision)
+        self.assertEqual(match2.last_collision.contact_type, "ACTIVE")
+        self.assertFalse(any("PUSHING MATCH (Inert Contact)" in m for m in r2_logs))
+        self.assertTrue(any("ACTIVE WEAPON HIT" in m for m in r2_logs))
+        self.assertTrue(any("Trigger weapon Four-Bar Lifter attacks Player Spinner" in m for m in r2_logs))
+        self.assertTrue(any("Player Spinner is THROWN!" in m for m in r2_logs))
+
 
 if __name__ == "__main__":
     unittest.main()
