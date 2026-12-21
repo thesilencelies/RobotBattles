@@ -303,11 +303,11 @@ Before battling, build your robot onto a \textbf{chassis mat} within the \textbf
       \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=primaryDark] at (6.325, 4.30) {Wide};
 
       \node[fill=accentBlue, text=white, font=\fontsize{5}{6}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt, rotate=90] at (0.28, 3.10) {Team A};
-      \setGrid{0.45}{2.20}{0.45}
-      \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{4}{4}
+      \setGrid{0.675}{2.425}{0.45}
+      \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{3}{3}
       \gridSquare[blue]{1.5}{1.5}{0}
 
-      \setGrid{2.55}{2.20}{0.45}
+      \setGrid{2.575}{2.20}{0.45}
       \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{5}{4}
       \gridTriangle[blue]{2.5}{1.5}{0}
 
@@ -316,11 +316,11 @@ Before battling, build your robot onto a \textbf{chassis mat} within the \textbf
       \gridWide[blue]{2.5}{1.5}{0}
 
       \node[fill=arenaRed, text=white, font=\fontsize{5}{6}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt, rotate=90] at (0.28, 1.25) {Team B};
-      \setGrid{0.45}{0.35}{0.45}
-      \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{4}{4}
+      \setGrid{0.675}{0.575}{0.45}
+      \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{3}{3}
       \gridSquare[red]{1.5}{1.5}{0}
 
-      \setGrid{2.55}{0.35}{0.45}
+      \setGrid{2.575}{0.35}{0.45}
       \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{5}{4}
       \gridTriangle[red]{2.5}{1.5}{0}
 
@@ -698,59 +698,71 @@ Collisions happen whenever templates overlap after a movement step. Leave the ro
     % SCENARIO 1: Weapon vs Weapon
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 5.8) rectangle (5.2, 11.2);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 11.05) {1. Weapon vs Weapon};
-    \setGrid{0.6}{6.2}{0.65}
-    \gridDraw{0}{0}{6}{6}
-    \gridTriangle[red, weapon=bar]{1.5}{2.5}{90}
-    \gridSquare[blue, weapon=bar]{3.5}{2.5}{270}
-    \gridDot[arenaRed]{2.7}{2.5}
-    \gridNode[fill=white, draw=arenaRed, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.7}{3.9}{Contact}
-    \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{3.0}{0.6}{Active Contact (Mutual)}
+    \setGrid{0.42}{6.15}{0.62}
+    \gridDraw{0}{0}{7}{6}
+    \gridSquare[blue, weapon=circle]{5.5}{2.5}{270}
+    \gridTriangle[ghost, weapon=line]{1.5}{2.5}{90}
+    \gridTriangle[red, weapon=line]{2.5}{2.5}{90}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=arenaRed] \gridPt{1.5}{4.3} -- \gridPt{2.5}{4.3};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{2.0}{4.85}{\texttt{1F}}
+    \gridDot[arenaRed]{4.20}{2.5}
+    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.8}{6.8}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{4.20}{4.15}{Contact}
+    \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{3.5}{0.55}{Active Contact (Mutual)}
 
     % SCENARIO 2: Weapon to Flank
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (5.5, 5.8) rectangle (10.7, 11.2);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (5.65, 11.05) {2. Weapon to Flank};
-    \setGrid{6.1}{6.2}{0.65}
-    \gridDraw{0}{0}{6}{6}
-    \gridTriangle[red, weapon=bar]{1.5}{2.5}{90}
-    \gridSquare[blue, weapon=bar]{3.5}{2.5}{0}
-    \gridDot[arenaRed]{2.7}{2.5}
-    \gridNode[fill=white, draw=arenaRed, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.7}{3.9}{Contact}
-    \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{3.0}{0.6}{Active Contact (One-Sided)}
+    \setGrid{5.92}{6.15}{0.62}
+    \gridDraw{0}{0}{7}{6}
+    \gridSquare[blue, weapon=bar]{5.5}{2.5}{0}
+    \gridTriangle[ghost, weapon=line]{2.5}{2.5}{90}
+    \gridTriangle[red, weapon=line]{3.5}{2.5}{90}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=arenaRed] \gridPt{2.5}{4.3} -- \gridPt{3.5}{4.3};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{3.0}{4.85}{\texttt{1F}}
+    \gridDot[arenaRed]{4.58}{2.5}
+    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.8}{6.8}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{4.75}{4.60}{Contact}
+    \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{3.5}{0.55}{Active Contact (One-Sided)}
 
     % SCENARIO 3: Inert Chassis Contact
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (11.0, 5.8) rectangle (16.2, 11.2);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (11.15, 11.05) {3. Inert Chassis Contact};
-    \setGrid{11.3}{6.2}{0.55}
+    \setGrid{11.40}{6.15}{0.55}
     \gridDraw{0}{0}{8}{6}
-    \gridSquare[blue]{1.5}{2.5}{0}
-    \gridWide[red]{3.5}{2.5}{0}
-    \gridDot[accentBlue]{2.0}{2.5}
-    \gridNode[fill=white, draw=accentBlue, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.5}{3.9}{Inert Overlap}
-    \gridNode[fill=accentBlue, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{4.0}{0.6}{Inert Contact (Push)}
+    \gridWide[red, weapon=bar]{4.5}{2.5}{0}
+    \gridSquare[ghost, weapon=bar]{1.5}{2.5}{270}
+    \gridSquare[blue, weapon=bar]{2.5}{2.5}{270}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=accentBlue] \gridPt{1.5}{4.0} -- \gridPt{2.5}{4.0};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=accentBlue]{2.0}{4.60}{\texttt{1 B}}
+    \gridDot[accentBlue]{3.0}{2.5}
+    \gridNode[fill=white, draw=accentBlue, font=\fontsize{5.8}{6.8}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{4.6}{4.35}{Inert Overlap}
+    \gridNode[fill=accentBlue, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{4.0}{0.55}{Inert Contact (Push)}
 
     % BOTTOM ROW: AUTOMATA CARD SHEET MAPPING
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 5.4);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 5.25) {Automata Card Sheet Mapping from Grid Contact Ray};
 
-    \setGrid{0.4}{0.4}{0.65}
-    \gridDraw{0}{0}{8}{6}
-    \gridSquare[blue]{5.5}{2.5}{0}
-    \draw[draw=boxBorder!70, dashed, line width=0.5pt] \gridPt{4.5}{2.5} -- \gridPt{6.5}{2.5};
-    \draw[draw=boxBorder!70, dashed, line width=0.5pt] \gridPt{5.5}{1.5} -- \gridPt{5.5}{3.5};
-    \gridNode[font=\fontsize{5}{6}\selectfont\bfseries, text=textDark]{5.0}{3.0}{Plate}
-    \gridNode[font=\fontsize{5}{6}\selectfont\bfseries, text=textDark]{6.0}{3.0}{Wpn}
-    \gridNode[font=\fontsize{5}{6}\selectfont\bfseries, text=textDark]{5.0}{2.0}{Drv L}
-    \gridNode[font=\fontsize{5}{6}\selectfont\bfseries, text=textDark]{6.0}{2.0}{Drv R}
-    \gridTriangle[red, weapon=bar]{3.5}{4.5}{135}
-    \gridDot[arenaRed]{4.5}{3.5}
-    \draw[line width=1.8pt, draw=arenaRed, dashed, -{Stealth[length=2.5mm]}] \gridPt{2.5}{5.5} -- \gridPt{4.5}{3.5} -- \gridPt{5.5}{2.5};
-    \gridNode[fill=white, draw=arenaRed, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.2}{4.2}{Contact Ray}
+    \setGrid{0.35}{0.55}{0.56}
+    \gridDraw{0}{0}{8}{7}
+    \gridSquare[blue, weapon=circle]{5.5}{2.5}{0}
+    \draw[draw=boxBorder!70, dashed, line width=0.5pt] \gridPt{4.58}{2.5} -- \gridPt{6.42}{2.5};
+    \draw[draw=boxBorder!70, dashed, line width=0.5pt] \gridPt{5.5}{1.58} -- \gridPt{5.5}{3.42};
+    \gridNode[font=\fontsize{4.6}{5.6}\selectfont\bfseries, text=textDark]{4.95}{3.12}{Plate}
+    \gridNode[font=\fontsize{4.6}{5.6}\selectfont\bfseries, text=textDark]{6.05}{3.12}{Plate}
+    \gridNode[font=\fontsize{4.6}{5.6}\selectfont\bfseries, text=textDark]{4.95}{1.88}{Drv L}
+    \gridNode[font=\fontsize{4.6}{5.6}\selectfont\bfseries, text=textDark]{6.05}{1.88}{Drv R}
+    \gridTriangle[ghost, weapon=line]{2.5}{5.5}{135}
+    \gridTriangle[red, weapon=line]{3.5}{4.5}{135}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=arenaRed] \gridPt{2.5}{5.5} -- \gridPt{3.5}{4.5};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{3.55}{5.55}{\texttt{1F}}
+    \gridDot[arenaRed]{4.58}{3.42}
+    \draw[line width=1.6pt, draw=arenaRed, dashed, -{Stealth[length=2.3mm]}] \gridPt{3.5}{4.5} -- \gridPt{4.58}{3.42} -- \gridPt{5.5}{2.5};
+    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{1.85}{3.45}{Contact Ray}
 
-    \node[anchor=west] at (7.0, 2.6) {\includegraphics[height=4.6cm]{images/automata_vyper_layout.png}};
-    \draw[-{Stealth[length=2.8mm]}, line width=2pt, draw=arenaRed] (5.8, 2.6) -- (8.3, 4.3);
-    \node[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt] at (6.8, 3.8) {Hit: Aluminum Plate};
-    \gridNode[font=\tiny\bfseries, text=textDark]{4.0}{0.5}{1. Align contact ray on grid}
-    \node[font=\tiny\bfseries, text=textDark] at (11.5, 0.5) {2. First component crossed in card layout takes damage};
+    \node[anchor=west, inner sep=0pt] at (9.15, 2.65) {\includegraphics[height=4.20cm]{images/automata_vyper_layout.png}};
+    \draw[-{Stealth[length=2.6mm]}, line width=1.8pt, draw=arenaRed] (5.35, 2.75) -- (10.50, 3.80);
+    \node[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt] at (7.05, 3.65) {Hit: Aluminum Plate};
+    \node[font=\tiny\bfseries, text=textDark] at (2.60, 0.25) {1. Align contact ray on grid};
+    \node[font=\tiny\bfseries, text=textDark] at (11.30, 0.25) {2. First component crossed in card layout takes damage};
   \end{tikzpicture}%
   }
   \caption{Determining Contact Point on the Grid and Mapping to the Chassis Layout}
@@ -795,53 +807,57 @@ Inert contact occurs when chassis templates overlap without an active weapon ove
     % PANEL 1
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 4.8) rectangle (7.9, 9.3);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 9.15) {Step 1: Template Overlap on Move};
-    \setGrid{0.6}{5.1}{0.75}
+    \setGrid{0.98}{5.20}{0.66}
     \gridDraw{0}{0}{9}{5}
-    \gridSquare[blue]{2.5}{2.5}{90}
-    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=accentBlue]{2.5}{1.3}{Active (A)}
-    \gridTriangle[red]{4.5}{2.5}{270}
-    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=arenaRed]{6.4}{3.5}{Passive (B)}
-    \gridDot[primaryDark]{3.25}{2.5}
-    \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{3.25}{4.0}{Overlap}
-    \gridNode[fill=accentBlue, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[1] Templates Overlap After Step}
+    \gridSquare[ghost, weapon=bar]{1.5}{2.5}{270}
+    \gridSquare[blue, weapon=bar]{2.5}{2.5}{270}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=accentBlue] \gridPt{1.5}{3.9} -- \gridPt{2.5}{3.9};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=accentBlue]{2.0}{4.45}{\texttt{2 B} (step 1)}
+    \gridNode[font=\fontsize{5.8}{6.8}\selectfont\bfseries, text=accentBlue]{1.55}{1.10}{Active (A)}
+    \gridTriangle[red, weapon=line]{4.5}{2.5}{0}
+    \gridNode[font=\fontsize{5.8}{6.8}\selectfont\bfseries, text=arenaRed]{7.3}{3.2}{Passive (B)}
+    \gridDot[primaryDark]{3.22}{2.5}
+    \gridNode[fill=primaryDark, text=white, font=\fontsize{5.8}{6.8}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{4.35}{1.10}{Overlap}
+    \gridNode[fill=accentBlue, text=white, font=\fontsize{6.3}{7.3}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.25}{[1] Templates Overlap After Step}
 
     % PANEL 2
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 4.8) rectangle (16.2, 9.3);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 9.15) {Step 2: Push \& Deflect (No Rotation)};
-    \setGrid{8.9}{5.1}{0.75}
+    \setGrid{9.28}{5.20}{0.66}
     \gridDraw{0}{0}{9}{5}
-    \gridSquare[ghost]{2.5}{2.5}{90}
-    \gridTriangle[ghost]{4.5}{2.5}{270}
-    \gridSquare[blue]{3.5}{2.5}{90}
-    \gridTriangle[red]{5.5}{2.5}{270}
-    \draw[-{Stealth[length=2.5mm]}, line width=1.8pt, draw=arenaRed] \gridPt{2.5}{2.5} -- \gridPt{6.0}{2.5};
-    \gridNode[fill=arenaRed, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[2] Passive Deflected (Facing Unchanged)}
+    \gridSquare[ghost, weapon=bar]{2.5}{2.5}{270}
+    \gridTriangle[ghost, weapon=line]{4.5}{2.5}{0}
+    \gridSquare[blue, weapon=bar]{3.5}{2.5}{270}
+    \gridTriangle[red, weapon=line]{5.5}{2.5}{0}
+    \draw[-{Stealth[length=2.3mm]}, line width=1.6pt, draw=arenaRed] \gridPt{2.5}{2.5} -- \gridPt{5.5}{2.5};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{3.0}{4.35}{\texttt{2 B} (step 2)}
+    \gridNode[fill=arenaRed, text=white, font=\fontsize{6.3}{7.3}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.25}{[2] Passive Deflected (Facing Unchanged)}
 
     % PANEL 3
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0.0) rectangle (7.9, 4.5);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 4.35) {Step 3: Wall Block (or Active Raised)};
-    \setGrid{0.6}{0.3}{0.75}
+    \setGrid{0.98}{0.40}{0.66}
     \gridDraw{0}{0}{9}{5}
-    \fill[wallBlack] \gridPt{6.95}{0.4} rectangle \gridPt{7.20}{4.6};
-    \gridNode[fill=wallBlack, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{8.0}{3.9}{Wall}
-    \gridTriangle[red]{6.5}{2.5}{270}
-    \gridSquare[ghost]{4.5}{2.5}{90}
-    \gridSquare[blue]{3.5}{2.5}{90}
-    \draw[-{Stealth[length=2.4mm]}, line width=1.8pt, draw=arenaRed] \gridPt{4.5}{3.7} -- \gridPt{3.5}{3.7};
-    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.8}{6.8}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.2}{3.7}{Active backs up}
-    \gridNode[fill=arenaRed, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[3] Active Moves Back if Passive Hits Wall}
+    \fill[wallBlack] \gridPt{7.0}{0.2} rectangle \gridPt{7.28}{4.8};
+    \gridNode[fill=wallBlack, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{8.15}{3.9}{Wall}
+    \gridTriangle[red, weapon=line]{5.5}{2.5}{0}
+    \gridSquare[ghost, weapon=bar]{3.5}{2.5}{270}
+    \gridSquare[blue, weapon=bar]{2.5}{2.5}{270}
+    \draw[-{Stealth[length=2.2mm]}, line width=1.6pt, draw=arenaRed] \gridPt{3.5}{4.0} -- \gridPt{2.5}{4.0};
+    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{1.95}{4.55}{Active backs up}
+    \gridNode[fill=arenaRed, text=white, font=\fontsize{6.3}{7.3}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.25}{[3] Active Moves Back if Passive Hits Wall}
 
     % PANEL 4
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 0.0) rectangle (16.2, 4.5);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 4.35) {Step 4: Passive Moved Out of Contact};
-    \setGrid{8.9}{0.3}{0.75}
+    \setGrid{9.28}{0.40}{0.66}
     \gridDraw{0}{0}{9}{5}
-    \gridSquare[blue]{3.5}{2.5}{90}
-    \gridTriangle[ghost]{5.5}{2.5}{270}
-    \gridTriangle[red]{6.5}{2.5}{270}
-    \draw[-{Stealth[length=2.2mm]}, line width=1.5pt, draw=accentBlue] \gridPt{5.5}{4.2} -- \gridPt{6.5}{4.2};
-    \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt]{3.2}{4.2}{Templates Clear}
-    \gridNode[fill=accentBlue, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[4] Passive Moved Back Out of Overlap}
+    \gridSquare[blue, weapon=bar]{3.5}{2.5}{270}
+    \gridTriangle[ghost, weapon=line]{5.5}{2.5}{0}
+    \gridTriangle[red, weapon=line]{6.5}{2.5}{0}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.5pt, draw=accentBlue] \gridPt{5.5}{4.6} -- \gridPt{6.5}{4.6};
+    \gridNode[fill=primaryDark, text=white, font=\fontsize{5.8}{6.8}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt]{2.8}{4.3}{Templates Clear}
+    \gridNode[fill=accentBlue, text=white, font=\fontsize{6.3}{7.3}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.25}{[4] Passive Moved Back Out of Overlap}
   \end{tikzpicture}%
   }
   \caption{Step-by-Step Resolution of Inert Contact, Deflection Without Rotation, and Separation}
@@ -927,38 +943,41 @@ When active weapons collide with an opponent, resolve the impact in order (see \
     % PANEL 1: Active Strike & Throw
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (9.8, 6.0);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 5.85) {Active Strike, Center-to-Center Line \& Grid Throw};
-    \setGrid{0.5}{0.4}{0.65}
+    \setGrid{0.35}{0.45}{0.65}
     \gridDraw{0}{0}{14}{7}
-    \gridSquare[blue, weapon=bar]{1.5}{3.5}{90}
-    \gridNode[below=2pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=primaryDark]{1.5}{3.5}{$C_A$}
-    \gridTriangle[ghost]{4.5}{3.5}{270}
+    \gridSquare[ghost, weapon=bar]{1.5}{3.5}{90}
+    \gridSquare[blue, weapon=bar]{2.5}{3.5}{90}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=accentBlue] \gridPt{1.5}{5.0} -- \gridPt{2.5}{5.0};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=accentBlue]{2.0}{5.55}{\texttt{1F}}
+    \gridNode[below=2pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=primaryDark]{2.5}{3.5}{$C_A$}
+    \gridTriangle[ghost, weapon=line]{4.5}{3.5}{0}
     \gridNode[below=2pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=gray!80!black]{4.5}{3.5}{$C_B$}
-    \gridDot[arenaRed]{2.7}{3.5}
-    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1pt]{2.7}{4.8}{Strike}
-    \draw[dashed, line width=1.2pt, draw=textDark] \gridPt{0.5}{3.5} -- \gridPt{13.5}{3.5};
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark]{6.6}{2.8}{Center Line}
+    \gridDot[arenaRed]{3.55}{3.5}
+    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1pt]{3.55}{5.7}{Strike}
+    \draw[dashed, line width=1.1pt, draw=textDark] \gridPt{0.5}{3.5} -- \gridPt{13.5}{3.5};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark]{7.5}{2.75}{Center Line}
     \draw[-{Stealth[length=3.0mm]}, line width=2.2pt, draw=arenaRed] \gridPt{4.5}{3.5} -- \gridPt{9.5}{3.5};
-    \gridTriangle[red]{9.5}{3.5}{315}
-    \gridNode[fill=arenaRed, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=1.5pt]{6.5}{4.3}{Throw: $d \le \text{Strength}$}
-    \draw[-{Stealth[length=2.2mm]}, line width=1.4pt, draw=accentBlue] \gridPt{10.6}{4.4} arc (60:-40:0.7);
-    \gridNode[fill=white, draw=accentBlue, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{11.5}{5.2}{d6 Rotation ($45^\circ$)}
+    \gridTriangle[red, weapon=line]{9.5}{3.5}{45}
+    \gridNode[fill=arenaRed, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=1.5pt]{7.0}{4.25}{Throw: $d \le \text{Strength}$}
+    \draw[-{Stealth[length=2.2mm]}, line width=1.4pt, draw=accentBlue] \gridPt{10.6}{4.6} arc (60:-35:0.75);
+    \gridNode[fill=white, draw=accentBlue, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{11.4}{5.8}{d6 Rotation ($45^\circ$)}
     \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{9.5}{0.8}{Landing Position}
 
     % PANEL 2: Hazard Wall Elimination
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (10.2, 0) rectangle (16.2, 6.0);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (10.35, 5.85) {Hazard Wall Elimination on Grid};
-    \setGrid{10.5}{0.4}{0.65}
+    \setGrid{10.60}{0.45}{0.65}
     \gridDraw{0}{0}{8}{7}
-    \fill[wallBlack] \gridPt{5.9}{0.5} rectangle \gridPt{6.1}{6.5};
-    \fill[yellow!90!amberNote] \gridPt{6.1}{0.5} rectangle \gridPt{7.5}{6.5};
-    \fill[pattern=north east lines, pattern color=primaryDark, line width=1.2pt] \gridPt{6.1}{0.5} rectangle \gridPt{7.5}{6.5};
-    \draw[line width=1.0pt, draw=primaryDark] \gridPt{7.5}{0.5} -- \gridPt{7.5}{6.5};
-    \gridNode[fill=primaryDark, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{6.8}{6.7}{Hazard}
-    \gridSquare[ghost]{1.5}{3.5}{90}
-    \draw[-{Stealth[length=2.8mm]}, line width=2.2pt, draw=arenaRed] \gridPt{2.5}{3.5} -- \gridPt{3.5}{3.5};
-    \gridSquare[blue]{4.5}{3.5}{90}
-    \gridNode[fill=white, inner sep=1pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{3.0}{4.9}{Thrown}
-    \gridDot[arenaRed]{5.9}{3.5}
+    \fill[wallBlack] \gridPt{5.0}{0.3} rectangle \gridPt{5.2}{6.6};
+    \fill[yellow!90!amberNote] \gridPt{5.2}{0.3} rectangle \gridPt{6.8}{6.6};
+    \fill[pattern=north east lines, pattern color=primaryDark, line width=1.2pt] \gridPt{5.2}{0.3} rectangle \gridPt{6.8}{6.6};
+    \draw[line width=1.0pt, draw=primaryDark] \gridPt{6.8}{0.3} -- \gridPt{6.8}{6.6};
+    \gridNode[fill=primaryDark, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{6.0}{6.85}{Hazard}
+    \gridSquare[ghost, weapon=bar]{1.5}{3.5}{90}
+    \draw[-{Stealth[length=2.8mm]}, line width=2.2pt, draw=arenaRed] \gridPt{1.5}{3.5} -- \gridPt{4.5}{3.5};
+    \gridSquare[blue, weapon=bar]{4.5}{3.5}{90}
+    \gridNode[fill=white, inner sep=1pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{2.8}{5.0}{Thrown}
+    \gridDot[arenaRed]{5.0}{3.5}
     \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=3pt]{3.5}{1.0}{STATUS: KNOCKED OUT}
   \end{tikzpicture}%
   }
@@ -1052,39 +1071,44 @@ All rules for \textbf{Wedges}, \textbf{Forks}, and the \textbf{Raised} status ar
   \begin{tikzpicture}[x=1cm, y=1cm]
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 4.2) rectangle (16.2, 8.8);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 8.65) {Automata Layout: Locating Fork Cards on the Robot Sheet (Nightwing Wide)};
-    \node[anchor=west] at (0.3, 5.75) {\includegraphics[height=2.85cm]{images/automata_nightwing_layout.png}};
-    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=amberNote!90!black] at (1.30, 7.65) {Fork L};
-    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=amberNote!90!black] (1.30, 7.48) -- (1.30, 7.20);
-    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=arenaRed] at (2.56, 7.65) {Discs};
-    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=arenaRed] (2.56, 7.48) -- (2.56, 7.20);
-    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=amberNote!90!black] at (3.82, 7.65) {Fork R};
-    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=amberNote!90!black] (3.82, 7.48) -- (3.82, 7.20);
-    \node[draw=boxBorder, fill=boxBg, rounded corners=2pt, font=\scriptsize\bfseries, text=primaryDark, align=center, inner sep=5pt] at (11.7, 6.4) {Forks in Front Bumper Slots\\(Contact in line with forks causes Raised)};
+    \node[anchor=west, inner sep=0pt] at (0.30, 5.75) {\includegraphics[height=2.80cm]{images/automata_nightwing_layout.png}};
+    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=arenaRed] at (3.73, 7.65) {Single Tooth Disc};
+    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=arenaRed] (3.73, 7.46) -- (3.73, 6.75);
+    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=arenaRed] at (6.05, 7.65) {AR500 Disc};
+    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=arenaRed] (6.10, 7.46) -- (6.15, 6.75);
+    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=amberNote!90!black] at (7.30, 7.65) {Forks};
+    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=amberNote!90!black] (7.22, 7.46) -- (7.02, 6.75);
+    \node[draw=boxBorder, fill=boxBg, rounded corners=2pt, font=\scriptsize\bfseries, text=primaryDark, align=center, inner sep=5pt, text width=4.3cm] at (13.65, 6.00) {Forks in Front Bumper Slot\\(Contact in line with forks causes Raised)};
 
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (7.9, 4.0);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 3.85) {Positive: Contact In Line with Fork};
-    \setGrid{0.5}{0.30}{0.60}
-    \gridDraw{0}{0}{10}{5}
-    \gridWide[blue, weapon=forks]{3.5}{1.5}{0}
-    \gridSquare[red]{2.5}{2.5}{180}
-    \gridDot[arenaRed]{2.725}{1.9}
-    \draw[densely dotted, line width=1.5pt, draw=amberNote!90!black] \gridPt{2.725}{0.8} -- \gridPt{2.725}{3.9};
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=amberNote!90!black]{2.725}{4.35}{In Line with Fork L}
-    \gridNode[fill=arenaRed, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner sep=3.5pt]{7.8}{2.7}{STATUS: RAISED}
-    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=textDark, align=center]{7.8}{1.5}{Opponent hit\\in line with fork}
+    \setGrid{0.45}{0.22}{0.50}
+    \gridDraw{0}{0}{10}{6}
+    \gridWide[blue, weapon=line, forks=true]{3.5}{1.5}{0}
+    \gridSquare[ghost, weapon=bar]{2.5}{4.5}{180}
+    \gridSquare[red, weapon=bar]{2.5}{2.5}{180}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=arenaRed] \gridPt{1.15}{4.5} -- \gridPt{1.15}{2.5};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{0.52}{3.5}{\texttt{2 F}}
+    \gridDot[arenaRed]{2.725}{1.92}
+    \draw[densely dotted, line width=1.5pt, draw=amberNote!90!black] \gridPt{2.725}{0.7} -- \gridPt{2.725}{5.2};
+    \gridNode[fill=white, inner sep=1pt, font=\fontsize{5.3}{6.3}\selectfont\bfseries, text=amberNote!90!black]{5.5}{5.45}{In Line with Fork L}
+    \gridNode[fill=arenaRed, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner sep=3.5pt]{10.4}{3.7}{STATUS: RAISED}
+    \gridNode[font=\fontsize{5.8}{6.8}\selectfont\bfseries, text=textDark, align=center]{10.4}{2.1}{Opponent hit\\in line with fork}
 
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 0) rectangle (16.2, 4.0);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 3.85) {Negative: Flank Contact (Outside Forks)};
-    \setGrid{8.8}{0.30}{0.60}
-    \gridDraw{0}{0}{10}{5}
-    \gridWide[blue, weapon=forks]{3.5}{1.5}{0}
-    \draw[densely dotted, line width=1.3pt, draw=amberNote!90!black] \gridPt{2.725}{1.9} -- \gridPt{2.725}{3.0};
-    \draw[densely dotted, line width=1.3pt, draw=amberNote!90!black] \gridPt{4.275}{1.9} -- \gridPt{4.275}{3.0};
-    \gridSquare[red]{5.5}{1.5}{270}
-    \gridDot[primaryDark]{5.0}{1.5}
-    \draw[-{Stealth[length=2.2mm]}, draw=textDark, line width=1.2pt] \gridPt{7.7}{1.5} -- \gridPt{6.6}{1.5};
-    \gridNode[fill=gray!80!black, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner sep=3.5pt, anchor=east]{10.4}{3.6}{STATUS: NOT RAISED}
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark, align=right, anchor=east]{10.4}{2.5}{Flank contact\\outside forks}
+    \setGrid{8.75}{0.22}{0.50}
+    \gridDraw{0}{0}{10}{6}
+    \gridWide[blue, weapon=line, forks=true]{3.5}{1.5}{0}
+    \draw[densely dotted, line width=1.3pt, draw=amberNote!90!black] \gridPt{2.725}{1.92} -- \gridPt{2.725}{3.5};
+    \draw[densely dotted, line width=1.3pt, draw=amberNote!90!black] \gridPt{4.275}{1.92} -- \gridPt{4.275}{3.5};
+    \gridSquare[ghost, weapon=line]{7.5}{1.5}{270}
+    \gridSquare[red, weapon=line]{6.5}{1.5}{270}
+    \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=arenaRed] \gridPt{7.5}{3.1} -- \gridPt{6.5}{3.1};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{7.0}{3.70}{\texttt{1F}}
+    \gridDot[primaryDark]{5.42}{1.5}
+    \gridNode[fill=gray!80!black, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner sep=3.5pt, anchor=east]{14.0}{5.1}{STATUS: NOT RAISED}
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark, align=right, anchor=east]{14.0}{3.7}{Flank contact\\outside forks}
   \end{tikzpicture}
   \caption{Fork Alignment and Raised Status Resolution}
   \label{fig:diagram_forks_raised}

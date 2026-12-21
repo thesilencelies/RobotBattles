@@ -355,28 +355,37 @@ def create_miniature(
     print(f"Generated sprite: {out_file}")
 
 
-def generate_example_automata_layout() -> None:
-    """Renders and crops the example robot layout (Vyper Spinner) for the rules doc."""
+def _render_clean_automata_layout(
+    csv_path: Path,
+    out_filename: str,
+    crop_mm: Tuple[float, float, float, float],
+    dpi: int = 200,
+) -> None:
+    """Renders an automaton CSV without title/action plates and crops cleanly to crop_mm (x0, y0, x1, y1)."""
     import subprocess
     import tempfile
     from PIL import Image
     import scripts.generate_automata_sheets as gas
+    from playtest.engine.field import get_mat_sheet_spec
 
-    vyper_csv = Path("automata/Vyper_Spinner.csv")
-    if not vyper_csv.exists():
-        print(f"Skipping automata layout: {vyper_csv} not found")
+    if not csv_path.exists():
+        print(f"Skipping automata layout: {csv_path} not found")
         return
 
-    print("Generating example automata layout from automata/Vyper_Spinner.csv...")
-    vyper = gas.process_robot_csv(vyper_csv)
-    tikz = gas.generate_robot_page_tikz(vyper)
+    print(f"Generating clean automata layout from {csv_path}...")
+    bot_info = gas.process_robot_csv(csv_path)
+    tpl_name = bot_info["chassis"].get("template", "Square")
+    spec = get_mat_sheet_spec(tpl_name)
+    sheet_w = float(spec["sheet_w"])
+    sheet_h = float(spec["sheet_h"])
+    tikz = gas.generate_robot_page_tikz(bot_info)
 
-    # Filter out title plate and action table plate so layout is clean
+    # Filter out heading indicator, title plate, and action table plate so layout is clean
     lines = tikz.splitlines()
     filtered = []
     skip = False
     for l in lines:
-        if "% Title & Specs Information Plate" in l:
+        if "% Forward Heading Indicator" in l or "% Title & Specs Information Plate" in l:
             skip = True
         elif "% Robot Component Cards" in l or "% Component Edge Connections" in l:
             skip = False
@@ -385,20 +394,44 @@ def generate_example_automata_layout() -> None:
 
     clean_tikz = "\n".join(filtered)
     with tempfile.TemporaryDirectory() as tmpdir:
-        pdf_path = Path(tmpdir) / "vyper_clean.pdf"
-        tex_content = gas.generate_latex_document([clean_tikz])
+        pdf_path = Path(tmpdir) / "clean.pdf"
+        tex_content = gas.generate_latex_document([clean_tikz], page_sizes_mm=[(sheet_w, sheet_h)])
         gas.compile_latex_to_pdf(tex_content, pdf_path)
         subprocess.run(
-            ["pdftoppm", "-png", "-r", "200", str(pdf_path), str(Path(tmpdir) / "vyper_clean_200")],
+            ["pdftoppm", "-png", "-r", str(dpi), str(pdf_path), str(Path(tmpdir) / "clean_render")],
             check=True,
         )
-        rendered_png = Path(tmpdir) / "vyper_clean_200-1.png"
+        rendered_png = Path(tmpdir) / "clean_render-1.png"
         sheet = Image.open(rendered_png)
-        # Crop bounds centered on chassis: x=[561, 2747], y=[94, 2271]
-        crop = sheet.crop((561, 94, 2747, 2271))
-        out_file = OUTPUT_DIR / "automata_vyper_layout.png"
+        px_per_mm_x = sheet.width / sheet_w
+        px_per_mm_y = sheet.height / sheet_h
+        x0_mm, y0_mm, x1_mm, y1_mm = crop_mm
+        box = (
+            max(0, int(round(x0_mm * px_per_mm_x))),
+            max(0, int(round(y0_mm * px_per_mm_y))),
+            min(sheet.width, int(round(x1_mm * px_per_mm_x))),
+            min(sheet.height, int(round(y1_mm * px_per_mm_y))),
+        )
+        crop = sheet.crop(box)
+        out_file = OUTPUT_DIR / out_filename
         crop.save(out_file)
         print(f"Generated automata layout: {out_file} ({crop.size[0]}x{crop.size[1]})")
+
+
+def generate_example_automata_layout() -> None:
+    """Renders and crops the example robot layouts (Vyper Spinner & Nightwing Wide) for the rules doc."""
+    # Vyper Spinner (Square on A3 420x297mm): occupied tiles [70..350] x [10..290], chassis [81.2..338.8] x [21.2..278.8]
+    _render_clean_automata_layout(
+        Path("automata/Vyper_Spinner.csv"),
+        "automata_vyper_layout.png",
+        crop_mm=(65.0, 8.0, 355.0, 292.0),
+    )
+    # Nightwing Wide (Wide on Half-A2 594x210mm): occupied tiles [17..577] x [60..200], chassis [28.2..565.8] x [71.2..188.8]
+    _render_clean_automata_layout(
+        Path("automata/Nightwing_wide.csv"),
+        "automata_nightwing_layout.png",
+        crop_mm=(12.0, 55.0, 582.0, 205.0),
+    )
 
 
 def main():
