@@ -121,11 +121,11 @@ def build_action_diagram(action_type: str) -> list[str]:
         lines.append(chevron_up(cx, y_ch2, half_w=0.72, h=0.58, lw=3.4))
 
     elif action_type == "forward_3":
-        # Base at y = 2.30, one arrow with 3 increasingly large chevrons, no final position
-        y_base = 2.30
-        y_ch1 = 3.80
-        y_ch2 = 5.15
-        y_ch3 = 6.60
+        # Base at y = 2.15, one arrow with 3 increasingly large chevrons, no final position
+        y_base = 2.15
+        y_ch1 = 3.60
+        y_ch2 = 4.95
+        y_ch3 = 6.35
         lines.extend(robot_marker(cx, y_base, 0.0, ghost=False))
         lines.append(rf"    \draw[{arrow_line}] ({cx:.2f}, {y_base + 0.46:.2f}) -- ({cx:.2f}, {y_ch3:.2f});")
         lines.append(chevron_up(cx, y_ch1, half_w=0.36, h=0.30, lw=2.4))
@@ -133,29 +133,29 @@ def build_action_diagram(action_type: str) -> list[str]:
         lines.append(chevron_up(cx, y_ch3, half_w=0.86, h=0.70, lw=3.6))
 
     elif action_type == "backward_1":
-        # Base at y = 6.20 (facing up), one arrow straight down with single chevron, no final position
-        y_base = 6.20
-        y_bot = 3.40
+        # Base at y = 6.00 (facing up), one arrow straight down with single chevron, no final position
+        y_base = 6.00
+        y_bot = 3.20
         lines.extend(robot_marker(cx, y_base, 0.0, ghost=False))
         lines.append(rf"    \draw[{arrow_line}] ({cx:.2f}, {y_base - 0.15:.2f}) -- ({cx:.2f}, {y_bot:.2f});")
         lines.append(chevron_down(cx, y_bot, half_w=0.55, h=0.45, lw=3.0))
 
     elif action_type == "backward_2":
-        # Base at y = 6.40 (facing up), one arrow with 2 increasingly large chevrons downwards, no final position
-        y_base = 6.40
-        y_ch1 = 4.60
-        y_ch2 = 2.80
+        # Base at y = 6.15 (facing up), one arrow with 2 increasingly large chevrons downwards, no final position
+        y_base = 6.15
+        y_ch1 = 4.40
+        y_ch2 = 2.60
         lines.extend(robot_marker(cx, y_base, 0.0, ghost=False))
         lines.append(rf"    \draw[{arrow_line}] ({cx:.2f}, {y_base - 0.15:.2f}) -- ({cx:.2f}, {y_ch2:.2f});")
         lines.append(chevron_down(cx, y_ch1, half_w=0.42, h=0.35, lw=2.6))
         lines.append(chevron_down(cx, y_ch2, half_w=0.72, h=0.58, lw=3.4))
 
     elif action_type == "backward_3":
-        # Base at y = 6.60 (facing up), one arrow with 3 increasingly large chevrons downwards, no final position
-        y_base = 6.60
-        y_ch1 = 5.20
-        y_ch2 = 3.85
-        y_ch3 = 2.40
+        # Base at y = 6.25 (facing up), one arrow with 3 increasingly large chevrons downwards, no final position
+        y_base = 6.25
+        y_ch1 = 4.90
+        y_ch2 = 3.55
+        y_ch3 = 2.15
         lines.extend(robot_marker(cx, y_base, 0.0, ghost=False))
         lines.append(rf"    \draw[{arrow_line}] ({cx:.2f}, {y_base - 0.15:.2f}) -- ({cx:.2f}, {y_ch3:.2f});")
         lines.append(chevron_down(cx, y_ch1, half_w=0.36, h=0.30, lw=2.4))
@@ -324,6 +324,140 @@ def build_action_diagram(action_type: str) -> list[str]:
     return lines
 
 
+# (cols, rows, start_col, start_row, end_col, end_row, end_heading_deg)
+# Heading convention: 0=N (+Y), 45=NE, 90=E (+X), 180=S (-Y), 270=W (-X), 315=NW
+MINI_GRID_SPECS: dict[str, tuple[int, int, int, int, int, int, float]] = {
+    "wait": (3, 3, 1, 1, 1, 1, 0.0),
+    "forward_1": (3, 3, 1, 1, 1, 2, 0.0),
+    "forward_2": (3, 3, 1, 0, 1, 2, 0.0),
+    "forward_3": (3, 4, 1, 0, 1, 3, 0.0),
+    "backward_1": (3, 3, 1, 1, 1, 0, 0.0),
+    "backward_2": (3, 3, 1, 2, 1, 0, 0.0),
+    "backward_3": (3, 4, 1, 3, 1, 0, 0.0),
+    "turn_r_45": (3, 3, 1, 1, 1, 2, 45.0),
+    "turn_r_90": (3, 3, 1, 1, 2, 2, 90.0),
+    "turn_l_45": (3, 3, 1, 1, 1, 2, 315.0),
+    "turn_l_90": (3, 3, 1, 1, 0, 2, 270.0),
+    "rev_turn_l_45": (3, 3, 1, 1, 1, 0, 315.0),
+    "rev_turn_l_90": (3, 3, 1, 1, 2, 0, 270.0),
+    "rev_turn_r_45": (3, 3, 1, 1, 1, 0, 45.0),
+    "rev_turn_r_90": (3, 3, 1, 1, 0, 0, 90.0),
+    "pivot_r_90": (3, 3, 1, 1, 1, 1, 90.0),
+    "pivot_l_90": (3, 3, 1, 1, 1, 1, 270.0),
+    "pivot_180": (3, 3, 1, 1, 1, 1, 180.0),
+}
+
+
+def build_mini_grid(action_type: str) -> list[str]:
+    """Generates TikZ code for the compact top-right reminder grid showing start/end tiles & facing."""
+    spec = MINI_GRID_SPECS.get(action_type)
+    if spec is None:
+        return []
+
+    cols, rows, sc, sr, ec, er, end_heading = spec
+    cell = 0.44
+    x_right = 5.28
+    y_top = 8.40
+    w = cols * cell
+    h = rows * cell
+    x0 = x_right - w
+    y0 = y_top - h
+
+    def tile_rect(c: int, r: int) -> str:
+        tx0 = x0 + c * cell
+        ty0 = y0 + r * cell
+        return f"({tx0:.3f}, {ty0:.3f}) rectangle ({tx0 + cell:.3f}, {ty0 + cell:.3f})"
+
+    def tile_center(c: int, r: int) -> tuple[float, float]:
+        return (x0 + (c + 0.5) * cell, y0 + (r + 0.5) * cell)
+
+    def draw_facing_arrow(
+        cx: float,
+        cy: float,
+        heading_deg: float,
+        color: str,
+        lw: float = 1.2,
+        from_center: bool = False,
+        half_len: float = 0.145,
+        tip_w: float = 1.55,
+        tip_l: float = 1.65,
+    ) -> str:
+        rad = math.radians(90.0 - heading_deg)
+        dx = math.cos(rad)
+        dy = math.sin(rad)
+        if from_center:
+            x_start, y_start = cx, cy
+            x_end, y_end = cx + dx * (half_len * 1.30), cy + dy * (half_len * 1.30)
+        else:
+            x_start, y_start = cx - dx * (half_len * 0.85), cy - dy * (half_len * 0.85)
+            x_end, y_end = cx + dx * (half_len * 1.15), cy + dy * (half_len * 1.15)
+        return (
+            rf"    \draw[-{{Triangle[width={tip_w:.2f}mm,length={tip_l:.2f}mm]}}, "
+            rf"line width={lw:.2f}pt, draw={color}, line cap=round] "
+            rf"({x_start:.3f}, {y_start:.3f}) -- ({x_end:.3f}, {y_end:.3f});"
+        )
+
+    lines = [
+        "    % Mini reminder grid (top-right)",
+        rf"    \fill[gray!5] ({x0:.3f}, {y0:.3f}) rectangle ({x_right:.3f}, {y_top:.3f});",
+    ]
+
+    same_tile = (sc == ec) and (sr == er)
+
+    # Tile fills
+    if not same_tile:
+        lines.append(rf"    \fill[gray!22] {tile_rect(sc, sr)};")
+    lines.append(rf"    \fill[arenaRed!20] {tile_rect(ec, er)};")
+
+    # Internal grid lines
+    for c in range(1, cols):
+        gx = x0 + c * cell
+        lines.append(rf"    \draw[draw=gray!50, line width=0.40pt] ({gx:.3f}, {y0:.3f}) -- ({gx:.3f}, {y_top:.3f});")
+    for r in range(1, rows):
+        gy = y0 + r * cell
+        lines.append(rf"    \draw[draw=gray!50, line width=0.40pt] ({x0:.3f}, {gy:.3f}) -- ({x_right:.3f}, {gy:.3f});")
+
+    # Outer border of mini-grid
+    lines.append(rf"    \draw[draw=primaryDark!70, line width=0.65pt] ({x0:.3f}, {y0:.3f}) rectangle ({x_right:.3f}, {y_top:.3f});")
+
+    # End tile accent outline
+    lines.append(rf"    \draw[draw=arenaRed, line width=0.80pt] {tile_rect(ec, er)};")
+
+    sx, sy = tile_center(sc, sr)
+    ex, ey = tile_center(ec, er)
+
+    if not same_tile:
+        # Subtle dotted path connecting start and end centers
+        lines.append(
+            rf"    \draw[draw=primaryDark!55, densely dotted, line width=0.80pt] ({sx:.3f}, {sy:.3f}) -- ({ex:.3f}, {ey:.3f});"
+        )
+        # Start facing arrow (muted grey-navy, pointing North)
+        lines.append(
+            draw_facing_arrow(sx, sy, 0.0, "primaryDark!60", lw=1.05, from_center=False, half_len=0.135, tip_w=1.40, tip_l=1.50)
+        )
+        # End facing arrow (bold crimson, pointing in end heading)
+        lines.append(
+            draw_facing_arrow(ex, ey, end_heading, "arenaRed", lw=1.30, from_center=False, half_len=0.145, tip_w=1.60, tip_l=1.70)
+        )
+    else:
+        if abs(end_heading) < 1e-3:
+            # Wait: single crimson arrow facing North
+            lines.append(
+                draw_facing_arrow(ex, ey, 0.0, "arenaRed", lw=1.30, from_center=False, half_len=0.145, tip_w=1.60, tip_l=1.70)
+            )
+        else:
+            # In-place pivot: center pin + muted start arrow (North) + crimson end arrow
+            lines.append(
+                draw_facing_arrow(sx, sy, 0.0, "primaryDark!45", lw=0.95, from_center=True, half_len=0.140, tip_w=1.30, tip_l=1.35)
+            )
+            lines.append(
+                draw_facing_arrow(ex, ey, end_heading, "arenaRed", lw=1.25, from_center=True, half_len=0.148, tip_w=1.55, tip_l=1.60)
+            )
+            lines.append(rf"    \fill[primaryDark] ({sx:.3f}, {sy:.3f}) circle (1.0pt);")
+
+    return lines
+
+
 def generate_action_card_tex(card: dict) -> str:
     """Produces the full TikZ code for a single Action Card."""
     code = card["Code"]
@@ -348,6 +482,9 @@ def generate_action_card_tex(card: dict) -> str:
     lines.append(
         rf"    \node [anchor=north west, inner sep=0pt] at (0.35, 8.35) {{\fontsize{{22pt}}{{24pt}}\selectfont\sffamily\bfseries\color{{textdark}} {esc_code}}};"
     )
+
+    # TOP RIGHT: Compact reminder grid (start/end tile & facing arrows)
+    lines.extend(build_mini_grid(action_type))
 
     # CENTER DIAGRAM
     lines.extend(build_action_diagram(action_type))

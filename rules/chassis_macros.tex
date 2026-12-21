@@ -161,7 +161,7 @@
 % ------------------------------------------------------------------------------
 \newcommand{\chassisTriangle}[5][blue]{%
   \begingroup
-  \pgfkeys{/rbchassis, team=blue, weapon=none, arrow=true, center=true, faded=true, #1}%
+  \pgfkeys{/rbchassis, team=blue, weapon=none, arrow=true, center=true, faded=false, #1}%
   \rbApplyStyle
   \begin{scope}[shift={(#2,#3)}, rotate={-(#4)}, scale={(#5)}]
     % FADED T-TETRIS OCCUPANCY (Behind the wedge: 3x1 rear base + 1x1 front stem)
