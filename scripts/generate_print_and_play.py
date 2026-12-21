@@ -4,17 +4,20 @@ generate_print_and_play.py
 
 Master Print and Play (PnP) generator for Robot Battles.
 Produces two publication-ready PDF documents:
-1. build/robot_battles_pnp_a4.pdf (15 pages A4 Landscape, 1:1 True Scale):
+1. build/robot_battles_pnp_a4.pdf (16 pages A4 Landscape, 1:1 True Scale):
    - Pages 1-6: All Component and Weapon Cards (56x87mm US card size + 2.5mm bleed, 4x2 grid).
    - Pages 7-11: Movement Action Cards (36 cards: 2 full player decks of 18 cards, 4x2 grid).
    - Page 12: Core Movement Templates (Straight, Spin Disc, Pivot Fan, 50mm scale bar).
    - Page 13: Forward Curves 1 (Medium Curve, Sharp Curve, 50mm scale bar).
-   - Page 14: Forward Curves 2 & Weapons (Gentle Curve, Circle, Large Circle, Line, Bar, Prongs, 50mm scale bar).
-   - Page 15: Arena Miniatures & Tokens (P1 & P2 Triangle, Square, Wide robots; Spin & Damage tokens, 50mm scale bar).
+   - Page 14: Forward Curves 2 & Arena Weapon Templates (Gentle Curve, Circle, Large Circle, Line, Bar, Prongs).
+   - Page 15: Arena Miniatures & Tokens (P1 & P2 Triangle, Square, Wide robots; Spin & Damage tokens).
+   - Page 16: Mat-Scale Linear Weapon Clearance Templates (1 Tile = 140mm: Bar, Prongs, Line, 1u Radius Ruler).
 
-2. build/robot_battles_pnp_a3.pdf (8 pages A3 Landscape):
-   - Pages 1-3: Robot Chassis Mats (Square/Nautiloid, Triangle/Viper, Wide/SSP 2.0).
-   - Pages 4-8: Pre-built Automata Sheets (Nightwing, Chonk, Beater, Vyper Flipper, Vyper Spinner).
+2. build/robot_battles_pnp_a3.pdf (12 pages A3 / Half-A2 Landscape, 1:1 True Scale):
+   - Pages 1-3: Robot Chassis Mats (Square A3, Wide Half-A2, Triangle A3).
+   - Pages 4-10: Pre-built Baseline Automata Sheets (5x A3, 2x Half-A2).
+   - Page 11: Mat-Scale Circle Weapon Clearance Template (r = 1u = 140mm, Ø280mm, A3).
+   - Page 12: Mat-Scale Large Circle Weapon Clearance Template (r = 2u = 280mm, 90° Sweep / 4-Piece Disc, A3).
 
 Usage:
     python scripts/generate_print_and_play.py [--force-rebuild-cards] [--clean]
@@ -39,6 +42,7 @@ AUTOMATA_DIR = REPO_ROOT / "automata"
 
 
 TEMPLATES_LATEX_SOURCE = r"""\documentclass{article}
+\usepackage{amsmath,amssymb}
 \usepackage{tikz}
 \usepackage{graphicx}
 \usepackage{geometry}
@@ -424,6 +428,292 @@ TEMPLATES_LATEX_SOURCE = r"""\documentclass{article}
     \end{scope}
   }
 \end{tikzpicture}
+\newpage
+
+% ==============================================================================
+% PAGE 5 (Overall Page 16): MAT-SCALE LINEAR WEAPON CLEARANCE TEMPLATES (1u = 140mm)
+% ==============================================================================
+\noindent
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \useasboundingbox (0, 0) rectangle (297, 210);
+
+  % Header
+  \node[anchor=north west] at (8.5, 205) {\sffamily\bfseries\Large ROBOT BATTLES --- MAT-SCALE WEAPON TEMPLATES (1 TILE = 140 mm)};
+  \node[anchor=north west] at (8.5, 198) {\sffamily\small 100\% True Scale for Chassis Mats. Align crosshair on weapon card center to check overlap \& clearance.};
+
+  % 50mm Scale Bar (top right)
+  \draw[line width=1.5pt] (238, 202) -- (288, 202);
+  \draw[line width=1.0pt] (238, 199) -- (238, 205);
+  \draw[line width=1.0pt] (288, 199) -- (288, 205);
+  \node[anchor=north] at (263, 199) {\sffamily\scriptsize\bfseries 50 mm SCALE BAR};
+
+  % 1. BAR TEMPLATE (2.0u x 0.2u = 280mm x 28mm), centered at (148.5, 174)
+  \begin{scope}[shift={(148.5, 174)}]
+    % Cut border & body
+    \draw[line width=0.6pt, gray!55, dashed] (-142, -16) rectangle (142, 16);
+    % Rear inert half (-14..0) and front active half (0..+14)
+    \fill[black!10] (-140, -14) rectangle (140, 0);
+    \fill[red!18] (-140, 0) rectangle (140, 14);
+    \draw[line width=1.5pt, draw=red!80!black] (-140, -14) rectangle (140, 14);
+    \draw[line width=0.8pt, draw=red!70!black, dashed] (-140, 0) -- (140, 0);
+    % Half-tile tick marks
+    \foreach \tx in {-70, 70} {
+      \draw[line width=0.6pt, gray!70, dashed] (\tx, -14) -- (\tx, 14);
+    }
+    % Center crosshair
+    \draw[line width=1.0pt, primaryDark] (-6, 0) -- (6, 0) (0, -6) -- (0, 6);
+    \fill[primaryDark] (0, 0) circle (1.8mm);
+    \fill[white] (0, 0) circle (0.6mm);
+    % Labels
+    \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=red!80!black] at (-136, 7) {FRONT ACTIVE HALF};
+    \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (136, -7) {BAR (2.0u $\times$ 0.2u = 280 $\times$ 28 mm)};
+    \node[anchor=south, font=\sffamily\tiny\bfseries, text=primaryDark] at (0, 2.2) {CARD CENTER};
+  \end{scope}
+
+  % 2. PRONGS TEMPLATE (two 140x28mm lines spaced 140mm apart -> 168mm x 140mm), centered at (96, 81)
+  \begin{scope}[shift={(96, 81)}]
+    \draw[line width=0.6pt, gray!55, dashed] (-86, -72) rectangle (86, 72);
+    % Connecting center alignment bridge (so cutout stays one piece)
+    \fill[gray!12] (-56, -5) rectangle (56, 5);
+    \draw[line width=0.7pt, gray!60, dashed] (-56, -5) -- (56, -5) (-56, 5) -- (56, 5);
+    % Left Prong (center x = -70, x in [-84, -56], y in [-70, +70])
+    \fill[black!10] (-84, -70) rectangle (-56, 0);
+    \fill[red!18] (-84, 0) rectangle (-56, 70);
+    \draw[line width=1.5pt, draw=red!80!black] (-84, -70) rectangle (-56, 70);
+    \draw[line width=0.8pt, draw=red!70!black, dashed] (-84, 0) -- (-56, 0);
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=red!80!black] at (-70, 35) {ACTIVE (FRONT)};
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (-70, -35) {LEFT PRONG};
+    % Right Prong (center x = +70, x in [+56, +84], y in [-70, +70])
+    \fill[black!10] (56, -70) rectangle (84, 0);
+    \fill[red!18] (56, 0) rectangle (84, 70);
+    \draw[line width=1.5pt, draw=red!80!black] (56, -70) rectangle (84, 70);
+    \draw[line width=0.8pt, draw=red!70!black, dashed] (56, 0) -- (84, 0);
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=red!80!black] at (70, 35) {ACTIVE (FRONT)};
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (70, -35) {RIGHT PRONG};
+    % Center crosshair on bridge
+    \draw[line width=1.0pt, primaryDark] (-6, 0) -- (6, 0) (0, -6) -- (0, 6);
+    \fill[primaryDark] (0, 0) circle (1.8mm);
+    \fill[white] (0, 0) circle (0.6mm);
+    \node[anchor=south, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (0, 7) {PRONGS (Mat Scale)};
+    \node[anchor=north, font=\sffamily\tiny, text=textDark, align=center] at (0, -7) {1.0u (140 mm) spacing\\168 $\times$ 140 mm overall\\Align dot on weapon card center};
+  \end{scope}
+
+  % 3. LINE TEMPLATE (1.0u x 0.2u = 140mm x 28mm, vertical), centered at (208, 81)
+  \begin{scope}[shift={(208, 81)}]
+    \draw[line width=0.6pt, gray!55, dashed] (-16, -72) rectangle (16, 72);
+    \fill[black!10] (-14, -70) rectangle (14, 0);
+    \fill[red!18] (-14, 0) rectangle (14, 70);
+    \draw[line width=1.5pt, draw=red!80!black] (-14, -70) rectangle (14, 70);
+    \draw[line width=0.8pt, draw=red!70!black, dashed] (-14, 0) -- (14, 0);
+    % Center crosshair
+    \draw[line width=1.0pt, primaryDark] (-6, 0) -- (6, 0) (0, -6) -- (0, 6);
+    \fill[primaryDark] (0, 0) circle (1.8mm);
+    \fill[white] (0, 0) circle (0.6mm);
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=red!80!black] at (0, 38) {FRONT ACTIVE};
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (0, -38) {LINE (140 $\times$ 28 mm)};
+  \end{scope}
+
+  % 4. 1-TILE (140mm) CIRCLE RADIUS CHECK STRIP + NOTES (right side, x in [236, 288])
+  \begin{scope}[shift={(262, 81)}]
+    % Radius ruler strip: 140mm tall x 22mm wide (for quick Circle r=1u checks on A4)
+    \draw[line width=0.6pt, gray!55, dashed] (-22, -72) rectangle (24, 72);
+    \fill[amberNote!12] (-20, -70) rectangle (2, 70);
+    \draw[line width=1.3pt, draw=primaryDark] (-20, -70) rectangle (2, 70);
+    \draw[line width=0.8pt, primaryDark, dashed] (-20, 0) -- (2, 0);
+    \fill[primaryDark] (-9, -70) circle (1.8mm);
+    \fill[white] (-9, -70) circle (0.6mm);
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (-9, 0) {CIRCLE RADIUS GAUGE (1u = 140 mm)};
+    \node[anchor=west, font=\sffamily\tiny\bfseries, text=primaryDark] at (3, -68) {0 (Pin)};
+    \node[anchor=west, font=\sffamily\tiny\bfseries, text=primaryDark] at (3, 0) {0.5u (70)};
+    \node[anchor=west, font=\sffamily\tiny\bfseries, text=red!80!black] at (3, 68) {1.0u (140)};
+  \end{scope}
+
+  % Footer note
+  \node[anchor=south west, font=\sffamily\scriptsize, text=textDark] at (8.5, 2) {
+    \textbf{Clearance Rule:} Weapon templates may not overlap each other or cover an invertible drive or other \textit{Self-right} card center. Full Circle ($\varnothing$280mm) \& Large Circle ($r$=280mm) templates are in the A3 PnP PDF.
+  };
+\end{tikzpicture}
+
+\end{document}
+"""
+
+
+MAT_WEAPON_TEMPLATES_A3_LATEX = r"""\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{geometry}
+\geometry{paperwidth=420mm, paperheight=297mm, margin=0mm}
+\pagestyle{empty}
+\usetikzlibrary{calc,patterns,arrows.meta}
+
+\definecolor{primaryDark}{HTML}{1A202C}
+\definecolor{accentBlue}{HTML}{2B6CB0}
+\definecolor{arenaRed}{HTML}{C53030}
+\definecolor{amberNote}{HTML}{D69E2E}
+\definecolor{boxBorder}{HTML}{CBD5E0}
+\definecolor{boxBg}{HTML}{F7FAFC}
+\definecolor{textDark}{HTML}{2D3748}
+
+\begin{document}
+
+% ==============================================================================
+% A3 PAGE 1: MAT-SCALE CIRCLE WEAPON TEMPLATE (r = 1.0u = 140mm, Dia = 280mm)
+% ==============================================================================
+\noindent
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \useasboundingbox (0, 0) rectangle (420, 297);
+
+  % Subtle 10mm alignment grid across sheet
+  \draw[black!4, step=10] (0, 0) grid (420, 297);
+
+  % Full Circle Template centered at (155, 148.5), radius = 140mm (diameter = 280mm)
+  \begin{scope}[shift={(155, 148.5)}]
+    % Outer cut guide & clearance disc
+    \fill[red!7] (0, 0) circle (140mm);
+    % Forward active semicircle tint
+    \fill[red!12] (-140, 0) arc (180:0:140mm) -- cycle;
+    % Outer circumference (cut line)
+    \draw[line width=2.2pt, draw=arenaRed] (0, 0) circle (140mm);
+    % Inner 0.5u (70mm) reference ring
+    \draw[line width=0.8pt, draw=arenaRed!60, dashed] (0, 0) circle (70mm);
+    % Axes & 45-degree radial reference lines
+    \draw[line width=0.6pt, draw=primaryDark!45, dashed] (-140, 0) -- (140, 0);
+    \draw[line width=0.6pt, draw=primaryDark!45, dashed] (0, -140) -- (0, 140);
+    \draw[line width=0.4pt, draw=primaryDark!25, dotted] (-99, -99) -- (99, 99);
+    \draw[line width=0.4pt, draw=primaryDark!25, dotted] (-99, 99) -- (99, -99);
+    % Forward indicator arrow
+    \draw[line width=1.6pt, -{Triangle[length=3.5mm]}, green!60!black] (0, 118) -- (0, 134);
+    \node[anchor=south, font=\sffamily\footnotesize\bfseries, text=green!60!black] at (0, 108) {FRONT / ACTIVE ARC};
+    % Center pin crosshair (align to weapon card center)
+    \draw[line width=1.2pt, primaryDark] (-10, 0) -- (10, 0) (0, -10) -- (0, 10);
+    \draw[line width=1.0pt, primaryDark] (0, 0) circle (4mm);
+    \fill[primaryDark] (0, 0) circle (1.5mm);
+    % Card footprint outline (44x64mm dashed) centered at (0,0) for instant alignment!
+    \draw[line width=0.9pt, draw=accentBlue, dashed] (-22, -32) rectangle (22, 32);
+    \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=accentBlue] at (0, -34) {44 $\times$ 64 mm Card Alignment Guide};
+    % Radius labels
+    \node[anchor=south west, font=\sffamily\footnotesize\bfseries, text=arenaRed] at (72, 2) {0.5u (70 mm)};
+    \node[anchor=south east, font=\sffamily\footnotesize\bfseries, text=arenaRed] at (137, 2) {1.0u (140 mm)};
+    \node[anchor=center, font=\sffamily\large\bfseries, text=primaryDark] at (0, -88) {CIRCLE TEMPLATE};
+    \node[anchor=center, font=\sffamily\small, text=textDark] at (0, -96) {Mat Scale: $r = 1.0\text{u} = 140\text{ mm}$ ($\varnothing\,280\text{ mm}$)};
+  \end{scope}
+
+  % Right-hand Info & Scale Bar Panel
+  \node[anchor=north west, fill=white, draw=boxBorder, rounded corners=3mm, inner sep=5mm, line width=0.9pt] at (306, 286) {
+    \begin{minipage}{96mm}
+      \sffamily
+      {\Large\bfseries\color{primaryDark} MAT-SCALE WEAPON TEMPLATE}\par\vspace{1.5mm}
+      {\large\bfseries\color{arenaRed} Circle ($\varnothing\,280\text{ mm}$ / $r = 1\text{ Tile}$)}\par\vspace{4mm}
+      {\small\color{textDark}
+        \textbf{How to Use on Chassis Mats:}\par\vspace{1.5mm}
+        1. Print at \textbf{100\% True Scale} on A3 landscape.\par\vspace{1mm}
+        2. Cut out along the solid red outer circle (or print onto clear transparency film).\par\vspace{1mm}
+        3. Center the blue dashed box / crosshair directly over your weapon card on the chassis mat.\par\vspace{3mm}
+        \textbf{Clearance Checks:}\par\vspace{1mm}
+        $\bullet$ Must \textbf{not overlap} any other weapon template.\par\vspace{1mm}
+        $\bullet$ Must \textbf{not cover} the center of any \textit{Invertible} drive card or any other \textit{Self-right} card.\par\vspace{3mm}
+        \textbf{Scale Reference:}\par\vspace{1mm}
+        1 Arena Board Unit (1 Tile) = \textbf{140 mm} on all chassis mats (Square, Triangle, and Wide).
+      }
+    \end{minipage}
+  };
+
+  % 100mm & 50mm Scale Bar (bottom right)
+  \begin{scope}[shift={(310, 32)}]
+    \draw[line width=1.8pt, primaryDark] (0, 0) -- (100, 0);
+    \foreach \sx in {0, 50, 100} {
+      \draw[line width=1.1pt, primaryDark] (\sx, -3) -- (\sx, 3);
+    }
+    \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (0, -4) {0};
+    \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (50, -4) {50 mm};
+    \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (100, -4) {100 mm};
+    \node[anchor=south, font=\sffamily\footnotesize\bfseries, text=primaryDark] at (50, 4) {100 mm TRUE SCALE VERIFICATION BAR};
+  \end{scope}
+\end{tikzpicture}
+\newpage
+
+% ==============================================================================
+% A3 PAGE 2: MAT-SCALE LARGE CIRCLE WEAPON TEMPLATE (r = 2.0u = 280mm, 90-deg Sweep)
+% ==============================================================================
+\noindent
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \useasboundingbox (0, 0) rectangle (420, 297);
+
+  % Subtle 10mm alignment grid
+  \draw[black!4, step=10] (0, 0) grid (420, 297);
+
+  % 90-degree Quadrant of Large Circle (r = 2.0u = 280mm), center at (22, 10)
+  \begin{scope}[shift={(22, 10)}]
+    % Optional glue/tape registration tabs along the two straight edges
+    \fill[gray!10] (-10, 15) -- (0, 22) -- (0, 265) -- (-10, 258) -- cycle;
+    \draw[line width=0.6pt, gray!65, dashed] (-10, 15) -- (0, 22) (0, 265) -- (-10, 258) -- (-10, 15);
+    \node[rotate=90, font=\sffamily\tiny, text=gray!80!black] at (-5, 140) {OPTIONAL TAPE TAB (TO JOIN 4 QUADRANTS)};
+
+    % Quadrant fill
+    \fill[red!8] (0, 0) -- (280, 0) arc (0:90:280mm) -- cycle;
+    % Inner 1.0u (140mm) Circle reference sector
+    \fill[red!6] (0, 0) -- (140, 0) arc (0:90:140mm) -- cycle;
+
+    % Concentric reference arcs: 0.5u (70mm), 1.0u (140mm), 1.5u (210mm), 2.0u (280mm)
+    \draw[line width=0.6pt, draw=arenaRed!45, dotted] (70, 0) arc (0:90:70mm);
+    \draw[line width=1.1pt, draw=arenaRed!75, dashed] (140, 0) arc (0:90:140mm);
+    \draw[line width=0.6pt, draw=arenaRed!45, dotted] (210, 0) arc (0:90:210mm);
+
+    % 45-degree radial guide line
+    \draw[line width=0.6pt, draw=primaryDark!35, dashed] (0, 0) -- (198, 198);
+
+    % Main cut border of quadrant (280mm radius)
+    \draw[line width=2.2pt, draw=arenaRed] (0, 0) -- (280, 0) arc (0:90:280mm) -- cycle;
+
+    % Tick marks along bottom & left edges
+    \foreach \r/\lbl in {70/0.5u (70), 140/1.0u (140), 210/1.5u (210)} {
+      \draw[line width=1.0pt, primaryDark] (\r, 0) -- (\r, 4);
+      \node[anchor=south, font=\sffamily\tiny\bfseries, text=primaryDark] at (\r, 4.5) {\lbl};
+      \draw[line width=1.0pt, primaryDark] (0, \r) -- (4, \r);
+      \node[anchor=west, font=\sffamily\tiny\bfseries, text=primaryDark] at (5, \r) {\lbl};
+    }
+    \node[anchor=south east, font=\sffamily\tiny\bfseries, text=arenaRed] at (277, 4.5) {2.0u (280)};
+    \node[anchor=north west, font=\sffamily\tiny\bfseries, text=arenaRed] at (5, 277) {2.0u (280)};
+
+    % Center Pivot Pin at (0,0)
+    \draw[line width=1.2pt, primaryDark] (0, 0) circle (4mm);
+    \fill[primaryDark] (0, 0) circle (1.6mm);
+    \fill[white] (0, 0) circle (0.6mm);
+    \node[anchor=south west, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (6, 12) {PIVOT CENTER (WEAPON CARD CENTER)};
+
+    % Arc labels
+    \node[rotate=-45, font=\sffamily\footnotesize\bfseries, text=arenaRed] at (104, 104) {1.0u Circle ($r = 140\text{ mm}$)};
+    \node[rotate=-45, font=\sffamily\large\bfseries, text=arenaRed] at (190, 190) {LARGE CIRCLE ($r = 2.0\text{u} = 280\text{ mm}$)};
+  \end{scope}
+
+  % Right-hand Info & Scale Bar Panel
+  \node[anchor=north west, fill=white, draw=boxBorder, rounded corners=3mm, inner sep=5mm, line width=0.9pt] at (310, 286) {
+    \begin{minipage}{94mm}
+      \sffamily
+      {\Large\bfseries\color{primaryDark} MAT-SCALE WEAPON TEMPLATE}\par\vspace{1.5mm}
+      {\large\bfseries\color{arenaRed} Large Circle ($r = 2\text{ Tiles} = 280\text{ mm}$)}\par\vspace{4mm}
+      {\small\color{textDark}
+        \textbf{Option A --- Single-Sheet 360$^\circ$ Sweep:}\par\vspace{1mm}
+        Cut out this 90$^\circ$ quadrant, place the corner pivot dot on the weapon card's center, and rotate it around the center to check all 4 quadrants.\par\vspace{3mm}
+        \textbf{Option B --- Full $\varnothing\,560\text{ mm}$ Disc:}\par\vspace{1mm}
+        Print 4 copies of this page and tape/glue the quadrants together using the optional registration tabs.\par\vspace{3mm}
+        \textbf{Bonus:} The dashed inner arc at \textbf{140 mm (1.0u)} also checks standard Circle templates, and the ruled edges measure 0.5u, 1.0u, 1.5u, and 2.0u directly on your mat.
+      }
+    \end{minipage}
+  };
+
+  % 100mm Scale Bar (bottom right)
+  \begin{scope}[shift={(312, 32)}]
+    \draw[line width=1.8pt, primaryDark] (0, 0) -- (100, 0);
+    \foreach \sx in {0, 50, 100} {
+      \draw[line width=1.1pt, primaryDark] (\sx, -3) -- (\sx, 3);
+    }
+    \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (0, -4) {0};
+    \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (50, -4) {50 mm};
+    \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=primaryDark] at (100, -4) {100 mm};
+    \node[anchor=south, font=\sffamily\footnotesize\bfseries, text=primaryDark] at (50, 4) {100 mm TRUE SCALE VERIFICATION BAR};
+  \end{scope}
+\end{tikzpicture}
 
 \end{document}
 """
@@ -576,7 +866,7 @@ def build_a4_pnp_pdf(output_path: Path, force_cards: bool = False) -> Path:
 
 
 def build_a3_pnp_pdf(output_path: Path) -> Path:
-    """Merges all 3 chassis mats and 5 automata sheets into A3 PnP PDF."""
+    """Merges chassis mats, automata sheets, and A3 mat-scale circular weapon templates into the A3/Half-A2 PnP PDF."""
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
 
     # Ensure chassis sheets exist
@@ -596,13 +886,31 @@ def build_a3_pnp_pdf(output_path: Path) -> Path:
     if not automata_pdf.is_file():
         sys.exit(f"Error: Automata sheets not found at {automata_pdf}")
 
-    print(f"Merging 3 chassis mats and 5 automata sheets into {output_path.name}...")
+    # Compile A3 mat-scale circular weapon templates (Circle Ø280mm & Large Circle r=280mm quadrant)
+    mat_tpl_tex = BUILD_DIR / "pnp_mat_weapon_templates_a3.tex"
+    with open(mat_tpl_tex, "w", encoding="utf-8") as fh:
+        fh.write(MAT_WEAPON_TEMPLATES_A3_LATEX)
+
+    print("Compiling A3 mat-scale circular weapon clearance templates (Circle & Large Circle)...")
+    cmd = [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        f"-output-directory={BUILD_DIR}",
+        str(mat_tpl_tex),
+    ]
+    res = subprocess.run(cmd, cwd=REPO_ROOT, stdout=subprocess.DEVNULL)
+    mat_tpl_pdf = BUILD_DIR / "pnp_mat_weapon_templates_a3.pdf"
+    if res.returncode != 0 or not mat_tpl_pdf.is_file():
+        sys.exit("Error compiling pnp_mat_weapon_templates_a3.tex to PDF")
+
+    print(f"Merging 3 chassis mats, automata sheets, and 2 mat-scale circular weapon templates into {output_path.name}...")
     cmd = [
         "qpdf",
         "--empty",
         "--pages",
         *[str(f) for f in chassis_files],
         str(automata_pdf),
+        str(mat_tpl_pdf),
         "--",
         str(output_path),
     ]

@@ -26,17 +26,17 @@ def test_pnp_generation_and_page_sizes():
     assert a4_pdf.is_file(), "A4 PnP PDF not found"
     assert a3_pdf.is_file(), "A3 PnP PDF not found"
 
-    # Check A4 PDF: 15 pages, 841.89 x 595.276 pts
+    # Check A4 PDF: 16 pages (cards, action cards, arena templates/minis, mat-scale linear weapon templates), 841.89 x 595.276 pts
     a4_pages = get_pdf_page_count(a4_pdf)
-    assert a4_pages == 15
+    assert a4_pages == 16
     out_a4 = subprocess.check_output(["pdfinfo", "-f", "1", "-l", str(a4_pages), str(a4_pdf)], text=True)
     for line in out_a4.splitlines():
         if line.strip().startswith("Page") and "size:" in line:
             assert "841.89" in line and "595.276" in line, f"Unexpected page size: {line}"
 
-    # Check Mats/Automata PDF: 10 pages (3 chassis mats + 7 baseline automata), each A3 or Half-A2 (Wide)
+    # Check Mats/Automata PDF: 12 pages (3 chassis mats + 7 baseline automata + 2 A3 mat-scale circular weapon templates)
     a3_pages = get_pdf_page_count(a3_pdf)
-    assert a3_pages == 10
+    assert a3_pages == 12
     out_a3 = subprocess.check_output(["pdfinfo", "-f", "1", "-l", str(a3_pages), str(a3_pdf)], text=True)
     found_half_a2 = False
     found_a3 = False
