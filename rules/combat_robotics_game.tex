@@ -60,6 +60,39 @@
 % Canonical Chassis Template Macros
 \input{chassis_macros.tex}
 
+% Shared TikZ Flowchart Styles
+\tikzset{
+  fcbox/.style={
+    rectangle, rounded corners=2.5pt, draw=primaryDark, fill=boxBg,
+    line width=0.8pt, align=center, font=\fontsize{6.8}{8.2}\selectfont,
+    text=textDark, inner sep=4pt, minimum height=0.85cm
+  },
+  fcblue/.style={
+    fcbox, draw=accentBlue, fill=accentBlue!10
+  },
+  fcred/.style={
+    fcbox, draw=arenaRed, fill=arenaRed!10
+  },
+  fcamber/.style={
+    fcbox, draw=amberNote, fill=noteBg
+  },
+  fcheader/.style={
+    rectangle, rounded corners=2pt, fill=primaryDark, text=white,
+    font=\fontsize{7.5}{9}\selectfont\bfseries, inner sep=3.5pt
+  },
+  fcdecision/.style={
+    diamond, aspect=2.1, draw=amberNote!90!black, fill=noteBg,
+    line width=0.85pt, align=center, font=\fontsize{6.4}{7.5}\selectfont\bfseries,
+    text=primaryDark, inner sep=2pt
+  },
+  fcarrow/.style={
+    -{Stealth[length=2.1mm, width=1.6mm]}, line width=1.0pt, draw=primaryDark
+  },
+  fclabel/.style={
+    font=\fontsize{6}{7}\selectfont\bfseries, fill=white, inner sep=1.2pt
+  }
+}
+
 % Typography & Section formatting
 \setcounter{secnumdepth}{0}
 \titleformat{\section}
@@ -128,20 +161,18 @@
   bottom=6pt
 }
 
-\setlist{itemsep=2.5pt, parsep=0pt, topsep=2pt}
+\setlist{itemsep=2.2pt, parsep=0pt, topsep=2pt}
 
 \begin{document}
 
 % ==============================================================================
-% PAGE 1: OVERVIEW & CARD ANATOMY
+% OVERVIEW, CARD ANATOMY & RESOURCES
 % ==============================================================================
-
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{pictures/backs/TitleSpread.png}
 \end{figure}
-
 
 \begin{center}
   {\Huge\bfseries\color{primaryDark} Robot Battles}\\[0.3em]
@@ -163,16 +194,16 @@
 
 \textbf{Robot Battles} is a game about combat robotics. Build a robot within your budget and weight limit, then defeat your opponents in a tournament of destruction.
 
-\section{Card Anatomy}
+\section{Card Anatomy \& Resources}
 
-Cards represent the physical components, electronics, mechanical assemblies, and weapons installed onto your robot chassis.
+The cards that make up your robot are called \textbf{components}. They represent electronics, mechanical assemblies, armor, and weapons installed on your chassis.
 
 \begin{figure}[H]
   \centering
   \begin{subfigure}[b]{0.45\textwidth}
     \centering
     \renderCard{\input{../cardCreation/build/card/Brushless_Motor.tex}}
-    \caption{Component Card (motor)}
+    \caption{Component Card (Motor)}
     \label{fig:card_esc}
   \end{subfigure}
   \hfill
@@ -186,34 +217,26 @@ Cards represent the physical components, electronics, mechanical assemblies, and
   \label{fig:card_anatomy}
 \end{figure}
 
-The anatomy of each card consists of the following key attributes:
-
 \begin{description}[leftmargin=!, labelwidth=4.2cm, font=\bfseries\color{primaryDark}]
-  \item[Price (\textcolor{costgreen}{\textbf{\$X}}):] You cannot have more total price in your pool than your budget.
-  \item[Weight (\inlineIcon{\weighticonplain}):] Your robot's total weight must be within the weight budget.
-  \item[Requirements (\inlineChevron\inlineIcon{\resourceE}):] A component is only active if its requirements are supplied by connected components. (Power, spin, pressure are the resources that need supply.)
-  \item[Durability (\inlineIcon{\durabilityicon}):] How much damage a component takes to become damaged (destroyed at twice durability).
-  \item[Absorption (\inlineIcon{\absorptionicon}):] How much damage a component absorbs to reduce throw strength received during an attack (also absorbs feedback damage).
-  \item[Outputs (\inlineIcon{\resourceS}\inlineChevron):] What resources the component supplies. Also includes drive \inlineIcon{\resourceM}.
-  \item[Ability Text:] Any special rules or passive traits for the component.
+  \item[Price (\textcolor{costgreen}{\textbf{\$X}}):] Total price of cards in your pool cannot exceed your budget.
+  \item[Weight (\inlineIcon{\weighticonplain}):] Total weight of your robot cannot exceed the weight limit.
+  \item[Requirements (\inlineChevron\inlineIcon{\resourceE}):] A component is only active if connected components supply its requirements.
+  \item[Durability (\inlineIcon{\durabilityicon}):] Damage threshold to become damaged (destroyed at twice durability).
+  \item[Absorption (\inlineIcon{\absorptionicon}):] Reduces throw strength received during an attack and absorbs feedback damage.
+  \item[Outputs (\inlineIcon{\resourceS}\inlineChevron):] Resources supplied to connected components, including drive \inlineIcon{\resourceM}.
+  \item[Ability Text:] Keywords and special traits (see \textit{Keywords \& Ability Interactions}).
 \end{description}
 
-\vspace{2pt}
-\noindent\textbf{Weapon Cards:} Instead of an output chevron, weapon cards display a \textbf{Damage Bar} of 1 to 4 stages (each showing a damage number and weapon damage symbol \inlineIcon{\resourceW}) in their output zone, along with a template marker indicating which template the component uses and where it attacks (Figure~\ref{fig:card_weapon}). Active weapons start Turn~1 on Stage~1; at the start of each subsequent turn, move the damage marker up one stage on the bar until it is at max power (the final stage). When a weapon hits, it deals damage equal to the value of its current stage and its marker is moved back to Stage~1; the marker also moves back to Stage~1 on wall contact or if the weapon becomes inactive (and does not advance while inactive).
-
-\clearpage
-
-% ==============================================================================
-% PAGE 2: TERMINOLOGY & KEYWORDS
-% ==============================================================================
-
-\section{Terminology \& Keywords}
-
-The cards that make up the robots are called components.
+\subsection{Weapon Damage Bar}
+Instead of an output chevron, weapon cards show a \textbf{Damage Bar} of 1 to 4 stages (each with a damage number and \inlineIcon{\resourceW}) plus a \textbf{template marker} showing where the weapon strikes (Figure~\ref{fig:card_weapon}):
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Start of Battle:} Active weapons start Turn~1 on Stage~1.
+  \item \textbf{Powering Up:} At the start of each turn (Turn~2 onwards), move each active weapon's marker up one stage (up to max power). Inactive weapons do not advance.
+  \item \textbf{Resets to Stage~1:} Move the marker back to Stage~1 after hitting an opponent, touching an arena wall, or becoming inactive.
+\end{itemize}
 
 \subsection{Resource Types}
-
-Components produce and require various resource types. The primary resources used in the game are:
+A component that supplies a resource is called an \emph{X component} (e.g., a component supplying drive is a \emph{drive component}).
 
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
@@ -221,38 +244,11 @@ Components produce and require various resource types. The primary resources use
   \toprule
   \textbf{Icon} & \textbf{Name} & \textbf{Description} \\
   \midrule
-  \inlineIcon{\resourceE} & \textbf{Energy}   & Electrical power generated by batteries, used to power motors and servos. \\
-  \inlineIcon{\resourceS} & \textbf{Spin}     & Rotation produced by motors and consumed by weapons and wheels. \\
-  \inlineIcon{\resourceP} & \textbf{Pressure} & Pneumatic power for weapons. \\
-  \inlineIcon{\resourceM} & \textbf{Drive} \inlineIcon{\resourceM}    & Motive power of the vehicle. This defines how fast your robot can move. \\
-  \inlineIcon{\resourceW} & \textbf{Weapon Damage} \inlineIcon{\resourceW}   & The strength of the weapon impact. \\
-  \bottomrule
-\end{tabularx}
-\end{center}
-
-A component that supplies a resource is called an X component. For example a component that supplies drive is called 
-a drive component.
-
-\subsection{Keywords}
-
-Components may have keywords that define specific mechanical rules and interactions:
-
-\begin{center}
-\renewcommand{\arraystretch}{1.10}
-\begin{tabularx}{\textwidth}{p{3.8cm} X}
-  \toprule
-  \textbf{Keyword} & \textbf{Summary} \\
-  \midrule
-  \keywordbadge{kw_fragile}{Fragile} & If this component takes weapon damage \inlineIcon{\resourceW} it is destroyed as if it had a durability of 1 \\
-  \keywordbadge{kw_forks}{Forks} & If the opposing robot is in line with the forks during contact, they become raised for this contact; forks always raise wedges (does not work while inverted)  \\
-  \keywordbadge{kw_wedge}{Wedge} & If this component makes contact, the opponent becomes raised for this contact and base throw strength against this component is reduced to 0 (does not work while inverted) \\
-  \keywordbadge{kw_invertible}{Invertible} & Component functions normally while inverted. \\
-  \keywordbadge{kw_self_right}{Self-right} & Inverts upright at turn end without contact if active. \\
-  \keywordbadge{kw_reset}{Reset} & This weapon is inactive the turn after it is used. (this does not cause the robot to be considered knocked out if it is also a self righter) \\
-  \keywordbadge{kw_overhead}{Overhead} & This weapon hits a random component along the contact line instead of the outermost. Does not cause a throw. \\
-  \keywordbadge{kw_trigger}{Trigger} & If an opposing weapon makes contact, this weapon only attacks if the contact has not been removed by a throw. Its template does not count for weapon-on-weapon contact assignment (assumed kept out of the way when not triggered). \\
-  \keywordbadge{kw_throws}{Throws X} & Unless raised, add X to this attack's throw strength (if shown as \textbf{X}, use the weapon's current damage bar stage). \\
-  \keywordbadge{kw_side}{Side} & This component is considered to extend across the full side it is on. \\
+  \inlineIcon{\resourceE} & \textbf{Energy}   & Electrical power from batteries, used by motors and servos. \\
+  \inlineIcon{\resourceS} & \textbf{Spin}     & Rotation from motors, used by weapons and wheels. \\
+  \inlineIcon{\resourceP} & \textbf{Pressure} & Pneumatic/actuator power for weapons and lifters. \\
+  \inlineIcon{\resourceM} & \textbf{Drive} \inlineIcon{\resourceM}    & Motive power of the robot; sets how fast each side can move. \\
+  \inlineIcon{\resourceW} & \textbf{Weapon Damage} \inlineIcon{\resourceW}   & Strength of a weapon impact. \\
   \bottomrule
 \end{tabularx}
 \end{center}
@@ -260,19 +256,38 @@ Components may have keywords that define specific mechanical rules and interacti
 \clearpage
 
 % ==============================================================================
-% PAGE 3: ROBOT CONSTRUCTION & THE ARENA
+% ROBOT CONSTRUCTION & THE ARENA
 % ==============================================================================
 
 \section{Robot Construction}
 
-Each player first had to build their robot. The total weight of the robot must be
-within the weight limit (40) and the total cost of components in the robot and the supply
-must be within the budget (\$50).
+Before battling, build your robot onto a \textbf{chassis mat} within the \textbf{weight limit (40)} and \textbf{budget (\$50)} (covering both the robot and any spare supply).
 
-The robot's construction will determine how fast it can move, what damage it can deal and
-what damage it can take and still work. 
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 2.25);
+    \node[fcheader, anchor=north west] at (0.15, 2.12) {Robot Build Sequence};
 
-Each robot is built onto a chassis. A chassis is a large mat that shows the robot's shape and has a weight, cost, and flip strength. It may have an ability. All cards on the robot must be on the chassis.
+    \node[fcblue, text width=3.1cm] (b1) at (2.00, 0.92) {\textbf{1. Choose Chassis}\\Sets mat shape, weight, cost, \& flip strength};
+    \node[fcbox, text width=3.4cm]  (b2) at (6.05, 0.92) {\textbf{2. Place \& Connect Cards}\\All inside mat; touching cards connect; $\le$40 wt, $\le$\$50};
+    \node[fcbox, text width=3.4cm]  (b3) at (10.20, 0.92) {\textbf{3. Place Weapon Templates}\\Centered on weapon card; no overlap / clearance blocks};
+    \node[fcamber, text width=3.0cm](b4) at (14.25, 0.92) {\textbf{4. Verify Active Drive}\\Every submitted robot must have active drive};
+
+    \draw[fcarrow] (b1.east) -- (b2.west);
+    \draw[fcarrow] (b2.east) -- (b3.west);
+    \draw[fcarrow] (b3.east) -- (b4.west);
+  \end{tikzpicture}%
+  }
+\end{figure}
+
+\begin{itemize}[leftmargin=*, topsep=2pt]
+  \item \textbf{Chassis Bounds:} All component cards must lie completely within the chassis outline. The chassis determines the arena token used in play.
+  \item \textbf{Connections:} Touching cards are connected. Cards may overlap, provided every card remains clearly visible.
+  \item \textbf{Weapon Templates:} Centered on the weapon card's location. Weapon templates may not overlap each other and may not pass through the center of an \textit{Invertible} drive card or a \textit{Self-right} card.
+  \item \textbf{Clusterbots:} You may submit up to two robots sharing the same total weight limit. Each robot must have active drive \inlineIcon{\resourceM}. A clusterbot team is knocked out only when both robots are knocked out.
+\end{itemize}
 
 \begin{figure}[H]
   \centering
@@ -280,19 +295,14 @@ Each robot is built onto a chassis. A chassis is a large mat that shows the robo
     \centering
     \adjustbox{max width=\linewidth}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
-      % Background frame
       \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (7.8, 5.2);
       \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 5.02) {Chassis Templates (Centered on Tile Middle)};
 
-      % Column Titles
       \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=primaryDark] at (1.35, 4.30) {Square};
       \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=primaryDark] at (3.70, 4.30) {Triangle};
       \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=primaryDark] at (6.325, 4.30) {Wide};
 
-      % Row 1: Player 1 (Blue)
       \node[fill=accentBlue, text=white, font=\fontsize{5}{6}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt, rotate=90] at (0.28, 3.10) {Team A};
-
-      % Grids and Templates Row 1 (step 0.45cm, all centered on tile middles)
       \setGrid{0.45}{2.20}{0.45}
       \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{4}{4}
       \gridSquare[blue]{1.5}{1.5}{0}
@@ -305,10 +315,7 @@ Each robot is built onto a chassis. A chassis is a large mat that shows the robo
       \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{5}{3}
       \gridWide[blue]{2.5}{1.5}{0}
 
-      % Row 2: Player 2 (Red)
       \node[fill=arenaRed, text=white, font=\fontsize{5}{6}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt, rotate=90] at (0.28, 1.25) {Team B};
-
-      % Grids and Templates Row 2 (step 0.45cm, all centered on tile middles)
       \setGrid{0.45}{0.35}{0.45}
       \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{4}{4}
       \gridSquare[red]{1.5}{1.5}{0}
@@ -321,7 +328,6 @@ Each robot is built onto a chassis. A chassis is a large mat that shows the robo
       \gridDraw[draw=boxBorder!50, line width=0.3pt]{0}{0}{5}{3}
       \gridWide[red]{2.5}{1.5}{0}
 
-      % Sub-captions at bottom
       \node[font=\fontsize{5}{6}\selectfont, text=textDark] at (1.35, 0.15) {Center Pin on Tile};
       \node[font=\fontsize{5}{6}\selectfont, text=textDark] at (3.70, 0.15) {Center Pin on Tile};
       \node[font=\fontsize{5}{6}\selectfont, text=textDark] at (6.325, 0.15) {Center Pin on Tile};
@@ -341,55 +347,42 @@ Each robot is built onto a chassis. A chassis is a large mat that shows the robo
   \label{fig:construction_templates}
 \end{figure}
 
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X}
+  \toprule
+  \textbf{Weapon Template} & \textbf{Dimensions (1 grid tile = 1 board unit, centered on weapon card)} \\
+  \midrule
+  \textbf{Circle / Large Circle} & Radius 1 board unit (Circle) or radius 2 board units (Large Circle). \\
+  \textbf{Line / Prongs} & Length 1, nominal width 0.2 (Prongs: two lines spaced 1 board unit apart). \\
+  \textbf{Bar} & Width 2 board units, nominal depth 0.2 board units. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
 
-The chassis determines the model used for play, and all components must be within the bounds of the chassis.
-
-A card is considered connected to any other card it is touching. Cards may overlap, but each card must be clearly visible.
-
-Weapon templates are placed on the model centered on the location of the card. Weapon templates may not overlap each other,
-and they must not pass through a card center that corresponds to an invertible drive component or another component with self-right.
-Each weapon template has an explicit size measured in arena board units (1 grid tile = 1 board unit), centered on the weapon card's center:
-\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]
-  \item \textbf{Circle:} radius 1 board unit.
-  \item \textbf{Large Circle:} radius 2 board units.
-  \item \textbf{Line:} length 1 board unit, width 0.2 board units (nominal).
-  \item \textbf{Prongs:} two lines (length 1, nominal width 0.2) spaced 1 board unit apart.
-  \item \textbf{Bar:} width 2 board units (nominal depth 0.2 board units).
+\subsection{Resource Supply \& Split Supply}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+  \item A component is \textbf{active} only if its requirements are supplied by connected active components.
+  \item Components can supply and be supplied by multiple connected cards, up to their total output.
+  \item If total supply is insufficient for all connected components, choose which components receive supply during the \textbf{Planning} step each turn.
 \end{itemize}
-
-You may submit up to two robots (e.g., clusterbots); the total weight across all robots must be within the weight limit.
-A clusterbot team is knocked out only when both robots are knocked out.
-Each robot must have active drive \inlineIcon{\resourceM} (that is, active components that supply drive \inlineIcon{\resourceM}) to be submitted.
-
-
-\subsection{Resource Supply and Split Supply}
-
-A component is only active if its requirements are supplied by connected components.
-Components can supply and be supplied by multiple components, but the total amount a component can supply is it's output.
-
-A component only supplies downstream components if it is active, and it is only active if it has it's requirements supplied.
-
-When there is not enough supply for all connected components, the player chooses which components get supplied during the planning phase each turn.
-
-
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.8\textwidth]{images/automata_vyper_layout.png}
-  \caption{Example Robot layout from the Automata}
+  \includegraphics[width=0.78\textwidth]{images/automata_vyper_layout.png}
+  \caption{Example Robot Layout from the Automata}
   \label{fig:supply_example}
 \end{figure}
 
-
 \section{The Arena}
 
-Combat takes place inside an enclosed arena with pits at each corner.
+Combat takes place inside an enclosed arena with hazard walls at each corner. Both players begin by placing their robot marker (chassis plus weapon) in their starting zone.
 
 \begin{figure}[H]
   \centering
   \begin{minipage}[c]{0.44\textwidth}
     \centering
-    \includegraphics[height=5.8cm]{images/arena_layout.png}
+    \includegraphics[height=5.6cm]{images/arena_layout.png}
     \caption{The Arena Layout}
     \label{fig:arena}
   \end{minipage}
@@ -399,57 +392,69 @@ Combat takes place inside an enclosed arena with pits at each corner.
     \begin{itemize}[leftmargin=*]
       \item \textbf{\color{arenaRed}Red Zone:} Starting area where robots deploy.
       \item \textbf{Black Lines:} Arena perimeter walls.
-      \item \textbf{Hazard Walls (Yellow Hatched):} If a robot is pushed or thrown into a hazard wall, it is knocked out.
+      \item \textbf{Hazard Walls (Yellow Hatched):} Any robot pushed or thrown into a hazard wall is immediately knocked out.
     \end{itemize}
-    \vspace{0.8em}
-    \textbf{Robot Markers:}\\
-    Each battle starts with both players placing their robot marker (chassis plus weapon) to indicate the position and facing of their robot in the starting zone of the arena.
   \end{minipage}
 \end{figure}
 
 \clearpage
 
 % ==============================================================================
-% PAGE 4: BATTLE SEQUENCE & MOVEMENT
+% BATTLE RULES: WIN CONDITIONS, PLANNING & MOVEMENT
 % ==============================================================================
 
 \section{Battle Rules}
 
 \subsection{Match Length \& Win Conditions}
-
-The battle is played for \textbf{20 rounds} or until a robot is knocked out. A robot is knocked out if it has no active drive \inlineIcon{\resourceM} and no way to uninvert itself to regain drive \inlineIcon{\resourceM} (a self-righting weapon temporarily inactive due to \textit{Reset} does not cause the robot to be considered knocked out). A robot pushed or thrown into a marked Hazard Wall is also immediately knocked out.
-
-If neither robot is knocked out by the end of round 20, the winner is decided by a \textbf{Judge's Decision}. The judge's decision damage count is the number of cards destroyed followed by the number of cards damaged (the robot with fewer cards destroyed wins; if tied, the robot with fewer cards damaged wins; if still tied, the match is a draw).
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Knockout (KO):} A robot is knocked out if it has no active drive \inlineIcon{\resourceM} and no way to uninvert itself to regain drive, or if it is pushed or thrown into a marked \textbf{Hazard Wall}.
+  \item \textbf{Judge's Decision (End of Round 20):} If neither robot is knocked out after 20 rounds, the robot with \textbf{fewer destroyed cards} wins. Ties are broken by \textbf{fewer damaged cards}; if still tied, the match is a draw.
+\end{itemize}
 
 \subsection{Round Structure}
 
-Each round follows a sequence of 3 steps:
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 4.35);
+    \node[fcheader, anchor=north west] at (0.15, 4.20) {Round Sequence \& Movement Resolution Loop};
 
-\noindent
-{\small\begin{tabularx}{\textwidth}{l p{12.5cm}}
-  \toprule
-  \textbf{Step} & \textbf{Summary} \\
-  \midrule
-  \textbf{1. Planning} & At the start of each turn (from Turn~2 onwards), move each active weapon's damage marker up one stage on its damage bar (up to max power). Players secretly choose 2 movement Action Cards in an order of their choice and allocate power to components. \\
-  \textbf{2. Movement} & Choices are revealed; Action Cards are resolved alternating between robots, one tile step or rotation at a time, starting with higher total active drive (tie-break: youngest player). \\
-  \textbf{3. Collision} & Collisions occur if templates overlap after a movement step. If a weapon template overlaps an opposing robot, active contact occurs at that point and the rest of that action does not occur; otherwise it is an inert collision. \\
-  \bottomrule
-\end{tabularx}}
+    % Top row: 3 main phases
+    \node[fcblue, text width=3.5cm] (p0) at (2.20, 3.05) {\textbf{1. Start of Turn (T2+)}\\Advance active weapon Damage Bars +1 stage};
+    \node[fcbox, text width=3.9cm]  (p1) at (6.80, 3.05) {\textbf{2. Secret Planning}\\Pick 2 Action Cards within L/R drive; allocate power};
+    \node[fcblue, text width=4.3cm] (p2) at (12.10, 3.05) {\textbf{3. Alternating Execution}\\Higher total drive goes first (tie: youngest):\\A1 $\rightarrow$ B1 $\rightarrow$ A2 $\rightarrow$ B2};
 
+    \draw[fcarrow] (p0.east) -- (p1.west);
+    \draw[fcarrow] (p1.east) -- (p2.west);
+
+    % Bottom row: per-step check loop
+    \node[fcbox, text width=3.3cm]      (s1) at (2.20, 1.00) {\textbf{Move 1 Step}\\1 tile move or rotation};
+    \node[fcamber, text width=3.4cm]    (s2) at (6.45, 1.00) {\textbf{Wall Check}\\Past wall? Push inside arena.\\Weapon wall hit $\rightarrow$ Stage~1};
+    \node[fcdecision, inner sep=1.5pt]  (s3) at (10.55, 1.00) {Templates\\Overlap?};
+    \node[fcred, text width=3.0cm]      (s4) at (14.40, 1.48) {\textbf{Weapon Overlap}\\Active Contact (stop card)};
+    \node[fcblue, text width=3.0cm]     (s5) at (14.40, 0.52) {\textbf{Chassis Only}\\Inert Contact (push)};
+
+    % Connect Alternating Execution down to per-step check
+    \draw[fcarrow] (p2.south) -- ++(0,-0.25) -| (s1.north);
+    \draw[fcarrow] (s1.east) -- (s2.west);
+    \draw[fcarrow] (s2.east) -- (s3.west);
+    \draw[fcarrow] (s3.north east) -- ++(0.25,0.22) -- (s4.west);
+    \draw[fcarrow] (s3.south east) -- ++(0.25,-0.22) -- (s5.west);
+  \end{tikzpicture}%
+  }
+  \caption{Round Sequence and Per-Step Movement \& Collision Flowchart}
+  \label{fig:flowchart_round}
+\end{figure}
 
 \subsection{Planning}
-In the planning step, each player chooses how their robot is going to move this round using \textbf{Action Cards}.
-
-Each player secretly selects \textbf{2 action cards} from their action card pool and places them facedown in an order of their choosing (Card~1 and Card~2).
-
-Each action card displays a movement diagram in the center, a descriptor in the top-left, a compact start/end reminder grid in the top-right, its \textbf{left drive cost} in the bottom-left, and its \textbf{right drive cost} in the bottom-right.
-The sum drive cost across the 2 selected action cards must be less than or equal to the robot's remaining active drive \inlineIcon{\resourceM} on each respective side:
+Each player secretly chooses \textbf{2 Action Cards} from their 18-card pool and places them facedown in order (Card~1 and Card~2). The combined costs across both cards must stay within each side's active drive \inlineIcon{\resourceM}:
 \begin{center}
   {\small\bfseries
   $\sum \text{Left Drive Costs} \le \text{Active Left Drive } \inlineIcon{\resourceM} \quad\text{and}\quad
    \sum \text{Right Drive Costs} \le \text{Active Right Drive } \inlineIcon{\resourceM}$}
 \end{center}
-\noindent(Active drive \inlineIcon{\resourceM} is the sum output by supplied, undamaged drive components on that side of the robot. If one side loses all active drive, the robot can still crab-walk using turn cards that cost 0 on that side, or choose \texttt{Wait}.)
+\noindent Active drive is the sum output of supplied, undamaged drive components on that side. If one side drops to 0 active drive, the robot can still crab-walk using turn cards that cost 0 on that side, or choose \texttt{Wait}.
 
 \begin{figure}[H]
   \centering
@@ -458,12 +463,10 @@ The sum drive cost across the 2 selected action cards must be less than or equal
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 5.15);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 5.00) {Action Card Anatomy \& Secret 2-Card Planning};
 
-    % Left side: Card Anatomy
     \node[anchor=north west, inner sep=0pt] at (0.45, 4.15) {%
       \includegraphics[height=3.55cm]{../CardImages/Action_2_F.png}%
     };
 
-    % Annotations for Card Anatomy
     \draw[draw=primaryDark, line width=0.7pt, -{Stealth[length=1.8mm]}] (3.4, 4.30) -| (1.02, 4.02);
     \node[anchor=west, font=\scriptsize, align=left] at (3.5, 4.30) {\textbf{Descriptor Code}: Quick reference identifier};
 
@@ -476,10 +479,8 @@ The sum drive cost across the 2 selected action cards must be less than or equal
     \draw[draw=primaryDark, line width=0.7pt, -{Stealth[length=1.8mm]}] (3.4, 1.05) -- (2.4, 1.05);
     \node[anchor=west, font=\scriptsize, text width=4.8cm, align=left] at (3.5, 1.05) {\textbf{Drive Costs}: Left \& Right requirements\\(sum must be $\le$ active drive)};
 
-    % Divider
     \draw[draw=boxBorder!60, dashed, line width=0.6pt] (8.7, 0.3) -- (8.7, 4.5);
 
-    % Right side: 2-Card Planning Layout
     \node[anchor=north west, font=\scriptsize\bfseries, text=primaryDark] at (9.6, 4.45) {Example 2-Card Secret Plan:};
 
     \node[anchor=north west, inner sep=0pt] at (9.8, 4.10) {%
@@ -494,8 +495,7 @@ The sum drive cost across the 2 selected action cards must be less than or equal
     \node[font=\fontsize{6}{7}\selectfont\bfseries, text=textDark] at (13.72, 1.00) {Card 2 (\texttt{1F})};
     \node[font=\fontsize{5.5}{6.5}\selectfont, text=textDark!80] at (13.72, 0.72) {Cost: L:1, R:1};
 
-    \node[anchor=south, font=\fontsize{6}{7}\selectfont\bfseries, text=primaryDark] at (12.25, 0.20) {Total Cost: Left = 2, Right = 1 (Curved Flank)};
-
+    \node[anchor=south, font=\fontsize{6}{7}\selectfont\bfseries, text=primaryDark] at (12.25, 0.20) {Total Cost: Left = 2, Right = 1};
   \end{tikzpicture}%
   }
   \caption{Action Card Anatomy and Secret 2-Card Planning Layout}
@@ -506,28 +506,22 @@ The sum drive cost across the 2 selected action cards must be less than or equal
 
 \subsection{Movement}
 
-Battle maneuvering is resolved on a square grid. Each chassis moves with its \textbf{center on the middle of a tile} and rotates around that center point in \textbf{45-degree increments} ($0^\circ$, $45^\circ$, $90^\circ$, $135^\circ$, $180^\circ$, $225^\circ$, $270^\circ$, $315^\circ$). All movement is measured from that center tile---there are no discrete tile-occupancy envelopes to track; instead, collisions are determined directly by whether the chassis or weapon templates overlap after a movement step.
-
-\subsubsection{Chassis Centering \& Rotation}
-Regardless of chassis shape (Square, Triangle, or Wide), place the chassis center dot on the middle of a grid tile and rotate around that point (Figure~\ref{fig:diagram_chassis_center_rotation}):
+Every chassis moves with its \textbf{center on the middle of a grid tile} and rotates around that center point in \textbf{45-degree increments} ($0^\circ, 45^\circ, \dots, 315^\circ$). All motion is measured from that tile (Figure~\ref{fig:diagram_chassis_center_rotation}):
 \begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
-  \item \textbf{Straight Moves (\texttt{1F}--\texttt{3 F}, \texttt{1 B}--\texttt{3 B}):} Move the robot's center 1, 2, or 3 tiles forward or backward along its current facing (orthogonal or diagonal), one tile at a time.
-  \item \textbf{Center Pivots (\texttt{90 PR}, \texttt{90 PL}, \texttt{180 P}):} Remain in place on the current tile and rotate around the center ($90^\circ$ CW, $90^\circ$ CCW, or $180^\circ$).
-  \item \textbf{45$^\circ$ Turns (\texttt{45 R}, \texttt{45 L}, \texttt{-45 L}, \texttt{-45 R}):} Move \textbf{1 tile step forwards} (or \textbf{1 tile step backwards} for negative turns) along the current facing, then rotate \textbf{45$^\circ$} in the turn direction.
-  \item \textbf{90$^\circ$ Turns (\texttt{90 R}, \texttt{90 L}, \texttt{-90 L}, \texttt{-90 R}):} Move \textbf{1 tile along the 45$^\circ$ bisector} between the starting and ending facings (a diagonal tile move when starting orthogonally, or an orthogonal tile move when starting at $45^\circ$; negative turns move 1 tile along the corresponding backwards bisector toward the pinned side), then rotate \textbf{90$^\circ$}. For example, facing North and playing \texttt{90 R} moves 1 tile NE then faces East; facing NE and playing \texttt{90 R} moves 1 tile East then faces SE; facing North and playing \texttt{-90 L} moves 1 tile SE then faces West.
+  \item \textbf{Straight Moves (\texttt{1F}--\texttt{3 F}, \texttt{1 B}--\texttt{3 B}):} Move 1--3 tiles forward or backward along current facing, one tile at a time.
+  \item \textbf{Center Pivots (\texttt{90 PR}, \texttt{90 PL}, \texttt{180 P}):} Rotate in place around the current tile center.
+  \item \textbf{45$^\circ$ Turns (\texttt{45 R/L}, \texttt{-45 L/R}):} Move \textbf{1 tile forward} (or \textbf{backward} for negative turns), then turn \textbf{45$^\circ$}.
+  \item \textbf{90$^\circ$ Turns (\texttt{90 R/L}, \texttt{-90 L/R}):} Move \textbf{1 tile along the 45$^\circ$ bisector} of the turn (diagonal from orthogonal facing; orthogonal from $45^\circ$ facing; backwards toward the pinned side for negative turns), then turn \textbf{90$^\circ$}.
 \end{itemize}
-Each Movement Action Card displays a small top-right grid showing the start tile, end tile, and facing arrows (from an orthogonal North-facing start) as a quick reminder.
 
 \begin{figure}[H]
   \centering
   \adjustbox{max width=\linewidth}{%
   \begin{tikzpicture}[x=1cm, y=1cm]
-    % Outer Frame (16.2cm wide x 6.4cm high)
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 6.4);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 6.25) {Chassis Centering \& Rotation About Tile Middle};
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 6.2);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 6.05) {Chassis Centering \& Rotation About Tile Middle};
 
-    % Key / Legend
-    \node[draw=boxBorder, fill=noteBg, font=\fontsize{6.2}{7.2}\selectfont, align=left, rounded corners=2pt, inner sep=2.5pt, anchor=north east] at (16.05, 6.25) {%
+    \node[draw=boxBorder, fill=noteBg, font=\fontsize{6.2}{7.2}\selectfont, align=left, rounded corners=2pt, inner sep=2.5pt, anchor=north east] at (16.05, 6.05) {%
       \textbf{Key:}\;
       \raisebox{-0.5pt}{\tikz{\fill[primaryDark] (0,0) circle (2.0pt);}}~Tile Center \;\;
       {\color{gray!70}\textbf{---}} $0^\circ$ Start \;\;
@@ -535,225 +529,48 @@ Each Movement Action Card displays a small top-right grid showing the start tile
       \raisebox{-0.5pt}{\tikz{\draw[-{Triangle[width=1.5mm,length=1.8mm]}, line width=1.0pt, draw=green!60!black] (0,0) -- (0,0.22);}}~Heading
     };
 
-    % Column Headers
-    \node[font=\footnotesize\bfseries, text=primaryDark] at (2.80, 5.35) {1. Square Chassis};
-    \node[font=\footnotesize\bfseries, text=primaryDark] at (8.10, 5.35) {2. Triangle Chassis};
-    \node[font=\footnotesize\bfseries, text=primaryDark] at (13.40, 5.35) {3. Wide Chassis};
+    \node[font=\footnotesize\bfseries, text=primaryDark] at (2.80, 5.20) {1. Square Chassis};
+    \node[font=\footnotesize\bfseries, text=primaryDark] at (8.10, 5.20) {2. Triangle Chassis};
+    \node[font=\footnotesize\bfseries, text=primaryDark] at (13.40, 5.20) {3. Wide Chassis};
 
-    % 1. Square Chassis centered at (2.5, 2.5) on 5x5 grid
-    \setGrid{1.05}{1.00}{0.70}
+    \setGrid{1.05}{0.95}{0.68}
     \gridDraw{0}{0}{5}{5}
     \fill[accentBlue!12] \gridPt{2}{2} rectangle \gridPt{3}{3};
     \gridSquare[ghost]{2.5}{2.5}{0}
     \gridSquare[blue]{2.5}{2.5}{45}
     \draw[-{Stealth[length=1.8mm]}, line width=1.2pt, draw=amberNote!90!black] \gridPt{1.8}{3.3} arc (130:50:1.0);
-    \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=textDark] at (2.80, 0.55) {Center stays on middle of tile};
+    \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=textDark] at (2.80, 0.50) {Center stays on middle of tile};
 
-    % 2. Triangle Chassis centered at (2.5, 2.5) on 5x5 grid
-    \setGrid{6.35}{1.00}{0.70}
+    \setGrid{6.35}{0.95}{0.68}
     \gridDraw{0}{0}{5}{5}
     \fill[accentBlue!12] \gridPt{2}{2} rectangle \gridPt{3}{3};
     \gridTriangle[ghost]{2.5}{2.5}{0}
     \gridTriangle[blue]{2.5}{2.5}{45}
     \draw[-{Stealth[length=1.8mm]}, line width=1.2pt, draw=amberNote!90!black] \gridPt{1.8}{3.5} arc (130:55:1.1);
-    \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=textDark] at (8.10, 0.55) {Rotates around center pin in $45^\circ$ steps};
+    \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=textDark] at (8.10, 0.50) {Rotates around center pin in $45^\circ$ steps};
 
-    % 3. Wide Chassis centered at (3.5, 2.5) on 7x5 grid
-    \setGrid{11.30}{1.25}{0.60}
+    \setGrid{11.30}{1.20}{0.58}
     \gridDraw{0}{0}{7}{5}
     \fill[accentBlue!12] \gridPt{3}{2} rectangle \gridPt{4}{3};
     \gridWide[ghost]{3.5}{2.5}{0}
     \gridWide[blue]{3.5}{2.5}{45}
     \draw[-{Stealth[length=1.8mm]}, line width=1.2pt, draw=amberNote!90!black] \gridPt{2.5}{3.4} arc (135:60:1.3);
-    \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=textDark] at (13.40, 0.55) {Collisions checked by template overlap};
-
+    \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=textDark] at (13.40, 0.50) {Collisions checked by template overlap};
   \end{tikzpicture}%
   }
   \caption{All Chassis Move with Their Center on the Middle of a Tile and Rotate Around That Point}
   \label{fig:diagram_chassis_center_rotation}
 \end{figure}
 
-\subsubsection{Alternating Action Card Resolution}
-During the Planning phase, both players secretly choose 2 Action Cards and arrange them facedown in their chosen execution order: Card~1 and Card~2. Choices are revealed.
-
-To eliminate movement ambiguity, the chosen Action Cards are resolved \textbf{alternating between the robots}, starting with the robot with the higher total active drive (ties broken by the youngest player):
-\begin{enumerate}[label=\arabic*., leftmargin=*, noitemsep, topsep=2pt]
-  \item \textbf{First Robot Card 1:} The robot with higher active drive executes its first Action Card.
-  \item \textbf{Second Robot Card 1:} The second robot executes its first Action Card.
-  \item \textbf{First Robot Card 2:} The first robot executes its second Action Card.
-  \item \textbf{Second Robot Card 2:} The second robot executes its second Action Card.
-\end{enumerate}
-
-\noindent
-\textbf{Movement \& Collisions During Resolution:}\\
-Movement is done one step at a time (each tile move or rotation), checking for template overlap after each step. When a robot's template would extend past a wall (for example, due to moving or rotating), it is pushed back into the arena tile-by-tile until completely inside. Collisions happen if the templates overlap after a movement step:
-\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
-  \item If a \textbf{weapon template} overlaps an opposing robot, \textbf{Active Contact} occurs at that point and the rest of the movement for that action card does not occur. Weapon damage, feedback, and throws are resolved from there.
-  \item If \textbf{chassis templates} overlap without weapon template overlap, it is an \textbf{Inert Collision}: the passive (stationary) robot is pushed in the direction the active (moving) robot is moving for the remaining steps of that action card. \textbf{Robots are not rotated by pushing, only deflected} (their facing remains unchanged).
-  \item \textbf{Moving Out of Contact:} Robots cannot end contact overlapping each other. After contact resolution (if no throw separates them), the \textbf{passive robot} is moved back out of contact until templates no longer overlap---unless the \textbf{active robot} is raised, or moving the passive robot back would cause it to collide with a wall, in which case the \textbf{active robot} is moved back out of contact instead.
-\end{itemize}
-
-\vspace{0.3em}
-\noindent
-\textbf{Raised Robots:}\\
-A robot is only raised for the action it makes contact. While the active robot is raised, whenever it would push or move the passive robot back from contact, the active robot is moved back from the contact instead.
-
-\vspace{0.3em}
-\noindent
-\textbf{Thrown Robots:}\\
-If a collision results in a robot being thrown, the thrown robot is displaced away from the contact point as per the throw rules, and \textbf{its remaining action cards for the round do not happen}.
-
-\clearpage
-
-\subsubsection{The Action Cards}
-Each Action Card represents a discrete maneuver on the arena grid:
-
 \begin{figure}[H]
   \centering
   \adjustbox{max width=\linewidth}{%
   \begin{tikzpicture}[x=1cm, y=1cm]
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 16.0);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 15.85) {Movement Action Cards: Complete 18-Card Pool};
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 3.65);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 3.50) {Tile-Center Movement Steps on the Arena Grid};
 
-    % SECTION A: LINEAR MANEUVERS & PIVOTS
-    \node[font=\scriptsize\bfseries, text=accentBlue, anchor=west] at (0.35, 15.05) {A. Stationary, Linear Movement \& Center Pivots};
-
-    % Row 1: Wait, 1F, 2 F, 3 F, 180 P (y = 11.45 to 14.65)
-    \node[anchor=south west, inner sep=0pt] at (1.65, 11.45) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_Wait.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (4.36, 11.45) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_1F.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (7.07, 11.45) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_2_F.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (9.78, 11.45) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_3_F.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (12.49, 11.45) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_180_P.png}%
-    };
-
-    % Row 2: 90 PL, 1 B, 2 B, 3 B, 90 PR (y = 7.75 to 10.95)
-    \node[anchor=south west, inner sep=0pt] at (1.65, 7.75) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_90_PL.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (4.36, 7.75) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_1_B.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (7.07, 7.75) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_2_B.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (9.78, 7.75) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_3_B.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (12.49, 7.75) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_90_PR.png}%
-    };
-
-    % Divider
-    \draw[draw=boxBorder!60, dashed, line width=0.6pt] (0.35, 7.40) -- (15.85, 7.40);
-
-    % SECTION B: FORWARD & REVERSING TURNS
-    \node[font=\scriptsize\bfseries, text=arenaRed, anchor=west] at (0.35, 7.05) {B. Forward Turns \& Reversing Turns (45$^\circ$ and 90$^\circ$)};
-
-    % Row 3: Forward Turns (y = 3.60 to 6.80)
-    \node[anchor=south west, inner sep=0pt] at (2.18, 3.60) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_45_L.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (5.44, 3.60) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_90_L.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (8.70, 3.60) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_45_R.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (11.96, 3.60) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_90_R.png}%
-    };
-
-    % Row 4: Reversing Turns (y = 0.15 to 3.35)
-    \node[anchor=south west, inner sep=0pt] at (2.18, 0.15) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_-45_L.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (5.44, 0.15) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_-90_L.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (8.70, 0.15) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_-45_R.png}%
-    };
-    \node[anchor=south west, inner sep=0pt] at (11.96, 0.15) {%
-      \includegraphics[height=3.2cm]{../CardImages/Action_-90_R.png}%
-    };
-
-  \end{tikzpicture}%
-  }
-  \caption{Movement Action Cards: Complete Pool (18 Cards)}
-  \label{fig:action_cards_pool}
-\end{figure}
-
-\clearpage
-
-\noindent
-\begin{center}
-{\small
-\begin{tabularx}{\textwidth}{l X c c}
-  \toprule
-  \textbf{Card Code} & \textbf{Motion Description} & \textbf{Left Drive Cost} & \textbf{Right Drive Cost} \\
-  \midrule
-  \texttt{Wait} & Stay still (remain on current tile and facing) & 0 & 0 \\
-  \midrule
-  \texttt{1F} & Move forwards 1 tile along current facing & 1 & 1 \\
-  \texttt{2 F} & Move forwards 2 tiles along current facing & 2 & 2 \\
-  \texttt{3 F} & Move forwards 3 tiles along current facing & 3 & 3 \\
-  \midrule
-  \texttt{1 B} & Move backwards 1 tile in reverse (facing unchanged) & 1 & 1 \\
-  \texttt{2 B} & Move backwards 2 tiles in reverse (facing unchanged) & 2 & 2 \\
-  \texttt{3 B} & Move backwards 3 tiles in reverse (facing unchanged) & 3 & 3 \\
-  \midrule
-  \texttt{45 R} & Move 1 tile forwards, then turn $45^\circ$ CW (right) & 1 & 0 \\
-  \texttt{90 R} & Move 1 tile along forward-right $45^\circ$ bisector, then turn $90^\circ$ CW (right) & 2 & 0 \\
-  \texttt{45 L} & Move 1 tile forwards, then turn $45^\circ$ CCW (left) & 0 & 1 \\
-  \texttt{90 L} & Move 1 tile along forward-left $45^\circ$ bisector, then turn $90^\circ$ CCW (left) & 0 & 2 \\
-  \midrule
-  \texttt{-45 L} & Move 1 tile backwards, then turn $45^\circ$ CCW (left) & 1 & 0 \\
-  \texttt{-90 L} & Move 1 tile along backward-right $45^\circ$ bisector, then turn $90^\circ$ CCW (left) & 2 & 0 \\
-  \texttt{-45 R} & Move 1 tile backwards, then turn $45^\circ$ CW (right) & 0 & 1 \\
-  \texttt{-90 R} & Move 1 tile along backward-left $45^\circ$ bisector, then turn $90^\circ$ CW (right) & 0 & 2 \\
-  \midrule
-  \texttt{90 PR} & Pivot $90^\circ$ CW in place around tile center & 1 & 1 \\
-  \texttt{90 PL} & Pivot $90^\circ$ CCW in place around tile center & 1 & 1 \\
-  \texttt{180 P} & Pivot $180^\circ$ in place around tile center (face directly opposite) & 2 & 2 \\
-  \bottomrule
-\end{tabularx}
-}
-\end{center}
-
-\subsubsection{Action Sequence Examples}
-
-\noindent\textbf{1. Straight Dash (\texttt{1F} $\rightarrow$ \texttt{2 F}):}\\
-Card 1 advances 1 tile, Card 2 advances 2 tiles. Total forward distance: 3 tiles. Drive costs: Left $1+2 = 3$, Right $1+2 = 3$.
-
-\vspace{0.3em}
-\noindent\textbf{2. Curved Flank (\texttt{45 R} $\rightarrow$ \texttt{1F}):}\\
-Card 1 advances 1 tile forward and turns $45^\circ$ CW to face NE. Card 2 advances 1 tile diagonally along the new NE heading. Drive costs: Left $1+1 = 2$, Right $0+1 = 1$.
-
-\vspace{0.3em}
-\noindent\textbf{3. Tactical Reposition (\texttt{90 PR} $\rightarrow$ \texttt{1F}):}\\
-Card 1 pivots $90^\circ$ CW in place on its current tile. Card 2 drives forward 1 tile into the flank. Drive costs: Left $1+1 = 2$, Right $1+1 = 2$.
-
-\begin{figure}[H]
-  \centering
-  \adjustbox{max width=\linewidth}{%
-  \begin{tikzpicture}[x=1cm, y=1cm]
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 7.8);
-    \node[fill=primaryDark, text=white, font=\small\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 7.62) {Tile-Center Movement Steps \& Action Sequences Across the Arena Grid};
-
-    % ROW 1: STRAIGHT, 45 TURN, 90 TURN, CENTER PIVOT
-    % Panel A: Straight Forward (Orthogonal & Diagonal)
-    \node[font=\scriptsize\bfseries, text=accentBlue, anchor=west] at (0.35, 6.85) {A. Forward Step (1 Tile)};
-    % Orthogonal
-    \setGrid{0.35}{4.35}{0.52}
+    \node[font=\scriptsize\bfseries, text=accentBlue, anchor=west] at (0.35, 2.75) {A. Forward Step (1 Tile)};
+    \setGrid{0.35}{0.30}{0.52}
     \gridDraw{0}{0}{5}{4}
     \fill[gray!18] \gridPt{1}{1} rectangle \gridPt{2}{2};
     \fill[accentBlue!15] \gridPt{1}{2} rectangle \gridPt{2}{3};
@@ -762,8 +579,7 @@ Card 1 pivots $90^\circ$ CW in place on its current tile. Card 2 drives forward 
     \draw[-{Stealth[length=2.2mm]}, line width=1.4pt, draw=accentBlue] \gridPt{1.5}{1.5} -- \gridPt{1.5}{2.5};
     \gridNode[fill=primaryDark, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{3.8}{0.6}{Orthogonal}
 
-    % Diagonal (45 deg)
-    \setGrid{3.20}{4.35}{0.52}
+    \setGrid{3.20}{0.30}{0.52}
     \gridDraw{0}{0}{5}{4}
     \fill[gray!18] \gridPt{1}{1} rectangle \gridPt{2}{2};
     \fill[accentBlue!15] \gridPt{2}{2} rectangle \gridPt{3}{3};
@@ -772,9 +588,8 @@ Card 1 pivots $90^\circ$ CW in place on its current tile. Card 2 drives forward 
     \draw[-{Stealth[length=2.2mm]}, line width=1.4pt, draw=accentBlue] \gridPt{1.5}{1.5} -- \gridPt{2.5}{2.5};
     \gridNode[fill=primaryDark, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{3.6}{0.6}{Diagonal ($45^\circ$)}
 
-    % Panel B: 45 Turn (1 Forward + 45 deg)
-    \node[font=\scriptsize\bfseries, text=arenaRed, anchor=west] at (6.20, 6.85) {B. $45^\circ$ Turn (\texttt{45 R})};
-    \setGrid{6.25}{4.35}{0.52}
+    \node[font=\scriptsize\bfseries, text=arenaRed, anchor=west] at (6.20, 2.75) {B. $45^\circ$ Turn (\texttt{45 R})};
+    \setGrid{6.25}{0.30}{0.52}
     \gridDraw{0}{0}{6}{4}
     \fill[gray!18] \gridPt{2}{1} rectangle \gridPt{3}{2};
     \fill[arenaRed!15] \gridPt{2}{2} rectangle \gridPt{3}{3};
@@ -783,9 +598,8 @@ Card 1 pivots $90^\circ$ CW in place on its current tile. Card 2 drives forward 
     \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=arenaRed] \gridPt{2.5}{1.5} -- \gridPt{2.5}{2.5};
     \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{4.7}{2.6}{+1 N, face NE}
 
-    % Panel C: 90 Turn (1 Diagonal + 90 deg)
-    \node[font=\scriptsize\bfseries, text=amberNote!90!black, anchor=west] at (10.00, 6.85) {C. $90^\circ$ Turn (\texttt{90 R})};
-    \setGrid{10.05}{4.35}{0.52}
+    \node[font=\scriptsize\bfseries, text=amberNote!90!black, anchor=west] at (10.00, 2.75) {C. $90^\circ$ Turn (\texttt{90 R})};
+    \setGrid{10.05}{0.30}{0.52}
     \gridDraw{0}{0}{5}{4}
     \fill[gray!18] \gridPt{1}{1} rectangle \gridPt{2}{2};
     \fill[amberNote!20] \gridPt{2}{2} rectangle \gridPt{3}{3};
@@ -794,265 +608,570 @@ Card 1 pivots $90^\circ$ CW in place on its current tile. Card 2 drives forward 
     \draw[-{Stealth[length=2.0mm]}, line width=1.4pt, draw=amberNote!90!black] \gridPt{1.5}{1.5} -- \gridPt{2.5}{2.5};
     \gridNode[fill=white, draw=amberNote!90!black, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{3.6}{0.6}{+1 NE, face E}
 
-    % Panel D: Center Pivot (stays on tile)
-    \node[font=\scriptsize\bfseries, text=primaryDark, anchor=west] at (13.05, 6.85) {D. Center Pivot};
-    \setGrid{13.10}{4.35}{0.52}
+    \node[font=\scriptsize\bfseries, text=primaryDark, anchor=west] at (13.05, 2.75) {D. Center Pivot};
+    \setGrid{13.10}{0.30}{0.52}
     \gridDraw{0}{0}{5}{4}
     \fill[primaryDark!12] \gridPt{2}{1} rectangle \gridPt{3}{2};
     \gridSquare[ghost]{2.5}{1.5}{0}
     \gridSquare[blue]{2.5}{1.5}{90}
     \draw[-{Stealth[length=1.8mm]}, line width=1.2pt, draw=primaryDark] \gridPt{1.8}{2.3} arc (130:40:0.9);
     \gridNode[fill=white, draw=primaryDark, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.5}{3.4}{In place (\texttt{90 PR})}
-
-    % ROW 2: ACTION CARD SEQUENCE
-    \node[font=\scriptsize\bfseries, text=primaryDark, anchor=west] at (0.35, 3.85) {E. Action Card Sequence Example (\texttt{45 R} $\rightarrow$ \texttt{1F}: Costs L:2, R:1)};
-    \setGrid{0.5}{0.65}{0.52}
-    \gridDraw{0}{0}{28}{5}
-
-    % Stage 1: Start facing North at (4.5, 1.5)
-    \fill[accentBlue!12] \gridPt{4}{1} rectangle \gridPt{5}{2};
-    \gridSquare[blue]{4.5}{1.5}{0}
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark]{4.5}{-0.55}{Start (Facing N)}
-
-    % Arrow 1
-    \draw[-{Stealth[length=2.2mm]}, line width=1.5pt, draw=arenaRed] \gridPt{6.8}{2.5} -- \gridPt{11.2}{2.5};
-    \gridNode[fill=arenaRed, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{9.0}{3.4}{1. Card 1: \texttt{45 R}}
-
-    % Stage 2: 1 step N + turn 45 CW -> center at (14.5, 2.5) facing NE
-    \fill[gray!18] \gridPt{14}{1} rectangle \gridPt{15}{2};
-    \fill[arenaRed!15] \gridPt{14}{2} rectangle \gridPt{15}{3};
-    \gridSquare[ghost]{14.5}{1.5}{0}
-    \gridSquare[blue]{14.5}{2.5}{45}
-    \draw[-{Stealth[length=1.8mm]}, line width=1.2pt, draw=arenaRed] \gridPt{14.5}{1.5} -- \gridPt{14.5}{2.5};
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark]{14.5}{-0.55}{+1 Tile N, Face NE}
-
-    % Arrow 2
-    \draw[-{Stealth[length=2.2mm]}, line width=1.5pt, draw=accentBlue] \gridPt{16.8}{2.5} -- \gridPt{21.2}{2.5};
-    \gridNode[fill=accentBlue, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{19.0}{3.4}{2. Card 2: \texttt{1F}}
-
-    % Stage 3: Fwd 1 NE -> center at (24.5, 3.5) facing NE
-    \fill[gray!18] \gridPt{23}{2} rectangle \gridPt{24}{3};
-    \fill[green!20] \gridPt{24}{3} rectangle \gridPt{25}{4};
-    \gridSquare[ghost]{23.5}{2.5}{45}
-    \gridSquare[blue]{24.5}{3.5}{45}
-    \draw[-{Stealth[length=1.8mm]}, line width=1.2pt, draw=accentBlue] \gridPt{23.5}{2.5} -- \gridPt{24.5}{3.5};
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=green!60!black]{24.0}{-0.55}{Finish: +1 Tile NE}
-
   \end{tikzpicture}%
   }
-  \caption{Tile-Center Movement Steps, Turns, Pivots, and Action Card Sequence Across the Arena Grid}
+  \caption{Tile-Center Movement Steps, Turns, and Center Pivots}
   \label{fig:diagram_grid_movement}
 \end{figure}
 
+\subsubsection{Alternating Action Card Resolution}
+Reveal both players' Action Cards and resolve them \textbf{alternating between robots}, starting with higher total active drive (tie-break: youngest player): \textbf{Bot~A Card~1 $\rightarrow$ Bot~B Card~1 $\rightarrow$ Bot~A Card~2 $\rightarrow$ Bot~B Card~2}.
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Step-by-Step:} Execute one tile move or rotation at a time, checking walls and template overlaps after each step.
+  \item \textbf{Wall Boundaries:} If a robot's template extends past a wall, push it back into the arena tile-by-tile until completely inside. If an active weapon touches a wall, reset its damage marker to Stage~1.
+  \item \textbf{Thrown Robots:} If a collision throws a robot, \textbf{its remaining Action Cards for the round do not happen}.
+\end{itemize}
 
 \clearpage
 
-% ==============================================================================
-% PAGE 5: COLLISIONS & CONTACT RESOLUTION
-% ==============================================================================
-
-\section{Collisions \& Contact Resolution}
-
-\subsection{Determining the Contact Point}
-
-During alternating action card resolution across the arena grid, movement is done one step at a time (each tile move or rotation), checking for template overlap after each step. Collisions occur when templates overlap after a movement step. If a weapon template overlaps an opposing robot then there is active contact at that point, and the rest of the movement for that action does not occur. An inert collision happens when chassis templates overlap without weapon template overlap. Leave the robots in their overlapping state while working out what is involved in the collision. Where the robots touch shows the contact point. Align the contact direction into each robot's chassis and follow along that line into the robot's card layout to determine which component is contacted. Where ambiguous, both components make contact.
-
-If a collision results in a robot being thrown, the thrown robot's remaining action cards for the round do not happen. A robot is only raised for the action it makes contact; while the active robot is raised, whenever it would push or move the passive robot back from contact, the active robot is moved back from the contact instead.
-
-If the parts of either robot that is touching is the weapon's active area (the marked strike zone on the chassis), then the contact is an \textbf{Active Contact}. Otherwise, it is an \textbf{Inert Contact}.
-
-The first remaining component on the robot along the line corresponding to the contact point is the component hit. Components with the \textit{Side} keyword are considered to extend across the full side they are on as a bar of the same height as the card (Figure~\ref{fig:diagram_side_keyword}). When working out what component is hit, if a weapon's active area (weapon template) is crossed first, that weapon is the component hit in that contact rather than any \textit{Side} armor behind it. Templates of weapons with the \textit{Trigger} keyword do not count for weapon-on-weapon contact assignment, as they are not active due to trigger and are assumed to be kept out of the way.
+\subsubsection{The Action Cards}
+Each card's top-right grid shows its start tile, end tile, and facing arrows (from an orthogonal North-facing start):
 
 \begin{figure}[H]
   \centering
   \adjustbox{max width=\linewidth}{%
   \begin{tikzpicture}[x=1cm, y=1cm]
-    % -------------------------------------------------------------
-    % TOP ROW: THREE COLLISION SCENARIOS ON VISIBLE GRID
-    % -------------------------------------------------------------
-    % SCENARIO 1: Weapon vs Weapon (Mutual Active)
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 16.0);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 15.85) {Movement Action Cards: Complete 18-Card Pool};
+
+    \node[font=\scriptsize\bfseries, text=accentBlue, anchor=west] at (0.35, 15.05) {A. Stationary, Linear Movement \& Center Pivots};
+
+    \node[anchor=south west, inner sep=0pt] at (1.65, 11.45) {\includegraphics[height=3.2cm]{../CardImages/Action_Wait.png}};
+    \node[anchor=south west, inner sep=0pt] at (4.36, 11.45) {\includegraphics[height=3.2cm]{../CardImages/Action_1F.png}};
+    \node[anchor=south west, inner sep=0pt] at (7.07, 11.45) {\includegraphics[height=3.2cm]{../CardImages/Action_2_F.png}};
+    \node[anchor=south west, inner sep=0pt] at (9.78, 11.45) {\includegraphics[height=3.2cm]{../CardImages/Action_3_F.png}};
+    \node[anchor=south west, inner sep=0pt] at (12.49, 11.45) {\includegraphics[height=3.2cm]{../CardImages/Action_180_P.png}};
+
+    \node[anchor=south west, inner sep=0pt] at (1.65, 7.75) {\includegraphics[height=3.2cm]{../CardImages/Action_90_PL.png}};
+    \node[anchor=south west, inner sep=0pt] at (4.36, 7.75) {\includegraphics[height=3.2cm]{../CardImages/Action_1_B.png}};
+    \node[anchor=south west, inner sep=0pt] at (7.07, 7.75) {\includegraphics[height=3.2cm]{../CardImages/Action_2_B.png}};
+    \node[anchor=south west, inner sep=0pt] at (9.78, 7.75) {\includegraphics[height=3.2cm]{../CardImages/Action_3_B.png}};
+    \node[anchor=south west, inner sep=0pt] at (12.49, 7.75) {\includegraphics[height=3.2cm]{../CardImages/Action_90_PR.png}};
+
+    \draw[draw=boxBorder!60, dashed, line width=0.6pt] (0.35, 7.40) -- (15.85, 7.40);
+
+    \node[font=\scriptsize\bfseries, text=arenaRed, anchor=west] at (0.35, 7.05) {B. Forward Turns \& Reversing Turns (45$^\circ$ and 90$^\circ$)};
+
+    \node[anchor=south west, inner sep=0pt] at (2.18, 3.60) {\includegraphics[height=3.2cm]{../CardImages/Action_45_L.png}};
+    \node[anchor=south west, inner sep=0pt] at (5.44, 3.60) {\includegraphics[height=3.2cm]{../CardImages/Action_90_L.png}};
+    \node[anchor=south west, inner sep=0pt] at (8.70, 3.60) {\includegraphics[height=3.2cm]{../CardImages/Action_45_R.png}};
+    \node[anchor=south west, inner sep=0pt] at (11.96, 3.60) {\includegraphics[height=3.2cm]{../CardImages/Action_90_R.png}};
+
+    \node[anchor=south west, inner sep=0pt] at (2.18, 0.15) {\includegraphics[height=3.2cm]{../CardImages/Action_-45_L.png}};
+    \node[anchor=south west, inner sep=0pt] at (5.44, 0.15) {\includegraphics[height=3.2cm]{../CardImages/Action_-90_L.png}};
+    \node[anchor=south west, inner sep=0pt] at (8.70, 0.15) {\includegraphics[height=3.2cm]{../CardImages/Action_-45_R.png}};
+    \node[anchor=south west, inner sep=0pt] at (11.96, 0.15) {\includegraphics[height=3.2cm]{../CardImages/Action_-90_R.png}};
+  \end{tikzpicture}%
+  }
+  \caption{Movement Action Cards: Complete Pool (18 Cards)}
+  \label{fig:action_cards_pool}
+\end{figure}
+
+\clearpage
+
+% ==============================================================================
+% COLLISIONS & CONTACT RESOLUTION
+% ==============================================================================
+
+\section{Collisions \& Contact Resolution}
+
+\subsection{Determining the Contact Point}
+Collisions happen whenever templates overlap after a movement step. Leave the robots in their overlapping state while determining what makes contact:
+\begin{enumerate}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Classify Contact:} If either robot's active weapon template overlaps the opponent, it is an \textbf{Active Contact} and the rest of the current Action Card stops. Otherwise, it is an \textbf{Inert Contact}.
+  \item \textbf{Trace the Contact Line:} Align the contact point and direction from the arena onto each robot's chassis mat and follow that line inward.
+  \item \textbf{Identify the Hit Component:} The first remaining component crossed along that line is hit (where ambiguous, both components make contact).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    % SCENARIO 1: Weapon vs Weapon
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 5.8) rectangle (5.2, 11.2);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 11.05) {1. Weapon vs Weapon};
-
-    % Visible Grid (6 cols x 6 rows, step 0.65cm)
     \setGrid{0.6}{6.2}{0.65}
     \gridDraw{0}{0}{6}{6}
-
-    % Bot A (Triangle facing East, centered at tile (1.5, 2.5))
     \gridTriangle[red, weapon=bar]{1.5}{2.5}{90}
-
-    % Bot B (Square facing West, centered at tile (3.5, 2.5))
     \gridSquare[blue, weapon=bar]{3.5}{2.5}{270}
-
-    % Contact marker
     \gridDot[arenaRed]{2.7}{2.5}
     \gridNode[fill=white, draw=arenaRed, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.7}{3.9}{Contact}
     \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{3.0}{0.6}{Active Contact (Mutual)}
 
-    % SCENARIO 2: Weapon to Flank (One-Sided Active)
+    % SCENARIO 2: Weapon to Flank
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (5.5, 5.8) rectangle (10.7, 11.2);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (5.65, 11.05) {2. Weapon to Flank};
-
-    % Visible Grid
     \setGrid{6.1}{6.2}{0.65}
     \gridDraw{0}{0}{6}{6}
-
-    % Bot A (Triangle facing East, centered at tile (1.5, 2.5))
     \gridTriangle[red, weapon=bar]{1.5}{2.5}{90}
-
-    % Bot B (Square facing North, centered at tile (3.5, 2.5))
     \gridSquare[blue, weapon=bar]{3.5}{2.5}{0}
-
-    % Contact marker at left flank
     \gridDot[arenaRed]{2.7}{2.5}
     \gridNode[fill=white, draw=arenaRed, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.7}{3.9}{Contact}
     \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{3.0}{0.6}{Active Contact (One-Sided)}
 
-    % SCENARIO 3: Chassis Bumper Contact (Inert)
+    % SCENARIO 3: Inert Chassis Contact
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (11.0, 5.8) rectangle (16.2, 11.2);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (11.15, 11.05) {3. Inert Chassis Contact};
-
-    % Visible Grid
     \setGrid{11.3}{6.2}{0.55}
     \gridDraw{0}{0}{8}{6}
-
-    % Bot A (Square facing North, centered at tile (1.5, 2.5))
     \gridSquare[blue]{1.5}{2.5}{0}
-
-    % Bot B (Wide facing North, centered at tile (3.5, 2.5))
     \gridWide[red]{3.5}{2.5}{0}
-
-    % Flank contact marker
     \gridDot[accentBlue]{2.0}{2.5}
     \gridNode[fill=white, draw=accentBlue, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.5}{3.9}{Inert Overlap}
     \gridNode[fill=accentBlue, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt]{4.0}{0.6}{Inert Contact (Push)}
 
-    % -------------------------------------------------------------
-    % BOTTOM ROW: AUTOMATA CARD SHEET MAPPING (GRID RAY -> CARD)
-    % -------------------------------------------------------------
+    % BOTTOM ROW: AUTOMATA CARD SHEET MAPPING
     \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 5.4);
     \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 5.25) {Automata Card Sheet Mapping from Grid Contact Ray};
 
-    % Left Subpanel: 45-degree Grid Collision
     \setGrid{0.4}{0.4}{0.65}
     \gridDraw{0}{0}{8}{6}
-
-    % Bot B (Vyper Square facing North, centered on tile (5.5, 2.5))
     \gridSquare[blue]{5.5}{2.5}{0}
-    % Quadrants inside Bot B
     \draw[draw=boxBorder!70, dashed, line width=0.5pt] \gridPt{4.5}{2.5} -- \gridPt{6.5}{2.5};
     \draw[draw=boxBorder!70, dashed, line width=0.5pt] \gridPt{5.5}{1.5} -- \gridPt{5.5}{3.5};
     \gridNode[font=\fontsize{5}{6}\selectfont\bfseries, text=textDark]{5.0}{3.0}{Plate}
     \gridNode[font=\fontsize{5}{6}\selectfont\bfseries, text=textDark]{6.0}{3.0}{Wpn}
     \gridNode[font=\fontsize{5}{6}\selectfont\bfseries, text=textDark]{5.0}{2.0}{Drv L}
     \gridNode[font=\fontsize{5}{6}\selectfont\bfseries, text=textDark]{6.0}{2.0}{Drv R}
-
-    % Bot A (Triangle angled at 135 deg centered at tile (3.5, 4.5))
     \gridTriangle[red, weapon=bar]{3.5}{4.5}{135}
-
-    % Contact point marker & Contact Ray
     \gridDot[arenaRed]{4.5}{3.5}
     \draw[line width=1.8pt, draw=arenaRed, dashed, -{Stealth[length=2.5mm]}] \gridPt{2.5}{5.5} -- \gridPt{4.5}{3.5} -- \gridPt{5.5}{2.5};
     \gridNode[fill=white, draw=arenaRed, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.2}{4.2}{Contact Ray}
 
-    % Right Subpanel: Automata Card Sheet Layout
     \node[anchor=west] at (7.0, 2.6) {\includegraphics[height=4.6cm]{images/automata_vyper_layout.png}};
-
-    % Callout Arrow from ray directly to Aluminum Plate (Front-L card)
     \draw[-{Stealth[length=2.8mm]}, line width=2pt, draw=arenaRed] (5.8, 2.6) -- (8.3, 4.3);
     \node[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=2.5pt] at (6.8, 3.8) {Hit: Aluminum Plate};
     \gridNode[font=\tiny\bfseries, text=textDark]{4.0}{0.5}{1. Align contact ray on grid}
     \node[font=\tiny\bfseries, text=textDark] at (11.5, 0.5) {2. First component crossed in card layout takes damage};
   \end{tikzpicture}%
   }
-  \caption{Determining Contact Point on Discrete Grid and Mapping to Automata Sheet}
+  \caption{Determining Contact Point on the Grid and Mapping to the Chassis Layout}
   \label{fig:diagram_contact_point}
+\end{figure}
+
+\clearpage
+
+\subsection{Inert Contact (Pushing Match)}
+
+Inert contact occurs when chassis templates overlap without an active weapon overlap:
+\begin{enumerate}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Push Without Rotation:} The passive (stationary) robot is pushed in the active robot's movement direction for the remaining steps of the current Action Card. \textbf{Robots are never rotated by pushing, only deflected.}
+  \item \textbf{Move Out of Overlap:} Robots cannot end contact overlapping. After movement concludes (or after an active contact without a throw), move the \textbf{passive robot} back out of overlap---unless moving it back would hit a wall (or the active robot is \textit{Raised}; see \textit{The Ground Game}), in which case move the \textbf{active robot} back instead.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 2.65);
+    \node[fcheader, anchor=north west] at (0.15, 2.52) {Inert Contact \& Separation Flowchart};
+
+    \node[fcblue, text width=2.8cm]      (i1) at (1.75, 1.15) {\textbf{1. Chassis Overlap}\\(No active weapon)};
+    \node[fcbox, text width=3.4cm]       (i2) at (5.45, 1.15) {\textbf{2. Push Remaining Steps}\\Passive deflected in move dir. (facing unchanged)};
+    \node[fcdecision, inner sep=1.2pt]   (i3) at (9.65, 1.15) {Passive hits wall\\or Active raised?};
+    \node[fcred, text width=3.2cm]       (i4) at (14.20, 1.72) {\textbf{YES:} Move \textbf{Active} back\\out of overlap};
+    \node[fcblue, text width=3.2cm]      (i5) at (14.20, 0.58) {\textbf{NO:} Move \textbf{Passive} back\\out of overlap};
+
+    \draw[fcarrow] (i1.east) -- (i2.west);
+    \draw[fcarrow] (i2.east) -- (i3.west);
+    \draw[fcarrow] (i3.north east) -- ++(0.25,0.22) -- (i4.west);
+    \draw[fcarrow] (i3.south east) -- ++(0.25,-0.22) -- (i5.west);
+  \end{tikzpicture}%
+  }
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \adjustbox{max width=\linewidth}{%
   \begin{tikzpicture}[x=1cm, y=1cm]
-    % Outer Frame (16.2cm wide x 8.25cm high)
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 8.25);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 8.10) {Side Keyword: Extended Full-Side Bar vs.\ Weapon Template Hits};
+    % PANEL 1
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 4.8) rectangle (7.9, 9.3);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 9.15) {Step 1: Template Overlap on Move};
+    \setGrid{0.6}{5.1}{0.75}
+    \gridDraw{0}{0}{9}{5}
+    \gridSquare[blue]{2.5}{2.5}{90}
+    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=accentBlue]{2.5}{1.3}{Active (A)}
+    \gridTriangle[red]{4.5}{2.5}{270}
+    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=arenaRed]{6.4}{3.5}{Passive (B)}
+    \gridDot[primaryDark]{3.25}{2.5}
+    \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{3.25}{4.0}{Overlap}
+    \gridNode[fill=accentBlue, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[1] Templates Overlap After Step}
 
-    % =============================================================
-    % CENTER: ROBOT CHASSIS LAYOUT
-    % =============================================================
-    % Chassis boundary (Square: x in [3.9, 9.9], y in [0.45, 5.05])
-    \draw[fill=boxBg!65, draw=accentBlue, dashed, line width=1.1pt, rounded corners=2pt]
-      (3.90, 0.45) rectangle (9.90, 5.05);
+    % PANEL 2
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 4.8) rectangle (16.2, 9.3);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 9.15) {Step 2: Push \& Deflect (No Rotation)};
+    \setGrid{8.9}{5.1}{0.75}
+    \gridDraw{0}{0}{9}{5}
+    \gridSquare[ghost]{2.5}{2.5}{90}
+    \gridTriangle[ghost]{4.5}{2.5}{270}
+    \gridSquare[blue]{3.5}{2.5}{90}
+    \gridTriangle[red]{5.5}{2.5}{270}
+    \draw[-{Stealth[length=2.5mm]}, line width=1.8pt, draw=arenaRed] \gridPt{2.5}{2.5} -- \gridPt{6.0}{2.5};
+    \gridNode[fill=arenaRed, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[2] Passive Deflected (Facing Unchanged)}
+
+    % PANEL 3
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0.0) rectangle (7.9, 4.5);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 4.35) {Step 3: Wall Block (or Active Raised)};
+    \setGrid{0.6}{0.3}{0.75}
+    \gridDraw{0}{0}{9}{5}
+    \fill[wallBlack] \gridPt{6.95}{0.4} rectangle \gridPt{7.20}{4.6};
+    \gridNode[fill=wallBlack, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{8.0}{3.9}{Wall}
+    \gridTriangle[red]{6.5}{2.5}{270}
+    \gridSquare[ghost]{4.5}{2.5}{90}
+    \gridSquare[blue]{3.5}{2.5}{90}
+    \draw[-{Stealth[length=2.4mm]}, line width=1.8pt, draw=arenaRed] \gridPt{4.5}{3.7} -- \gridPt{3.5}{3.7};
+    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.8}{6.8}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.2}{3.7}{Active backs up}
+    \gridNode[fill=arenaRed, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[3] Active Moves Back if Passive Hits Wall}
+
+    % PANEL 4
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 0.0) rectangle (16.2, 4.5);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 4.35) {Step 4: Passive Moved Out of Contact};
+    \setGrid{8.9}{0.3}{0.75}
+    \gridDraw{0}{0}{9}{5}
+    \gridSquare[blue]{3.5}{2.5}{90}
+    \gridTriangle[ghost]{5.5}{2.5}{270}
+    \gridTriangle[red]{6.5}{2.5}{270}
+    \draw[-{Stealth[length=2.2mm]}, line width=1.5pt, draw=accentBlue] \gridPt{5.5}{4.2} -- \gridPt{6.5}{4.2};
+    \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt]{3.2}{4.2}{Templates Clear}
+    \gridNode[fill=accentBlue, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[4] Passive Moved Back Out of Overlap}
+  \end{tikzpicture}%
+  }
+  \caption{Step-by-Step Resolution of Inert Contact, Deflection Without Rotation, and Separation}
+  \label{fig:diagram_inert_contact}
+\end{figure}
+
+\clearpage
+
+\subsection{Active Contact (Weapon Hits) \& Throws}
+
+When active weapons collide with an opponent, resolve the impact in order (see \textit{Keywords \& Ability Interactions} for ability-specific exceptions):
+
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 4.20);
+    \node[fcheader, anchor=north west] at (0.15, 4.06) {Active Contact \& Throw Resolution Pipeline};
+
+    % Row 1 (Steps 1-4)
+    \node[fcred, text width=3.3cm]   (a1) at (2.05, 2.95) {\textbf{1. Weapon Damage}\\Deal Damage Bar value to outermost hit component; reset bar to Stage~1};
+    \node[fcbox, text width=3.3cm]   (a2) at (6.05, 2.95) {\textbf{2. Throw Strength}\\$\max(0, \text{Damage} - \text{Absorption})$ + throw bonuses};
+    \node[fcamber, text width=3.3cm] (a3) at (10.05, 2.95) {\textbf{3. Weapon Recoil}\\Weapons take feedback = $\frac{1}{2}$ combined attack strength};
+    \node[fcblue, text width=3.3cm]  (a4) at (14.10, 2.95) {\textbf{4. Throw \& Rotate}\\Move $\min(\text{d6}, \text{Throw})$ tiles; roll d6 rotation; cancel remaining cards};
+
+    \draw[fcarrow] (a1.east) -- (a2.west);
+    \draw[fcarrow] (a2.east) -- (a3.west);
+    \draw[fcarrow] (a3.east) -- (a4.west);
+
+    % Row 2 (Steps 5-7, flowing right-to-left or left-to-right via connector)
+    \node[fcbox, text width=4.4cm]   (a5) at (2.70, 0.98) {\textbf{5. Inversion Check}\\If $(\text{Throw} - \text{Distance}) > \text{Flip Value}$,\\robot is \textbf{Inverted}};
+    \node[fcred, text width=4.8cm]   (a6) at (8.10, 0.98) {\textbf{6. Throw Shock (Card Flip)}\\Flip card from $\ge$30cm onto mat; at most 1 touched component takes feedback = Throw};
+    \node[fcblue, text width=4.2cm]  (a7) at (13.60, 0.98) {\textbf{7. End of Contact}\\Hazard Wall $\rightarrow$ KO.\\Still overlapping? Resolve Inert Contact};
+
+    \draw[fcarrow] (a4.south) -- ++(0,-0.32) -| (a5.north);
+    \draw[fcarrow] (a5.east) -- (a6.west);
+    \draw[fcarrow] (a6.east) -- (a7.west);
+  \end{tikzpicture}%
+  }
+  \caption{Active Contact, Throw, Inversion, and Throw Shock Flowchart}
+  \label{fig:flowchart_active}
+\end{figure}
+
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Weapon Damage:} All weapons in contact deal their current Damage Bar value \inlineIcon{\resourceW} to the single outermost component contacted (excess damage does not penetrate inwards), then reset their damage marker to Stage~1.
+  \item \textbf{Throw Strength:} Base throw strength is weapon damage \inlineIcon{\resourceW} minus the hit component's absorption (minimum 0). Add any throw bonuses from abilities on top.
+  \item \textbf{Recoil Feedback:} Each weapon involved takes feedback equal to half the combined attack strength in the contact.
+  \item \textbf{Throw Distance \& Direction:} Both robots are thrown away from the contact point along the center-to-center line by \textbf{the lower of a d6 roll or throw strength} (in grid tiles). A thrown robot's remaining Action Cards for the round are cancelled.
+  \item \textbf{Inversion:} If $\text{Throw Strength} - \text{Thrown Distance} > \text{Chassis Flip Strength}$, the robot is \textbf{Inverted} (if already inverted, it flips upright).
+  \item \textbf{Throw Shock:} Flip a card onto the mat from at least 30cm above (re-drop if it misses the mat). At most \textbf{one} component is hit: if 1 component is touched, it takes feedback equal to the throw strength; if multiple are touched, the \textbf{opponent chooses} which single touched component is hit. (If none are touched, no shock occurs.)
+  \item \textbf{Multi-Weapon / Multi-Component Hits:} Multiple contacting weapons each target independently, transfer the maximum throw strength, and each take full recoil feedback. If one weapon contacts multiple components, each is damaged and the target takes the maximum throw. Multi-point weapons hitting the same component deal damage only once.
+\end{itemize}
+
+\begin{minipage}[c]{0.36\textwidth}
+  \centering
+  \small
+  \textbf{Random Throw Rotation (d6)}\\[3pt]
+  \begin{tabular}{c l}
+    \toprule
+    \textbf{d6} & \textbf{Rotation} \\
+    \midrule
+    \textbf{1} & $45^\circ$ Anticlockwise \\
+    \textbf{2} & $45^\circ$ Clockwise \\
+    \textbf{3} & $90^\circ$ Anticlockwise \\
+    \textbf{4} & $90^\circ$ Clockwise \\
+    \textbf{5} & $180^\circ$ (Reversed) \\
+    \textbf{6} & No Rotation \\
+    \bottomrule
+  \end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.61\textwidth}
+  \begin{summarybox}{Inversion Status}
+  \small
+  While \textbf{Inverted}, weapons, drive \inlineIcon{\resourceM}, and component abilities without the \textit{Invertible} keyword do not work. If an inverted robot is inverted again, it returns upright.
+  \end{summarybox}
+\end{minipage}
+
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    % PANEL 1: Active Strike & Throw
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (9.8, 6.0);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 5.85) {Active Strike, Center-to-Center Line \& Grid Throw};
+    \setGrid{0.5}{0.4}{0.65}
+    \gridDraw{0}{0}{14}{7}
+    \gridSquare[blue, weapon=bar]{1.5}{3.5}{90}
+    \gridNode[below=2pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=primaryDark]{1.5}{3.5}{$C_A$}
+    \gridTriangle[ghost]{4.5}{3.5}{270}
+    \gridNode[below=2pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=gray!80!black]{4.5}{3.5}{$C_B$}
+    \gridDot[arenaRed]{2.7}{3.5}
+    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1pt]{2.7}{4.8}{Strike}
+    \draw[dashed, line width=1.2pt, draw=textDark] \gridPt{0.5}{3.5} -- \gridPt{13.5}{3.5};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark]{6.6}{2.8}{Center Line}
+    \draw[-{Stealth[length=3.0mm]}, line width=2.2pt, draw=arenaRed] \gridPt{4.5}{3.5} -- \gridPt{9.5}{3.5};
+    \gridTriangle[red]{9.5}{3.5}{315}
+    \gridNode[fill=arenaRed, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=1.5pt]{6.5}{4.3}{Throw: $d \le \text{Strength}$}
+    \draw[-{Stealth[length=2.2mm]}, line width=1.4pt, draw=accentBlue] \gridPt{10.6}{4.4} arc (60:-40:0.7);
+    \gridNode[fill=white, draw=accentBlue, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{11.5}{5.2}{d6 Rotation ($45^\circ$)}
+    \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{9.5}{0.8}{Landing Position}
+
+    % PANEL 2: Hazard Wall Elimination
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (10.2, 0) rectangle (16.2, 6.0);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (10.35, 5.85) {Hazard Wall Elimination on Grid};
+    \setGrid{10.5}{0.4}{0.65}
+    \gridDraw{0}{0}{8}{7}
+    \fill[wallBlack] \gridPt{5.9}{0.5} rectangle \gridPt{6.1}{6.5};
+    \fill[yellow!90!amberNote] \gridPt{6.1}{0.5} rectangle \gridPt{7.5}{6.5};
+    \fill[pattern=north east lines, pattern color=primaryDark, line width=1.2pt] \gridPt{6.1}{0.5} rectangle \gridPt{7.5}{6.5};
+    \draw[line width=1.0pt, draw=primaryDark] \gridPt{7.5}{0.5} -- \gridPt{7.5}{6.5};
+    \gridNode[fill=primaryDark, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{6.8}{6.7}{Hazard}
+    \gridSquare[ghost]{1.5}{3.5}{90}
+    \draw[-{Stealth[length=2.8mm]}, line width=2.2pt, draw=arenaRed] \gridPt{2.5}{3.5} -- \gridPt{3.5}{3.5};
+    \gridSquare[blue]{4.5}{3.5}{90}
+    \gridNode[fill=white, inner sep=1pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{3.0}{4.9}{Thrown}
+    \gridDot[arenaRed]{5.9}{3.5}
+    \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=3pt]{3.5}{1.0}{STATUS: KNOCKED OUT}
+  \end{tikzpicture}%
+  }
+  \caption{Active Weapon Hits, Center-to-Center Throw Line, and Hazard Wall Elimination}
+  \label{fig:diagram_active_contact}
+\end{figure}
+
+% ==============================================================================
+% DAMAGE RESOLUTION, FEEDBACK & THE GROUND GAME
+% ==============================================================================
+
+\section{Damage Resolution \& Feedback}
+
+\subsection{Component Damage Thresholds}
+Weapon damage \inlineIcon{\resourceW} applies only to the single outermost component hit (internal components are hit via throw shock and feedback).
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l l X}
+  \toprule
+  \textbf{Incoming Damage} & \textbf{Result} & \textbf{Absorption Used} \\
+  \midrule
+  $< \text{Durability}$ & \textbf{Undamaged} & Component absorbs up to its \textbf{Absorption}. \\
+  $\ge \text{Durability}$ (on undamaged) & \textbf{Damaged} & Component absorbs up to its \textbf{Absorption}. \\
+  $\ge \text{Durability}$ (on already damaged) & \textbf{Destroyed} & Absorbs equal to its \textbf{Durability} instead of Absorption. \\
+  $\ge 2 \times \text{Durability}$ & \textbf{Destroyed} & Absorbs equal to its \textbf{Durability} instead of Absorption. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Feedback Propagation}
+Feedback represents components over-straining under combat loads. It travels backward from the source component down the supply tree along a \textbf{single path} until fully absorbed:
+
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 3.15);
+    \node[fcheader, anchor=north west] at (0.15, 3.00) {Feedback Backward Propagation Flowchart};
+
+    \node[fcred, text width=2.8cm]      (f1) at (1.75, 1.15) {\textbf{1. Source Hit}\\Apply feedback to component};
+    \node[fcbox, text width=3.1cm]      (f2) at (5.30, 1.15) {\textbf{2. Subtract Absorption}\\Use Absorption (or Durability if destroyed)};
+    \node[fcdecision, inner sep=1.2pt]  (f3) at (9.10, 1.15) {Damage $> 0$\\\& has supplier?};
+    \node[fcblue, text width=3.4cm]     (f4) at (14.00, 1.72) {\textbf{YES (Branch):}\\Owning player picks \textbf{1 supplier} to take full remainder};
+    \node[fcamber, text width=3.4cm]    (f5) at (14.00, 0.52) {\textbf{NO:} Feedback stops};
+
+    \draw[fcarrow] (f1.east) -- (f2.west);
+    \draw[fcarrow] (f2.east) -- (f3.west);
+    \draw[fcarrow] (f3.north east) -- ++(0.25,0.22) -- (f4.west);
+    \draw[fcarrow] (f3.south east) -- ++(0.25,-0.22) -- (f5.west);
+    \draw[fcarrow, dashed] (f4.north) -- ++(0,0.24) -| node[pos=0.20, fclabel]{Repeat upstream} (f2.north);
+  \end{tikzpicture}%
+  }
+\end{figure}
+
+\clearpage
+
+\section{The Ground Game}
+
+All rules for \textbf{Wedges}, \textbf{Forks}, and the \textbf{Raised} status are gathered here. Neither wedges nor forks function while the robot is \textbf{Inverted}.
+
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Duration:} A robot is only \textbf{Raised} for the single action in which contact occurs.
+  \item \textbf{Effects of Being Raised:}
+    \begin{enumerate}[label=\alph*., noitemsep, topsep=1pt]
+      \item Whenever the raised active robot would push or move the passive robot back from contact, the \textbf{raised active robot is moved back instead}.
+      \item The raised robot's \textbf{Throws X} bonuses do not apply during that contact.
+      \item \textbf{Wedges remain active} while raised (they are not cancelled).
+    \end{enumerate}
+  \item \textbf{Wedge Protection:} In addition to raising the opponent on contact, an upright \textbf{Wedge} reduces base throw strength against it to \textbf{0} (throw bonuses such as \textbf{Throws X} still add on top).
+\end{itemize}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l X}
+  \toprule
+  \textbf{Ground Game Matchup} & \textbf{Resolution} \\
+  \midrule
+  \textbf{One-Sided Wedge} & Contacting an upright \textit{Wedge} raises the opponent for this contact. \\
+  \textbf{One-Sided Forks} & If the opponent is \textbf{in line with the forks} during contact (Figure~\ref{fig:diagram_forks_raised}), the opponent is raised. \\
+  \textbf{Forks vs.\ Wedge} & \textbf{Forks always win:} the wedge robot is raised (and the forks robot is not). \\
+  \textbf{Wedge vs.\ Wedge / Forks vs.\ Forks} & \textbf{Roll a die:} randomly choose one robot to be raised; the other is not. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 4.2) rectangle (16.2, 8.8);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 8.65) {Automata Layout: Locating Fork Cards on the Robot Sheet (Nightwing Wide)};
+    \node[anchor=west] at (0.3, 5.75) {\includegraphics[height=2.85cm]{images/automata_nightwing_layout.png}};
+    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=amberNote!90!black] at (1.30, 7.65) {Fork L};
+    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=amberNote!90!black] (1.30, 7.48) -- (1.30, 7.20);
+    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=arenaRed] at (2.56, 7.65) {Discs};
+    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=arenaRed] (2.56, 7.48) -- (2.56, 7.20);
+    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=amberNote!90!black] at (3.82, 7.65) {Fork R};
+    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=amberNote!90!black] (3.82, 7.48) -- (3.82, 7.20);
+    \node[draw=boxBorder, fill=boxBg, rounded corners=2pt, font=\scriptsize\bfseries, text=primaryDark, align=center, inner sep=5pt] at (11.7, 6.4) {Forks in Front Bumper Slots\\(Contact in line with forks causes Raised)};
+
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (7.9, 4.0);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 3.85) {Positive: Contact In Line with Fork};
+    \setGrid{0.5}{0.30}{0.60}
+    \gridDraw{0}{0}{10}{5}
+    \gridWide[blue, weapon=forks]{3.5}{1.5}{0}
+    \gridSquare[red]{2.5}{2.5}{180}
+    \gridDot[arenaRed]{2.725}{1.9}
+    \draw[densely dotted, line width=1.5pt, draw=amberNote!90!black] \gridPt{2.725}{0.8} -- \gridPt{2.725}{3.9};
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=amberNote!90!black]{2.725}{4.35}{In Line with Fork L}
+    \gridNode[fill=arenaRed, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner sep=3.5pt]{7.8}{2.7}{STATUS: RAISED}
+    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=textDark, align=center]{7.8}{1.5}{Opponent hit\\in line with fork}
+
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 0) rectangle (16.2, 4.0);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 3.85) {Negative: Flank Contact (Outside Forks)};
+    \setGrid{8.8}{0.30}{0.60}
+    \gridDraw{0}{0}{10}{5}
+    \gridWide[blue, weapon=forks]{3.5}{1.5}{0}
+    \draw[densely dotted, line width=1.3pt, draw=amberNote!90!black] \gridPt{2.725}{1.9} -- \gridPt{2.725}{3.0};
+    \draw[densely dotted, line width=1.3pt, draw=amberNote!90!black] \gridPt{4.275}{1.9} -- \gridPt{4.275}{3.0};
+    \gridSquare[red]{5.5}{1.5}{270}
+    \gridDot[primaryDark]{5.0}{1.5}
+    \draw[-{Stealth[length=2.2mm]}, draw=textDark, line width=1.2pt] \gridPt{7.7}{1.5} -- \gridPt{6.6}{1.5};
+    \gridNode[fill=gray!80!black, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner sep=3.5pt, anchor=east]{10.4}{3.6}{STATUS: NOT RAISED}
+    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark, align=right, anchor=east]{10.4}{2.5}{Flank contact\\outside forks}
+  \end{tikzpicture}
+  \caption{Fork Alignment and Raised Status Resolution}
+  \label{fig:diagram_forks_raised}
+\end{figure}
+
+\clearpage
+
+% ==============================================================================
+% KEYWORDS, ABILITIES & CARD-SPECIFIC INTERACTIONS
+% ==============================================================================
+
+\section{Keywords \& Ability Interactions}
+
+\subsection{Keywords Reference}
+Components may carry keywords that modify standard movement, contact, or damage rules:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{p{3.6cm} X}
+  \toprule
+  \textbf{Keyword} & \textbf{Summary} \\
+  \midrule
+  \keywordbadge{kw_fragile}{Fragile} & Against weapon damage \inlineIcon{\resourceW}, this component is destroyed as if it had a durability of 1. \\
+  \keywordbadge{kw_forks}{Forks} & Raises an opponent in line with the forks during contact; always beats wedges (inactive while inverted). \\
+  \keywordbadge{kw_wedge}{Wedge} & Raises the opponent on contact and reduces base throw strength against this component to 0 (inactive while inverted). \\
+  \keywordbadge{kw_invertible}{Invertible} & Functions normally while the robot is inverted. \\
+  \keywordbadge{kw_self_right}{Self-right} & Flips an inverted robot upright at the end of a turn without contact, if active. \\
+  \keywordbadge{kw_reset}{Reset} & Inactive on the turn after it is used. \\
+  \keywordbadge{kw_overhead}{Overhead} & Hits a random component along the contact line instead of the outermost; causes no throw. \\
+  \keywordbadge{kw_trigger}{Trigger} & Only attacks if contact has not been removed by a throw; template ignored for weapon-on-weapon targeting. \\
+  \keywordbadge{kw_throws}{Throws X} & Unless raised, adds X to throw strength (if shown as \textbf{X}, uses the weapon's current Damage Bar stage). \\
+  \keywordbadge{kw_side}{Side} & Extends across the full side it is placed on at the card's exact depth. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Ability-Specific Interactions}
+
+\begin{itemize}[leftmargin=*, itemsep=3pt, topsep=2pt]
+  \item \textbf{Side vs.\ Weapon Template Hits:} A \textit{Side} card extends across its entire side as a bar of the same depth as the card. However, if an incoming attack crosses a protruding weapon template first, that weapon is hit instead of the \textit{Side} armor behind it (Figure~\ref{fig:diagram_side_keyword}).
+  \item \textbf{Wedge \& Throws X:} An upright \textit{Wedge} reduces base throw strength to 0, but \textit{Throws X} bonuses are added afterward—attacks whose base throw is reduced to 0 by absorption or a wedge still throw if total throw strength $> 0$.
+  \item \textbf{Overhead Weapons:} Targets a random component along the contact line rather than the outermost component and causes no throw on the target. The attacking weapon still receives normal recoil feedback.
+  \item \textbf{Trigger Weapons:} If an opposing weapon makes contact, a \textit{Trigger} weapon only attacks if the contact is not removed by a throw. If both combatants have \textit{Trigger} weapons, both attack. A \textit{Trigger} weapon that does not attack suffers no recoil feedback, and its template does not count for weapon-on-weapon contact assignment (assumed kept out of the way until triggered).
+  \item \textbf{Reset \& Knockout Immunity:} A self-righting weapon that is temporarily inactive due to \textit{Reset} does not cause an inverted robot to be considered knocked out.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 8.25);
+    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 8.10) {Callout: \textit{Side} Extended Full-Side Bar vs.\ Weapon Template Hits};
+
+    \draw[fill=boxBg!65, draw=accentBlue, dashed, line width=1.1pt, rounded corners=2pt] (3.90, 0.45) rectangle (9.90, 5.05);
     \node[font=\fontsize{6}{7}\selectfont\bfseries, text=accentBlue, anchor=south west] at (4.00, 0.52) {Robot Chassis (Front $\uparrow$)};
 
-    % LAYER 1 (UNDERNEATH THE CARD): Extended Side Bar
-    % Exact same visible height as the rotated UHMW card border: y in [3.62, 4.83] (height 1.21cm),
-    % extending across the full width of the chassis: x in [3.90, 9.90]
     \fill[kw_side!22] (3.90, 3.62) rectangle (9.90, 4.83);
     \fill[pattern=north east lines, pattern color=kw_side!45] (3.90, 3.62) rectangle (9.90, 4.83);
     \draw[draw=kw_side, line width=1.15pt] (3.90, 3.62) rectangle (9.90, 4.83);
 
-    % Height dimension bracket on right edge of chassis showing bar = card height
     \draw[draw=kw_side!85!black, line width=0.7pt, {Bar[width=2mm]}-{Bar[width=2mm]}] (10.08, 3.62) -- (10.08, 4.83);
     \node[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=kw_side!85!black, align=left, anchor=west] at (10.16, 4.225) {Same height\\as Side card};
 
-    % Label on the open right half of the extended bar
     \node[fill=white, fill opacity=0.90, text opacity=1, draw=kw_side, line width=0.5pt, rounded corners=1.5pt,
           font=\fontsize{5.8}{6.8}\selectfont\bfseries, text=kw_side!85!black, align=center, inner sep=2pt]
       at (8.68, 4.225) {Extended \textit{Side} Bar};
 
-    % LAYER 2 (ON TOP OF THE BAR): Robot Component Cards
-    % Card with Side: UHMW Wraparound Armor rotated 90 deg (visible border matches bar y=[3.62, 4.83] flush!)
-    \node[anchor=center, inner sep=0pt] at (5.05, 4.225) {%
-      \includegraphics[height=2.03cm, angle=90]{../CardImages/UHMW_Wraparound_Armor.png}%
-    };
+    \node[anchor=center, inner sep=0pt] at (5.05, 4.225) {\includegraphics[height=2.03cm, angle=90]{../CardImages/UHMW_Wraparound_Armor.png}};
+    \node[anchor=center, inner sep=0pt] at (6.90, 3.76) {\includegraphics[height=1.63cm]{../CardImages/Vertical_Spinner.png}};
+    \node[anchor=center, inner sep=0pt] at (8.70, 2.20) {\includegraphics[height=1.60cm]{../CardImages/Snap_Wheels.png}};
+    \node[anchor=center, inner sep=0pt] at (5.05, 2.20) {\includegraphics[height=1.60cm]{../CardImages/Snap_Wheels.png}};
+    \node[anchor=center, inner sep=0pt] at (6.90, 1.45) {\includegraphics[height=1.50cm, angle=90]{../CardImages/Tattu_450_4S.png}};
 
-    % Weapon card: Vertical Spinner upright at front center (x in [6.36, 7.44], y in [2.95, 4.58])
-    \node[anchor=center, inner sep=0pt] at (6.90, 3.76) {%
-      \includegraphics[height=1.63cm]{../CardImages/Vertical_Spinner.png}%
-    };
+    \draw[fill=arenaRed!28, draw=arenaRed, line width=1.1pt, rounded corners=1pt] (6.73, 4.58) rectangle (7.07, 6.28);
+    \node[fill=white, draw=arenaRed, line width=0.5pt, rounded corners=1.5pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed, inner sep=1.5pt, anchor=east] at (6.62, 5.55) {Weapon Template};
 
-    % Components behind the Side bar (protected from front hits that miss the weapon template)
-    \node[anchor=center, inner sep=0pt] at (8.70, 2.20) {%
-      \includegraphics[height=1.60cm]{../CardImages/Snap_Wheels.png}%
-    };
-    \node[anchor=center, inner sep=0pt] at (5.05, 2.20) {%
-      \includegraphics[height=1.60cm]{../CardImages/Snap_Wheels.png}%
-    };
-    \node[anchor=center, inner sep=0pt] at (6.90, 1.45) {%
-      \includegraphics[height=1.50cm, angle=90]{../CardImages/Tattu_450_4S.png}%
-    };
-
-    % LAYER 3: Protruding Weapon Template (Line template centered on Vertical Spinner, extending forward outside chassis)
-    \draw[fill=arenaRed!28, draw=arenaRed, line width=1.1pt, rounded corners=1pt]
-      (6.73, 4.58) rectangle (7.07, 6.28);
-    \node[fill=white, draw=arenaRed, line width=0.5pt, rounded corners=1.5pt,
-          font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed, inner sep=1.5pt, anchor=east]
-      at (6.62, 5.55) {Weapon Template};
-
-    % =============================================================
-    % INCOMING ATTACKS FROM OUTSIDE THE ROBOT
-    % =============================================================
-    % ATTACK 1 (RIGHT): Incoming hit from outside hitting the Extended Side Bar -> Armor is hit!
     \draw[-{Stealth[length=2.8mm]}, line width=2.0pt, draw=kw_side!90!black] (8.70, 6.95) -- (8.70, 4.85);
-    % Dotted blocked line showing hit stops at the bar before reaching Snap Wheels
     \draw[dotted, line width=1.0pt, draw=gray!70] (8.70, 3.62) -- (8.70, 3.05);
     \fill[kw_side!90!black] (8.70, 4.83) circle [radius=0.11];
     \draw[white, line width=0.6pt] (8.70, 4.83) circle [radius=0.11];
-    \node[fill=kw_side, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt, anchor=south]
-      at (8.95, 7.00) {Incoming Attack 1};
+    \node[fill=kw_side, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt, anchor=south] at (8.95, 7.00) {Incoming Attack 1};
 
-    % ATTACK 2 (CENTER): Incoming hit from outside hitting the Weapon Template -> Weapon is hit!
     \draw[-{Stealth[length=2.8mm]}, line width=2.0pt, draw=arenaRed] (6.90, 6.95) -- (6.90, 6.30);
     \fill[arenaRed] (6.90, 6.28) circle [radius=0.11];
     \draw[white, line width=0.6pt] (6.90, 6.28) circle [radius=0.11];
-    \node[fill=arenaRed, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt, anchor=south]
-      at (6.55, 7.00) {Incoming Attack 2};
+    \node[fill=arenaRed, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt, anchor=south] at (6.55, 7.00) {Incoming Attack 2};
 
-    % =============================================================
-    % EXPLANATORY CALLOUT BOXES (LEFT & RIGHT)
-    % =============================================================
-    % Left Box 1: Attack 2 hits weapon template
     \node[draw=arenaRed, fill=arenaRed!7, rounded corners=2.5pt, line width=0.8pt,
           text width=3.15cm, font=\fontsize{6.3}{7.6}\selectfont, text=textDark, align=left, inner sep=4pt, anchor=north west]
       (boxWpn) at (0.25, 6.75) {%
@@ -1061,7 +1180,6 @@ The first remaining component on the robot along the line corresponding to the c
       };
     \draw[-{Stealth[length=1.8mm]}, line width=0.9pt, draw=arenaRed] (boxWpn.east |- 0,6.28) -- (6.75, 6.28);
 
-    % Left Box 2: Card with Side explanation
     \node[draw=kw_side, fill=kw_side!8, rounded corners=2.5pt, line width=0.8pt,
           text width=3.15cm, font=\fontsize{6.3}{7.6}\selectfont, text=textDark, align=left, inner sep=4pt, anchor=north west]
       (boxCard) at (0.25, 4.10) {%
@@ -1070,7 +1188,6 @@ The first remaining component on the robot along the line corresponding to the c
       };
     \draw[-{Stealth[length=1.8mm]}, line width=0.9pt, draw=kw_side!85!black] (boxCard.east |- 0,3.85) -- (4.00, 3.85);
 
-    % Right Box 1: Attack 1 hits extended Side bar
     \node[draw=kw_side, fill=kw_side!8, rounded corners=2.5pt, line width=0.8pt,
           text width=4.35cm, font=\fontsize{6.3}{7.6}\selectfont, text=textDark, align=left, inner sep=4pt, anchor=north east]
       (boxBar) at (15.95, 6.75) {%
@@ -1079,7 +1196,6 @@ The first remaining component on the robot along the line corresponding to the c
       };
     \draw[-{Stealth[length=1.8mm]}, line width=0.9pt, draw=kw_side!85!black] (boxBar.west |- 0,5.60) -- (8.82, 5.60);
 
-    % Right Box 2: Depth rule reminder
     \node[draw=boxBorder, fill=boxBg, rounded corners=2.5pt, line width=0.8pt,
           text width=4.35cm, font=\fontsize{6.3}{7.6}\selectfont, text=textDark, align=left, inner sep=4pt, anchor=south east]
       (boxNote) at (15.95, 0.45) {%
@@ -1093,471 +1209,111 @@ The first remaining component on the robot along the line corresponding to the c
   \label{fig:diagram_side_keyword}
 \end{figure}
 
-\subsection{Inert Contact (Pushing Match)}
+\subsection{Card-Specific Interactions}
 
-Inert contact occurs when non-weapon chassis templates overlap after a movement step (or weapons collide without active strike areas):
-\begin{enumerate}[leftmargin=*, noitemsep, topsep=1pt]
-  \item Movement is done one step at a time (each tile move or rotation), checking for template overlap after each step. An inert collision occurs if chassis templates overlap without weapon template overlap. (If a weapon template overlaps an opposing robot, active contact occurs at that point and the rest of the movement for that action does not occur.)
-  \item The passive (stationary) robot is pushed in the direction the active (moving) robot is moving for the remaining steps of that action card. \textbf{Robots are not rotated by pushing, only deflected} (the passive robot keeps its current facing unchanged).
-  \item \textbf{Moving Out of Contact:} Robots cannot end contact overlapping each other. After contact resolution (if no throw occurs), the \textbf{passive robot} is moved back out of contact until the templates no longer overlap---unless the \textbf{active robot} is raised, or moving the passive robot back would result in it colliding with a wall, in which case the \textbf{active robot} is moved back out of contact instead.
-  \item \textbf{Wall Boundaries:} When a robot's template would extend past a wall (for example, due to rotating), it is pushed back into the arena tile-by-tile until completely inside. If an active weapon touches a wall, its damage marker is moved back to the first stage.
-\end{enumerate}
-
-\begin{figure}[H]
-  \centering
-  \adjustbox{max width=\linewidth}{%
-  \begin{tikzpicture}[x=1cm, y=1cm]
-    % PANEL 1: Step 1 (Template Overlap on Move)
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 4.8) rectangle (7.9, 9.3);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 9.15) {Step 1: Template Overlap on Move};
-
-    \setGrid{0.6}{5.1}{0.75}
-    \gridDraw{0}{0}{9}{5}
-
-    % Bot A (Square, Blue facing East, moved into overlap at (2.5, 2.5))
-    \gridSquare[blue]{2.5}{2.5}{90}
-    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=accentBlue]{2.5}{1.3}{Active (A)}
-
-    % Bot B (Triangle, Red facing West at (4.5, 2.5))
-    \gridTriangle[red]{4.5}{2.5}{270}
-    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=arenaRed]{6.4}{3.5}{Passive (B)}
-
-    % Overlap marker
-    \gridDot[primaryDark]{3.25}{2.5}
-    \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{3.25}{4.0}{Overlap}
-    \gridNode[fill=accentBlue, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[1] Templates Overlap After Step}
-
-    % PANEL 2: Step 2 (Push Without Rotation)
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 4.8) rectangle (16.2, 9.3);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 9.15) {Step 2: Push \& Deflect (No Rotation)};
-
-    \setGrid{8.9}{5.1}{0.75}
-    \gridDraw{0}{0}{9}{5}
-
-    % Ghost start positions
-    \gridSquare[ghost]{2.5}{2.5}{90}
-    \gridTriangle[ghost]{4.5}{2.5}{270}
-
-    % Advanced bots (+1 tile East)
-    \gridSquare[blue]{3.5}{2.5}{90}
-    \gridTriangle[red]{5.5}{2.5}{270}
-    \draw[-{Stealth[length=2.5mm]}, line width=1.8pt, draw=arenaRed] \gridPt{2.5}{2.5} -- \gridPt{6.0}{2.5};
-    \gridNode[fill=arenaRed, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[2] Passive Deflected (Facing Unchanged)}
-
-    % PANEL 3: Step 3 (Wall Block or Raised Active Robot)
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0.0) rectangle (7.9, 4.5);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 4.35) {Step 3: Wall Block (or Active Raised)};
-
-    \setGrid{0.6}{0.3}{0.75}
-    \gridDraw{0}{0}{9}{5}
-
-    % Arena wall along x=7.0
-    \fill[wallBlack] \gridPt{6.95}{0.4} rectangle \gridPt{7.20}{4.6};
-    \gridNode[fill=wallBlack, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{8.0}{3.9}{Wall}
-
-    % Passive Bot B against wall at (6.5, 2.5) facing West
-    \gridTriangle[red]{6.5}{2.5}{270}
-    % Active Bot A ghost in overlap at (4.5, 2.5), moved back to (3.5, 2.5)
-    \gridSquare[ghost]{4.5}{2.5}{90}
-    \gridSquare[blue]{3.5}{2.5}{90}
-
-    % Move-back arrow on Active Bot A
-    \draw[-{Stealth[length=2.4mm]}, line width=1.8pt, draw=arenaRed] \gridPt{4.5}{3.7} -- \gridPt{3.5}{3.7};
-    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.8}{6.8}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{2.2}{3.7}{Active backs up}
-    \gridNode[fill=arenaRed, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[3] Active Moves Back if Passive Hits Wall}
-
-    % PANEL 4: Step 4 (Separated Out of Contact)
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 0.0) rectangle (16.2, 4.5);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 4.35) {Step 4: Passive Moved Out of Contact};
-
-    \setGrid{8.9}{0.3}{0.75}
-    \gridDraw{0}{0}{9}{5}
-
-    % Active Bot A at (3.5, 2.5), Passive Bot B moved back from (5.5, 2.5) to (6.5, 2.5)
-    \gridSquare[blue]{3.5}{2.5}{90}
-    \gridTriangle[ghost]{5.5}{2.5}{270}
-    \gridTriangle[red]{6.5}{2.5}{270}
-    \draw[-{Stealth[length=2.2mm]}, line width=1.5pt, draw=accentBlue] \gridPt{5.5}{4.2} -- \gridPt{6.5}{4.2};
-    \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=2pt, inner sep=2pt]{3.2}{4.2}{Templates Clear}
-    \gridNode[fill=accentBlue, text=white, font=\fontsize{6.5}{7.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{4.5}{0.5}{[4] Passive Moved Back Out of Overlap}
-  \end{tikzpicture}%
-  }
-  \caption{Step-by-Step Resolution of Inert Contact, Deflection Without Rotation, and Separation}
-  \label{fig:diagram_inert_contact}
-\end{figure}
-
-\subsection{Active Contact (Weapon Hits)}
-
-When weapons collide with an opponent:
-\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
-  \item All weapons involved in the contact are assumed to hit, and they deal weapon damage \inlineIcon{\resourceW} equal to the value of the current stage on their damage bar to the single outermost component contacted (damage does not penetrate inwards), then move their damage marker back to Stage~1---unless a weapon has \textbf{Overhead} (which hits a random component along the contact line instead of the outermost and causes no throw) or \textbf{Trigger} (which only attacks if the contact has not been removed by a throw).
-  \item Then both robots are thrown away from the contact. Base throw strength is equal to weapon damage \inlineIcon{\resourceW} minus the absorption of the hit component (minimum 0), or 0 if hitting an upright wedge. Any bonuses to throw strength (such as \textbf{Throws X}) are then added on top; attacks whose base throw is reduced to 0 by absorption or a wedge still throw if their total throw strength is greater than 0.
-  \item Thrown distance is the roll of a six-sided die or the throw strength, whichever is lower (measured in grid squares away from contact).
-  \item \textbf{Random Rotation After a Throw:} Thrown robot orientation is determined by rolling a six-sided die (d6):
-  \begin{center}
-  \small
-  \begin{tabular}{c l}
-    \toprule
-    \textbf{d6 Roll} & \textbf{Orientation Adjustment} \\
-    \midrule
-    \textbf{1} & $45^\circ$ Anticlockwise \\
-    \textbf{2} & $45^\circ$ Clockwise \\
-    \textbf{3} & $90^\circ$ Anticlockwise \\
-    \textbf{4} & $90^\circ$ Clockwise \\
-    \textbf{5} & $180^\circ$ (Reversed) \\
-    \textbf{6} & No Rotation (Facing Unchanged) \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \item Weapons receive feedback equal to half the combined attack strength in the contact.
-  \item If after active contact the robots are still in contact, proceed with inertial contact.
-\end{itemize}
-
-If a robot has multiple weapons that make contact, determine which component each hits independently, the throw strength is the maximum throw transferred, and each receives the full feedback.
-Similarly if a weapon contacts multiple components at once, each component is damaged, and the throw strength received is the maximum that would be transferred. For weapons with multiple points of contact they can both hit the same thing, but they only deal damage once.
-
-\begin{summarybox}{Contact Classification Quick Reference}
-\begin{tabularx}{\textwidth}{l X}
-  \textbf{Contact Type} & \textbf{Resolution Mechanism} \\
-  \midrule
-  \textbf{Active Contact} & Weapon strikes component $\rightarrow$ Deals weapon damage \inlineIcon{\resourceW} to outermost component contacted $\rightarrow$ Base throw strength equals weapon damage \inlineIcon{\resourceW} minus absorption of hit component (minimum 0), or 0 against an upright wedge, plus bonuses to throw strength (attacks with 0 base throw after absorption/wedge still throw if total throw strength $> 0$) $\rightarrow$ Weapons take feedback equal to half combined attack strength $\rightarrow$ Thrown distance in grid squares is lower of die roll or throw strength $\rightarrow$ Thrown robot orientation determined by d6 roll ($45^\circ$/$90^\circ$/$180^\circ$/None) $\rightarrow$ Flip a card onto the mat; at most one touched component experiences feedback equal to throw strength (opponent chooses if multiple are touched). If robots remain in contact, proceed with inertial contact. \\
-  \addlinespace[3pt]
-  \textbf{Inert Contact} & Chassis templates overlap without weapon overlap $\rightarrow$ Active robot pushes passive robot along remaining steps of current Action Card without rotating it (only deflecting) $\rightarrow$ After contact resolution, passive robot moves back out of overlap (unless active robot is raised or moving passive back would hit a wall, in which case active robot moves back instead). \\
-\end{tabularx}
-\end{summarybox}
-
-\subsection{The Ground Game}
-
-Wedges and forks can both inflict the raised status on opponents when they hit. A robot is only raised for the action it makes contact; while a robot is raised, any time it would push another robot instead it is moved back from the contact, and its \textbf{Throws X} bonuses do not apply.
-
-Forks always raise wedges. Otherwise, when both robots would be raised in the same contact (wedge vs.\ wedge or forks vs.\ forks), randomly choose one by rolling a dice: that one is raised and the other isn't.
-
-\clearpage
-
-% ==============================================================================
-% PAGE 6: COMBAT RESOLUTION, DAMAGE & STATUS EFFECTS
-% ==============================================================================
-
-\section{Combat Resolution, Damage \& Status Effects}
-
-\subsection{Throws \& Inversion}
-
-A robot that is thrown is moved a distance in grid squares equal to the lower of a die roll (d6) or the throw strength away from the contact point along the center-to-center line. \textbf{If a robot is thrown, its remaining action cards for the round do not happen.}
-Robot orientation after a throw is decided by rolling a d6 on the random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or no rotation).
-If the throw strength minus the thrown distance is greater than the flip value of the chassis, the robot is \textbf{inverted} (lower rolled distances represent high-arching vertical throws rather than horizontal displacement).
-After the throw, flip a card onto the mat from at least 30cm above. Drop it again if it doesn't land on the mat. At most one component is hit: if the card touches one component, that component experiences feedback equal to the throw strength; if it touches more than one component, the opponent chooses which single touched component is hit. (If the card touches no components, no throw shock occurs.)
-If the robot is pushed or thrown into a marked \textbf{Hazard Wall}, it is \textbf{immediately knocked out}.
-If an active weapon touches a wall, its damage marker is moved back to the first stage.
-
-\begin{figure}[H]
-  \centering
-  \adjustbox{max width=\linewidth}{%
-  \begin{tikzpicture}[x=1cm, y=1cm]
-    % PANEL 1: Active Weapon Strike & Outward Throw Direction on Grid
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (9.8, 6.0);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 5.85) {Active Strike, Center-to-Center Line \& Grid Throw};
-
-    % Visible Grid (14 cols x 7 rows, step 0.65cm)
-    \setGrid{0.5}{0.4}{0.65}
-    \gridDraw{0}{0}{14}{7}
-
-    % Bot A (Square, Blue facing East with weapon bar, centered at (1.5, 3.5))
-    \gridSquare[blue, weapon=bar]{1.5}{3.5}{90}
-    \gridNode[below=2pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=primaryDark]{1.5}{3.5}{$C_A$}
-
-    % Bot B at impact (Triangle, ghost outline facing West, centered at (4.5, 3.5))
-    \gridTriangle[ghost]{4.5}{3.5}{270}
-    \gridNode[below=2pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=gray!80!black]{4.5}{3.5}{$C_B$}
-
-    % Contact point marker
-    \gridDot[arenaRed]{2.7}{3.5}
-    \gridNode[fill=white, draw=arenaRed, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1pt]{2.7}{4.8}{Strike}
-
-    % Center-to-center dashed line extending outward
-    \draw[dashed, line width=1.2pt, draw=textDark] \gridPt{0.5}{3.5} -- \gridPt{13.5}{3.5};
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark]{6.6}{2.8}{Center Line}
-
-    % Throw vector along center line (away to gx=9.5)
-    \draw[-{Stealth[length=3.0mm]}, line width=2.2pt, draw=arenaRed] \gridPt{4.5}{3.5} -- \gridPt{9.5}{3.5};
-
-    % Thrown Bot B at Landing Grid Position (shifted to tile center (9.5, 3.5), rotated 45 deg CW via d6 roll)
-    \gridTriangle[red]{9.5}{3.5}{315}
-    \gridNode[fill=arenaRed, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1.5pt, inner sep=1.5pt]{6.5}{4.3}{Throw: $d \le \text{Strength}$}
-
-    % Rotation indicator badge
-    \draw[-{Stealth[length=2.2mm]}, line width=1.4pt, draw=accentBlue] \gridPt{10.6}{4.4} arc (60:-40:0.7);
-    \gridNode[fill=white, draw=accentBlue, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{11.5}{5.2}{d6 Rotation ($45^\circ$)}
-    \gridNode[fill=primaryDark, text=white, font=\fontsize{6}{7}\selectfont\bfseries, rounded corners=1.5pt, inner sep=2pt]{9.5}{0.8}{Landing Position}
-
-    % PANEL 2: Hazard Wall Elimination on Grid
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (10.2, 0) rectangle (16.2, 6.0);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (10.35, 5.85) {Hazard Wall Elimination on Grid};
-
-    % Visible Grid (8 cols x 7 rows, step 0.65cm)
-    \setGrid{10.5}{0.4}{0.65}
-    \gridDraw{0}{0}{8}{7}
-
-    % Boundary Perimeter Wall along gx=6.0
-    \fill[wallBlack] \gridPt{5.9}{0.5} rectangle \gridPt{6.1}{6.5};
-
-    % Hazard Wall Hatching outside perimeter
-    \fill[yellow!90!amberNote] \gridPt{6.1}{0.5} rectangle \gridPt{7.5}{6.5};
-    \fill[pattern=north east lines, pattern color=primaryDark, line width=1.2pt] \gridPt{6.1}{0.5} rectangle \gridPt{7.5}{6.5};
-    \draw[line width=1.0pt, draw=primaryDark] \gridPt{7.5}{0.5} -- \gridPt{7.5}{6.5};
-    \gridNode[fill=primaryDark, text=white, font=\fontsize{5.5}{6.5}\selectfont\bfseries, rounded corners=1pt, inner sep=1.5pt]{6.8}{6.7}{Hazard}
-
-    % Ghost bot start (tile center (1.5, 3.5))
-    \gridSquare[ghost]{1.5}{3.5}{90}
-
-    % Throw vector into hazard wall
-    \draw[-{Stealth[length=2.8mm]}, line width=2.2pt, draw=arenaRed] \gridPt{2.5}{3.5} -- \gridPt{3.5}{3.5};
-
-    % Bot contacting hazard wall (tile center (4.5, 3.5))
-    \gridSquare[blue]{4.5}{3.5}{90}
-    \gridNode[fill=white, inner sep=1pt, font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=arenaRed]{3.0}{4.9}{Thrown}
-    \gridDot[arenaRed]{5.9}{3.5}
-
-    % Elimination Badge
-    \gridNode[fill=arenaRed, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner sep=3pt]{3.5}{1.0}{STATUS: KNOCKED OUT}
-  \end{tikzpicture}%
-  }
-  \caption{Active Weapon Hits, Center-to-Center Throw Line, and Hazard Wall Elimination}
-  \label{fig:diagram_active_contact}
-\end{figure}
-
-\subsection{Damage Resolution}
-
-Weapon damage \inlineIcon{\resourceW} applies only to the single outermost component contacted (internal components are damaged via throw shock):
-
-\begin{itemize}
-  \item \textbf{Component Damaged:} A component is damaged if the damage level that hits it is equal to or greater than its durability.
-  \item \textbf{Component Destroyed:} A component is destroyed if the damage level that hits it is equal to or greater than twice its durability.
-  \item \textbf{Repeated Damage:} If a damaged component takes damage equal to or greater than its durability again, it is destroyed.
-  \item \textbf{Absorption on Destruction:} If a component is destroyed, it absorbs damage equal to its durability instead of its absorption.
-\end{itemize}
-
-\subsection{Feedback}
-
-Feedback represents components over-straining themselves under combat loads. It is damage that progresses back from the source component down the supply tree until the damage is all absorbed. At any branch where a component is supplied by multiple components, the owning player chooses one supplying component to take the full remaining feedback.
-
-\subsection{Status Effects}
-
-\begin{description}[leftmargin=!, labelwidth=2.5cm, font=\bfseries\color{primaryDark}]
-  \item[Inverted:] While a robot is inverted, weapons, drive \inlineIcon{\resourceM}, and component abilities (such as wedges and forks) without the \textit{invertible} keyword don't work. If an inverted robot would be inverted again, it becomes the right way up.
-  \item[Raised:] Inflicted by wedges or forks during contact. A robot is only raised for the action it makes contact. While a robot is raised, any time it would push another robot instead it is moved back from the contact, and its \textbf{Throws X} bonuses do not apply.
-\end{description}
-
-\begin{figure}[H]
-  \centering
-  \begin{tikzpicture}[x=1cm, y=1cm]
-    % -------------------------------------------------------------
-    % ROW 1: AUTOMATA CARD SHEET LAYOUT & FORK POSITIONS
-    % -------------------------------------------------------------
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 4.2) rectangle (16.2, 8.8);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 8.65) {Automata Layout: Locating Fork Cards on the Robot Sheet (Nightwing Wide)};
-
-    % Layout image (height=2.85cm)
-    \node[anchor=west] at (0.3, 5.75) {\includegraphics[height=2.85cm]{images/automata_nightwing_layout.png}};
-
-    % Callout arrows pointing down to bumper cards
-    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=amberNote!90!black] at (1.30, 7.65) {Fork L};
-    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=amberNote!90!black] (1.30, 7.48) -- (1.30, 7.20);
-
-    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=arenaRed] at (2.56, 7.65) {Discs};
-    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=arenaRed] (2.56, 7.48) -- (2.56, 7.20);
-
-    \node[font=\fontsize{6}{7}\selectfont\bfseries, text=amberNote!90!black] at (3.82, 7.65) {Fork R};
-    \draw[-{Stealth[length=1.8mm]}, line width=1.3pt, draw=amberNote!90!black] (3.82, 7.48) -- (3.82, 7.20);
-
-    % Explanatory Card on Right side of Row 1
-    \node[draw=boxBorder, fill=boxBg, rounded corners=2pt, font=\scriptsize\bfseries, text=primaryDark, align=center, inner sep=5pt] at (11.7, 6.4) {Forks in Front Bumper Slots\\(Contact in line with forks causes Raised)};
-
-    % -------------------------------------------------------------
-    % ROW 2: ENGAGEMENT COMPARISON ON VISIBLE GRID
-    % -------------------------------------------------------------
-    % PANEL 1: Positive Engagement (In Line with Fork)
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (7.9, 4.0);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (0.15, 3.85) {Positive: Contact In Line with Fork};
-
-    % Visible Grid (10 cols x 5 rows, step 0.60cm)
-    \setGrid{0.5}{0.30}{0.60}
-    \gridDraw{0}{0}{10}{5}
-
-    % Bot A (Wide facing North with forks, centered on tile (3.5, 1.5))
-    \gridWide[blue, weapon=forks]{3.5}{1.5}{0}
-
-    % Opponent Bot B (Square, Red facing South, centered on tile (2.5, 2.5)) contacting in line with Fork L
-    \gridSquare[red]{2.5}{2.5}{180}
-    \gridDot[arenaRed]{2.725}{1.9}
-
-    % Dotted line through opponent in line with fork
-    \draw[densely dotted, line width=1.5pt, draw=amberNote!90!black] \gridPt{2.725}{0.8} -- \gridPt{2.725}{3.9};
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=amberNote!90!black]{2.725}{4.35}{In Line with Fork L}
-
-    % Status Badge
-    \gridNode[fill=arenaRed, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner sep=3.5pt]{7.8}{2.7}{STATUS: RAISED}
-    \gridNode[font=\fontsize{6}{7}\selectfont\bfseries, text=textDark, align=center]{7.8}{1.5}{Opponent hit\\in line with fork}
-
-    % PANEL 2: Negative Engagement (Flank Contact Outside Forks)
-    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (8.3, 0) rectangle (16.2, 4.0);
-    \node[fill=primaryDark, text=white, font=\footnotesize\bfseries, rounded corners=2pt, anchor=north west] at (8.45, 3.85) {Negative: Flank Contact (Outside Forks)};
-
-    % Visible Grid
-    \setGrid{8.8}{0.30}{0.60}
-    \gridDraw{0}{0}{10}{5}
-
-    % Bot A (Wide facing North with forks, centered on tile (3.5, 1.5))
-    \gridWide[blue, weapon=forks]{3.5}{1.5}{0}
-
-    % Fork lines extending slightly into space (not contacting)
-    \draw[densely dotted, line width=1.3pt, draw=amberNote!90!black] \gridPt{2.725}{1.9} -- \gridPt{2.725}{3.0};
-    \draw[densely dotted, line width=1.3pt, draw=amberNote!90!black] \gridPt{4.275}{1.9} -- \gridPt{4.275}{3.0};
-
-    % Opponent Bot B (Square, Red facing West, centered on tile (5.5, 1.5)) contacting from right flank
-    \gridSquare[red]{5.5}{1.5}{270}
-    \gridDot[primaryDark]{5.0}{1.5}
-    \draw[-{Stealth[length=2.2mm]}, draw=textDark, line width=1.2pt] \gridPt{7.7}{1.5} -- \gridPt{6.6}{1.5};
-
-    % Status Badge
-    \gridNode[fill=gray!80!black, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner sep=3.5pt, anchor=east]{10.4}{3.6}{STATUS: NOT RAISED}
-    \gridNode[font=\fontsize{5.5}{6.5}\selectfont\bfseries, text=textDark, align=right, anchor=east]{10.4}{2.5}{Flank contact\\outside forks}
-  \end{tikzpicture}
-  \caption{Fork Engagement (Raised Status) and Mechanical Penalties}
-  \label{fig:diagram_forks_raised}
-\end{figure}
-
-\begin{summarybox}{Damage \& Feedback Rules Summary}
+\begin{center}
 \small
-\begin{itemize}[leftmargin=*, itemsep=1.5pt, topsep=1pt, parsep=0pt]
-  \item \textbf{Direct Weapon Damage \inlineIcon{\resourceW}:} Weapon damage \inlineIcon{\resourceW} applies only to the single outermost component hit; excess damage does not penetrate inwards (throw shock covers internals).
-  \item \textbf{Damage Conditions:} A component is \textbf{Damaged} if it takes damage equal to or greater than its durability, and \textbf{Destroyed} if it takes damage equal to or greater than twice its durability. Absorption on destruction is equal to its durability. Absorption reduces base throw strength received during attacks (applied before bonuses to throw strength; upright wedges reduce base throw to 0).
-  \item \textbf{Throw Distance \& Shock:} Thrown distance in grid squares is the lower of a die roll (d6) or the throw strength. Thrown robot orientation is determined by the d6 random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or none). Flip a card onto the mat from at least 30cm above (drop it again if it doesn't land on the mat); at most one touched component experiences feedback equal to the throw strength (opponent chooses if multiple are touched).
-  \item \textbf{Ending Positions:} After contact resolution (without a throw), the passive robot is moved back out of overlap (unless the active robot is raised or moving the passive robot back would hit a wall, in which case the active robot is moved back instead). Pushing never rotates a robot, only deflects it.
-  \item \textbf{Wall Collisions:} Driving into a wall stops the robot. When a robot's template would extend past a wall (e.g. from rotating), it is pushed back into the arena tile-by-tile until completely inside. If moving the passive robot back out of contact would hit a wall, the active robot is moved back instead. If an active weapon touches a wall, its damage marker is moved back to the first stage.
-  \item \textbf{Feedback Backward Propagation:} Reverse flow from component back down the supply tree until absorbed; at any branch with multiple suppliers, the owning player chooses one supplier to take the full remaining feedback.
-\end{itemize}
-\end{summarybox}
-
-\subsection{Rules Clarifications}
-\begin{itemize}[leftmargin=*, itemsep=2pt, topsep=1pt, parsep=0pt]
-  \item \textbf{Ground Game while Raised:} A robot is only raised for the action it makes contact. While raised, any time it would push another robot instead it is moved back from the contact. Wedges remain active and are not cancelled while raised. When both robots would be raised in the same contact, randomly roll a die to determine which one is raised (that one is raised and the other is not).
-  \item \textbf{Overhead Weapons:} An Overhead weapon targets a random component along the contact ray rather than the single outermost component. If the target robot has an active upright \textit{Titanium Top Plate}, it is hit instead, even if not on the ray. Overhead weapons cause no throw on the target, but the attacking weapon still receives recoil feedback normally.
-  \item \textbf{Trigger Weapons:} A weapon with \textit{Trigger} only attacks if the contact has not been removed by a throw. If both combatants have Trigger weapons, both will attack. A Trigger weapon that does not attack does not suffer recoil feedback.
-  \item \textbf{Crushing Claw:} Following a successful hit with the Crushing Claw, on the next turn the target moves along with this robot during the movement phase as if in inertial contact and as if raised (contributing zero motion). On the subsequent turn, the claw is inactive due to its \textit{Reset} keyword.
-  \item \textbf{Hammer Saw:} The Hammer Saw has the ability text ``does not get hit by weapons''. When determining the component hit by an opposing weapon attack, the Hammer Saw is bypassed and cannot be targeted or damaged by weapons.
-\end{itemize}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{l X}
+  \toprule
+  \textbf{Card} & \textbf{Special Rule / Interaction} \\
+  \midrule
+  \textbf{Titanium Top Plate} & While active and upright, any opposing \textit{Overhead} attack hits this component instead—even if it is not on the contact ray. \\
+  \textbf{Crushing Claw} & After a successful hit, on the next turn the target moves along with this robot during movement as if in inert contact and raised (contributing zero motion). On the subsequent turn, the claw is inactive due to \textit{Reset}. \\
+  \textbf{Hammer Saw} & ``Does not get hit by weapons.'' Bypassed when determining which component an opposing weapon strikes; cannot be targeted or damaged by weapons. \\
+  \textbf{NightWing AR500 Disc} & Unless inverted, its attacks skip past components that do not have \textit{Wedge}, \textit{Forks}, or drive \inlineIcon{\resourceM}. \\
+  \textbf{Lifter Claw} & Deals no direct component damage, and always inverts the target on a hit. \\
+  \textbf{Nautiloid Drum Chassis} & Flip strength is doubled against hits on the side of the chassis. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
 
 \clearpage
 
 % ==============================================================================
-% PAGE 7: GAME FORMATS & TOURNAMENT PLAY
+% GAME FORMATS & AUTOMATON ROBOTS
 % ==============================================================================
 
 \section{Game Formats}
 
-You can play with any combination of construction format and combat format.
-Currently the most tested playstyle is preconstucted solo play, but adjust to your
-playgroup size and preferences.
+Combine any construction format with any combat format. Default limits are \textbf{weight 40} and \textbf{budget \$50} (matching the preconstructed automata). Currently, preconstructed solo play is the most tested format.
 
 \subsection{Construction Formats}
-Here are the options for how to arrange building your robot.
-Constructed works well if you all spend time preparing in advance,
-limited works well as a more all in 1 board game type experience, 
-and preconstructed is a good way to get straight into combat.
-
-The default weight limit is 40 and default budget is \$50.
-Feel free to set a different limits, but that is the number used for the automata and therefore preconstructed robots. 
-
-\subsubsection{Constructed}
-
-\begin{itemize}[itemsep=1pt, topsep=0.5pt, parsep=0pt]
-  \item Each player brings a build deck up to the budget chosen.
-  \item Each player should already have a strong idea of how they want to build their robot from that deck.
-  \item You each build a robot from that within the weight budget and fight with those.
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Constructed:} Bring a pre-planned build deck within the budget, then build a robot within the weight limit.
+  \item \textbf{Limited:} Draft from a shared central pool split into \textbf{basic cards} (cost \$0--\$1, infinite supply; proxy if needed) and a face-up market of \textbf{9 special cards} (refilled as taken). Cards taken cannot be returned, and total cost cannot exceed the budget.
+  \item \textbf{Preconstructed:} Pick an automaton sheet and play directly (ignoring the automaton AI table). Great for first games or jumping straight into combat.
 \end{itemize}
-
-\subsubsection{Limited}
-
-\begin{itemize}[itemsep=1pt, topsep=0.5pt, parsep=0pt]
-  \item There is a pool in the middle of cards, split into basic (zero and 1 cost) and special (the rest).
-  \item You can grab anything from the basic pile as you like, and there is considered to be an infinite supply of them (proxy if needed).
-  \item For special cards, there is a market of 9 face-up cards you can take from, after which you must reveal the next card from the special card deck. You cannot return any card you have taken to the supply once you have taken it.
-  \item You cannot take more total cost than the budget.
-  \item From this pool, you build your robot to fight with.
-\end{itemize}
-
-\subsubsection{Preconstructed}
-
-If you just want to dive right into the action, you can grab one of the automaton robot sheets and play using that (in this case, ignore the automation lines).
-This is a good option for your first game, or if you need to skip building cause a player doesn't have a deck/turned up late.
 
 \subsection{Combat Formats}
-These are the different ways you can arrange the fights between robots.
-For any multi-round format, any components destroyed in previous rounds are discarded and cannot be used in future rounds.
-There is an opportunity to modify your robot between rounds, but you cannot add new components or change the chassis.
+In multi-round formats, destroyed components are discarded permanently; you may rearrange remaining components between rounds, but cannot add new cards or change chassis.
 
-
-\subsubsection{Exhibition}
-The simplest way to play, you just play a single battle and see who wins.
-With more than 2 players you can have a free-for-all or play multiple games starting with 
-the robot fresh each time.
-
-\subsubsection{Grudge Match}
-If playing with 2 players and you want more of a challenge, play this.
-You play a series of the best out of 3 fights using your robots.
-
-\subsubsection{Tournament Play}
-For the authentic combat robotics experience, play a tournament.
-You create a 8-player bracket using your players and fill any gaps with automata.
-Then you play 3 rounds where players play against an opponent at the same win record. 
-
-\subsubsection{Solo Play}
-If you want to play on your own, try creating a robot that can then beat a gauntlet of 5 automata robots.
-Shuffle the automata sheets and play against them one at a time, with destroyed components needing replacing and modification available between rounds.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{l X}
+  \toprule
+  \textbf{Format} & \textbf{Structure} \\
+  \midrule
+  \textbf{Exhibition} & Single battle (or free-for-all / repeated fresh fights). \\
+  \textbf{Grudge Match} & Two-player best-of-3 series with persistent damage between rounds. \\
+  \textbf{Tournament Play} & 8-player bracket (fill empty slots with automata); play 3 rounds pairing equal win records. \\
+  \textbf{Solo Play} & Shuffle 5 automata sheets and fight them in a gauntlet, repairing and modifying between fights. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
 
 \clearpage
 
-
-% ==============================================================================
-% PAGE 8: Automata
-% ==============================================================================
-
 \section{Automaton Robots}
 
-There are some automaton robots which come with a pre-built setup printed on their A3 sheet. You can use dry-erase markers to write on this damage during a fight.
+Automata are pre-built opponents printed on A3 sheets (track damage with dry-erase markers). Roll for their action \textbf{after} choosing your own 2 Action Cards.
 
-They will take actions according to the table written on the right-hand side of their sheet.
-First check the chart to see which table to roll on based on the current state of the robot. Automata consider themselves at max power unless they have an active multi-stage weapon whose damage marker is not at the final stage of its damage bar (e.g. if their weapons are down or at max power, they roll on the max power / charged table).
-Then roll a d6 to see which action they take.
-The possible actions are as follows:
-\begin{itemize}[itemsep=1pt, topsep=0.5pt, parsep=0pt]
-  \item \textbf{Rush:} They will move at maximum speed towards their opponent.
-  \item \textbf{Face:} They rotate on the spot to face their opponent.
-  \item \textbf{Retreat:} They face towards their opponent and move backwards 1 step.
-  \item \textbf{Evade:} Move forwards and perpendicular to the line between the robots. If both directions are clear, choose at random.
+\begin{figure}[H]
+  \centering
+  \adjustbox{max width=\linewidth}{%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[fill=white, draw=boxBorder, line width=0.8pt, rounded corners=3pt] (0, 0) rectangle (16.2, 2.05);
+    \node[fcheader, anchor=north west] at (0.15, 1.94) {Automaton Turn Decision Flow};
+
+    \node[fcblue, text width=4.6cm, minimum height=0.75cm]  (au1) at (2.60, 0.82) {\textbf{1. Check Weapon Power}\\Any active multi-stage weapon below max stage? $\rightarrow$ \textbf{Uncharged}; else \textbf{Charged}};
+    \node[fcbox, text width=4.4cm, minimum height=0.75cm]   (au2) at (8.10, 0.82) {\textbf{2. Roll d6 on Sheet Table}\\Determines intent: \textbf{Rush}, \textbf{Face}, \textbf{Retreat}, or \textbf{Evade}};
+    \node[fcamber, text width=4.6cm, minimum height=0.75cm] (au3) at (13.60, 0.82) {\textbf{3. Pick 2 Legal Action Cards}\\Match intent against opponent's current position within active drive};
+
+    \draw[fcarrow] (au1.east) -- (au2.west);
+    \draw[fcarrow] (au2.east) -- (au3.west);
+  \end{tikzpicture}%
+  }
+\end{figure}
+
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+  \item \textbf{Rush:} Move at maximum speed towards the opponent.
+  \item \textbf{Face:} Rotate on the spot to face the opponent.
+  \item \textbf{Retreat:} Face the opponent and move backwards 1 step.
+  \item \textbf{Evade:} Move forwards perpendicular to the line between the robots (if both directions are clear, choose at random).
 \end{itemize}
-From this you can determine the 2 action cards that they will choose (for each they consider the current position of their opponent within their available drive capacity). 
-Roll this after deciding your own 2 action cards.
 
-\vspace{0.3em}
-\noindent\textbf{Automaton Power Allocation:}\\
-If an automaton robot has insufficient supply to power all connected components, it chooses which components to supply in order: self-righting mechanisms (if it is inverted), then weapons, then drive \inlineIcon{\resourceM}.
+\subsection{Automaton Priority \& Tie-Break Rules}
 
-\vspace{0.3em}
-\noindent\textbf{Automaton Throw Shock Targeting:}\\
-When a flipped throw-shock card touches more than one component on the player's robot, the automaton chooses the touched component with the \textbf{lowest durability} (tie-break: \textbf{closest to a battery}).
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{l X}
+  \toprule
+  \textbf{Decision} & \textbf{Automaton Rule} \\
+  \midrule
+  \textbf{Power Allocation} & When supply is insufficient, power in priority order: (1) self-righting mechanisms (if inverted), (2) weapons, (3) drive \inlineIcon{\resourceM}. \\
+  \textbf{Throw Shock Targeting} & When a flipped card touches $>1$ player component, choose the touched component with \textbf{lowest durability} (tie-break: \textbf{closest to a battery}). \\
+  \textbf{Feedback Branching} & At a branch with multiple suppliers on the automaton, choose the supplier with \textbf{highest absorption} (tie-break: \textbf{highest durability}, then \textbf{farthest from a battery}). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
 
-\vspace{0.3em}
-\noindent\textbf{Automaton Feedback Branching:}\\
-When feedback reaches a branch with multiple suppliers on an automaton robot, it chooses the supplier with the \textbf{highest absorption} (tie-break: \textbf{highest durability}, then \textbf{farthest from a battery}).
-
-
-
-\section{Acknowledgements}
-Many thanks to the helpful people at Itgresa.com who were very cooperative in helping ask all the rights holders about the usage of the images.
-
-\section{AI Usage}
-No images, cards or rules in this game are AI generated. AI was used to help with diagrams, internal tooling and editing.
-We want to use technology to enable creativity, not replace it.
+\vspace{0.2em}
+\begin{overviewbox}
+\footnotesize
+\noindent\textbf{Acknowledgements:} Many thanks to the helpful people at Itgresa.com who were very cooperative in helping ask all the rights holders about the usage of the images.\\[2pt]
+\noindent\textbf{AI Usage:} No images, cards or rules in this game are AI generated. AI was used to help with diagrams, internal tooling and editing. We want to use technology to enable creativity, not replace it.
+\end{overviewbox}
 
 \end{document}
