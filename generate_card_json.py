@@ -175,24 +175,238 @@ WEAPON_TEMPLATE_INFO: dict[str, dict] = {
     },
 }
 
-# Chassis template metadata
+# Chassis template metadata (isotropic 1 arena tile = 140mm)
 CHASSIS_TEMPLATE_INFO: dict[str, dict] = {
     "Square": {
         "icon": "template_square.png",
-        "description": "Square chassis boundary template (220mm x 256mm)",
-        "bounds": "220x256mm",
+        "description": "Square chassis boundary template (257.6mm x 257.6mm on A3 mat)",
+        "bounds": "257.6x257.6mm",
     },
     "Triangle": {
         "icon": "template_triangle.png",
-        "description": "Triangle wedge chassis boundary template (340mm x 256mm)",
-        "bounds": "340x256mm",
+        "description": "Triangle wedge chassis boundary template (392.0mm x 261.8mm on A3 mat)",
+        "bounds": "392.0x261.8mm",
     },
     "Wide": {
         "icon": "template_wide.png",
-        "description": "Wide chassis boundary template (396mm x 170mm)",
-        "bounds": "396x170mm",
+        "description": "Wide 4-tile chassis boundary template (537.6mm x 117.6mm on Half-A2 mat)",
+        "bounds": "537.6x117.6mm",
     },
 }
+
+# Mat-scale weapon clearance template tokens (1 arena board unit = 140mm on all chassis mats)
+MAT_WEAPON_TOKEN_SPECS: list[dict] = [
+    {
+        "template": "Circle",
+        "name": "Circle Mat Weapon Template",
+        "filename": "mat_weapon_template_circle.png",
+        "width_mm": 280.0,
+        "height_mm": 280.0,
+        "dims_note": "radius:140mm (1.0u)\nsize:280x280mm",
+        "description": "Mat-scale Circle weapon clearance token (r = 1 tile = 140mm, Dia 280mm). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+    },
+    {
+        "template": "Large Circle",
+        "name": "Large Circle Mat Weapon Template",
+        "filename": "mat_weapon_template_large_circle.png",
+        "width_mm": 560.0,
+        "height_mm": 560.0,
+        "dims_note": "radius:280mm (2.0u)\nsize:560x560mm",
+        "description": "Mat-scale Large Circle weapon clearance token (r = 2 tiles = 280mm, Dia 560mm). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+    },
+    {
+        "template": "Line",
+        "name": "Line Mat Weapon Template",
+        "filename": "mat_weapon_template_line.png",
+        "width_mm": 28.0,
+        "height_mm": 140.0,
+        "dims_note": "dimensions:0.2u x 1.0u\nsize:28x140mm",
+        "description": "Mat-scale Line weapon clearance token (28mm x 140mm = 0.2u x 1.0u). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+    },
+    {
+        "template": "Bar",
+        "name": "Bar Mat Weapon Template",
+        "filename": "mat_weapon_template_bar.png",
+        "width_mm": 280.0,
+        "height_mm": 28.0,
+        "dims_note": "dimensions:2.0u x 0.2u\nsize:280x28mm",
+        "description": "Mat-scale Bar weapon clearance token (280mm x 28mm = 2.0u x 0.2u). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+    },
+    {
+        "template": "Prongs",
+        "name": "Prongs Mat Weapon Template",
+        "filename": "mat_weapon_template_prongs.png",
+        "width_mm": 168.0,
+        "height_mm": 140.0,
+        "dims_note": "dimensions:two 0.2u x 1.0u prongs spaced 1.0u (140mm) apart\nsize:168x140mm",
+        "description": "Mat-scale Prongs weapon clearance token (168mm x 140mm: two 28x140mm prongs spaced 140mm apart). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+    },
+]
+
+
+def generate_mat_weapon_template_tokens(output_dir: Path = TTS_ASSETS_DIR, dpi: float = 90.0) -> list[Path]:
+    """Renders transparent-window RGBA PNG tokens for all 5 mat-scale weapon templates.
+
+    All tokens use a uniform pixel density (default 90 DPI -> Large Circle is 1984x1984 px,
+    under TTS's 2048px GPU cap) with fully transparent exteriors and open transparent interior
+    windows framed by opaque red borders, crosshairs, and alignment guides so cards on the
+    chassis mat remain visible right through the template in Tabletop Simulator.
+    """
+    import math
+    from PIL import Image, ImageDraw
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    ss = 2  # 2x supersampling for crisp anti-aliased edges
+    px_per_mm = (dpi / 25.4) * ss
+
+    def mm(v: float) -> float:
+        return v * px_per_mm
+
+    RED_ACTIVE = (210, 35, 35, 255)
+    RED_RIM = (185, 28, 28, 255)
+    RED_INNER = (220, 68, 68, 255)
+    DARK = (26, 32, 44, 255)
+    BLUE_GUIDE = (37, 99, 235, 255)
+    GREEN_FRONT = (21, 128, 61, 255)
+    WHITE = (255, 255, 255, 255)
+
+    def draw_dashed_line(draw: ImageDraw.ImageDraw, x0: float, y0: float, x1: float, y1: float,
+                         color: tuple, width: int, dash_mm: float = 4.0, gap_mm: float = 3.0) -> None:
+        dist = math.hypot(x1 - x0, y1 - y0)
+        if dist < 1e-3:
+            return
+        dx, dy = (x1 - x0) / dist, (y1 - y0) / dist
+        dash_px, gap_px = mm(dash_mm), mm(gap_mm)
+        pos = 0.0
+        while pos < dist:
+            seg_end = min(dist, pos + dash_px)
+            draw.line(
+                [(x0 + dx * pos, y0 + dy * pos), (x0 + dx * seg_end, y0 + dy * seg_end)],
+                fill=color,
+                width=width,
+            )
+            pos += dash_px + gap_px
+
+    def draw_center_reticle(draw: ImageDraw.ImageDraw, cx: float, cy: float, arm_mm: float = 7.0) -> None:
+        w_line = max(2, int(round(mm(1.3))))
+        r_outer = mm(3.2)
+        r_inner = mm(1.3)
+        arm = mm(arm_mm)
+        draw.line([(cx - arm, cy), (cx + arm, cy)], fill=DARK, width=w_line)
+        draw.line([(cx, cy - arm), (cx, cy + arm)], fill=DARK, width=w_line)
+        draw.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], fill=WHITE, outline=DARK, width=w_line)
+        draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], fill=DARK)
+
+    def draw_card_guide(draw: ImageDraw.ImageDraw, cx: float, cy: float) -> None:
+        hw, hh = mm(22.0), mm(32.0)  # 44 x 64 mm Half-Poker card (solid so TTS mesh stays 1 connected piece)
+        bw = max(2, int(round(mm(1.3))))
+        draw.rectangle([cx - hw, cy - hh, cx + hw, cy + hh], outline=BLUE_GUIDE, width=bw)
+
+    def draw_hollow_rect_prong(draw: ImageDraw.ImageDraw, x0: float, y0: float, x1: float, y1: float) -> None:
+        # Bold outer frame; top half (y0..ymid) is red active front, bottom half dark-red inert rear
+        ymid = (y0 + y1) / 2.0
+        bw = max(3, int(round(mm(2.6))))
+        # Rear frame (bottom half)
+        draw.rectangle([x0, ymid, x1, y1], outline=DARK, width=bw)
+        # Front active frame (top half) — thicker red bar along top & active edges
+        draw.rectangle([x0, y0, x1, ymid], outline=RED_ACTIVE, width=bw)
+        # Active front tip bar (4mm solid strip at front edge so active side is unmistakable)
+        tip_h = mm(4.0)
+        draw.rectangle([x0, y0, x1, min(ymid, y0 + tip_h)], fill=RED_ACTIVE)
+        # Midline divider
+        draw.line([(x0, ymid), (x1, ymid)], fill=RED_INNER, width=max(2, int(round(mm(1.2)))))
+
+    generated: list[Path] = []
+    for spec in MAT_WEAPON_TOKEN_SPECS:
+        w_mm = spec["width_mm"]
+        h_mm = spec["height_mm"]
+        W = int(round(mm(w_mm)))
+        H = int(round(mm(h_mm)))
+        cx, cy = W / 2.0, H / 2.0
+
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        tpl = spec["template"]
+
+        if tpl in ("Circle", "Large Circle"):
+            r_mm = w_mm / 2.0
+            rim_w = max(4, int(round(mm(3.8 if tpl == "Circle" else 5.0))))
+            spoke_w = max(2, int(round(mm(1.6 if tpl == "Circle" else 2.2))))
+            pad = rim_w / 2.0 + 1.0
+            # Crosshairs connecting rim to center (guarantees 1 connected TTS token mesh!)
+            draw.line([(pad, cy), (W - pad, cy)], fill=DARK, width=spoke_w)
+            draw.line([(cx, pad), (cx, H - pad)], fill=DARK, width=spoke_w)
+            # Inner reference rings
+            if tpl == "Circle":
+                r_half = mm(70.0)
+                draw.ellipse(
+                    [cx - r_half, cy - r_half, cx + r_half, cy + r_half],
+                    outline=RED_INNER,
+                    width=max(2, int(round(mm(1.6)))),
+                )
+            else:
+                for ring_mm, r_col, r_w in [
+                    (70.0, RED_INNER, 1.8),
+                    (140.0, RED_RIM, 3.0),
+                    (210.0, RED_INNER, 1.8),
+                ]:
+                    rr = mm(ring_mm)
+                    draw.ellipse(
+                        [cx - rr, cy - rr, cx + rr, cy + rr],
+                        outline=r_col,
+                        width=max(2, int(round(mm(r_w)))),
+                    )
+            # Outer perimeter ring (full circle, with bright red forward top arc)
+            draw.ellipse([1, 1, W - 2, H - 2], outline=DARK, width=rim_w)
+            draw.arc([1, 1, W - 2, H - 2], start=180, end=360, fill=RED_ACTIVE, width=rim_w)
+            draw.arc([1, 1, W - 2, H - 2], start=0, end=180, fill=RED_RIM, width=max(2, rim_w - 2))
+            # Forward heading arrow near top of circle
+            arr_tip_y = mm(8.0)
+            arr_base_y = mm(20.0)
+            arr_hw = mm(5.5)
+            draw.polygon([(cx, arr_tip_y), (cx - arr_hw, arr_base_y), (cx + arr_hw, arr_base_y)], fill=GREEN_FRONT)
+            # Blue dashed 44x64mm card alignment guide & center reticle
+            draw_card_guide(draw, cx, cy)
+            draw_center_reticle(draw, cx, cy, arm_mm=9.0)
+
+        elif tpl == "Bar":
+            bw = max(3, int(round(mm(2.4))))
+            # Rear (bottom half) and active front (top half)
+            draw.rectangle([1, cy, W - 2, H - 2], outline=DARK, width=bw)
+            draw.rectangle([1, 1, W - 2, cy], outline=RED_ACTIVE, width=bw)
+            # Solid active front strip (4mm along top edge)
+            draw.rectangle([1, 1, W - 2, mm(4.2)], fill=RED_ACTIVE)
+            # Midline and +/-0.5u (70mm) vertical cross-struts
+            draw.line([(1, cy), (W - 2, cy)], fill=RED_INNER, width=max(2, int(round(mm(1.2)))))
+            for dx_mm in (-70.0, 70.0):
+                tx = cx + mm(dx_mm)
+                draw.line([(tx, 1), (tx, H - 2)], fill=DARK, width=max(2, int(round(mm(1.4)))))
+            draw_center_reticle(draw, cx, cy, arm_mm=7.0)
+
+        elif tpl == "Line":
+            draw_hollow_rect_prong(draw, 1, 1, W - 2, H - 2)
+            draw_center_reticle(draw, cx, cy, arm_mm=7.0)
+
+        elif tpl == "Prongs":
+            # Left prong: x in [0, 28mm], Right prong: x in [140mm, 168mm], height 140mm
+            p_w = mm(28.0)
+            # Connecting opaque alignment bridge across center so TTS builds ONE rigid piece
+            bridge_hh = mm(3.2)
+            draw.rectangle([p_w - 2, cy - bridge_hh, W - p_w + 2, cy + bridge_hh], fill=DARK)
+            draw.rectangle([p_w, cy - mm(1.6), W - p_w, cy + mm(1.6)], fill=WHITE)
+            draw_hollow_rect_prong(draw, 1, 1, p_w, H - 2)
+            draw_hollow_rect_prong(draw, W - p_w, 1, W - 2, H - 2)
+            draw_center_reticle(draw, cx, cy, arm_mm=8.0)
+
+        # Downsample 2x -> 1x with LANCZOS for crisp edges
+        final_w = max(1, int(round(W / ss)))
+        final_h = max(1, int(round(H / ss)))
+        out_img = img.resize((final_w, final_h), Image.Resampling.LANCZOS)
+        out_path = output_dir / spec["filename"]
+        out_img.save(out_path, format="PNG", optimize=True)
+        generated.append(out_path)
+
+    return generated
 
 
 def build_tags(*names: str) -> dict[str, str]:
@@ -461,6 +675,42 @@ def enumerate_tokens() -> list[dict]:
             "_local_images": (image_path,),
         })
 
+    # Mat-scale weapon clearance templates (1 arena tile = 140mm on all chassis mats)
+    weapon_rows = read_rows(CARD_DEFS_DIR / "weapons.csv")
+    weapons_by_template: dict[str, list[str]] = {}
+    for w in weapon_rows:
+        tpl = _cell(w, "Template")
+        if tpl:
+            weapons_by_template.setdefault(tpl, []).append(_cell(w, "Name"))
+
+    for spec in MAT_WEAPON_TOKEN_SPECS:
+        tpl_name = spec["template"]
+        image_name = spec["filename"]
+        image_path = TTS_ASSETS_DIR / image_name
+        image_url = TTS_ASSETS_URL + quote(image_name)
+        w_list = ", ".join(weapons_by_template.get(tpl_name, []))
+        gm_lines = [
+            f"template:{tpl_name}",
+            "scale:mat (1 tile = 140mm)",
+            spec["dims_note"],
+        ]
+        if w_list:
+            gm_lines.append(f"weapons:{w_list}")
+
+        tokens.append({
+            "name": spec["name"],
+            "description": spec["description"],
+            "gm_notes": "\n".join(gm_lines),
+            "tags": build_tags("Token", "Template", "Weapon", "Mat", tpl_name),
+            "lua_script": "",
+            "face": image_url,
+            "back": image_url,
+            "thickness": "0.1",
+            "merge_distance": "5.0",
+            "stackable": "false",
+            "_local_images": (image_path,),
+        })
+
     return tokens
 
 
@@ -492,6 +742,9 @@ def main():
 
     output_path = WORKSPACE / args.output
     output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Ensure mat-scale weapon clearance token PNGs exist in tts_assets/
+    generate_mat_weapon_template_tokens(TTS_ASSETS_DIR)
 
     cards = enumerate_cards()
     tiles = enumerate_tiles()

@@ -676,8 +676,8 @@
   "Tile": {
     "1": {
       "name": "Square Chassis Template",
-      "description": "Square chassis boundary template (220mm x 256mm)",
-      "gm_notes": "template:Square\nbounds:220x256mm",
+      "description": "Square chassis boundary template (257.6mm x 257.6mm on A3 mat)",
+      "gm_notes": "template:Square\nbounds:257.6x257.6mm",
       "tags": {
         "1": "Tile",
         "2": "Template",
@@ -693,8 +693,8 @@
     },
     "2": {
       "name": "Triangle Chassis Template",
-      "description": "Triangle wedge chassis boundary template (340mm x 256mm)",
-      "gm_notes": "template:Triangle\nbounds:340x256mm",
+      "description": "Triangle wedge chassis boundary template (392.0mm x 261.8mm on A3 mat)",
+      "gm_notes": "template:Triangle\nbounds:392.0x261.8mm",
       "tags": {
         "1": "Tile",
         "2": "Template",
@@ -710,8 +710,8 @@
     },
     "3": {
       "name": "Wide Chassis Template",
-      "description": "Wide chassis boundary template (396mm x 170mm)",
-      "gm_notes": "template:Wide\nbounds:396x170mm",
+      "description": "Wide 4-tile chassis boundary template (537.6mm x 117.6mm on Half-A2 mat)",
+      "gm_notes": "template:Wide\nbounds:537.6x117.6mm",
       "tags": {
         "1": "Tile",
         "2": "Template",
@@ -912,6 +912,96 @@
       "back": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/movement_templates/curve_sharp.png",
       "thickness": "0.2",
       "merge_distance": "15.0",
+      "stackable": "false"
+    },
+    "7": {
+      "name": "Circle Mat Weapon Template",
+      "description": "Mat-scale Circle weapon clearance token (r = 1 tile = 140mm, Dia 280mm). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+      "gm_notes": "template:Circle\nscale:mat (1 tile = 140mm)\nradius:140mm (1.0u)\nsize:280x280mm\nweapons:Horizontal Spinner, Titanium Spinner Blade, NightWing AR500 Disc, Chonk Key Blade",
+      "tags": {
+        "1": "Token",
+        "2": "Template",
+        "3": "Weapon",
+        "4": "Mat",
+        "5": "Circle"
+      },
+      "lua_script": "",
+      "face": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_circle.png",
+      "back": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_circle.png",
+      "thickness": "0.1",
+      "merge_distance": "5.0",
+      "stackable": "false"
+    },
+    "8": {
+      "name": "Large Circle Mat Weapon Template",
+      "description": "Mat-scale Large Circle weapon clearance token (r = 2 tiles = 280mm, Dia 560mm). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+      "gm_notes": "template:Large Circle\nscale:mat (1 tile = 140mm)\nradius:280mm (2.0u)\nsize:560x560mm\nweapons:Bloodsport Bar",
+      "tags": {
+        "1": "Token",
+        "2": "Template",
+        "3": "Weapon",
+        "4": "Mat",
+        "5": "Large Circle"
+      },
+      "lua_script": "",
+      "face": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_large_circle.png",
+      "back": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_large_circle.png",
+      "thickness": "0.1",
+      "merge_distance": "5.0",
+      "stackable": "false"
+    },
+    "9": {
+      "name": "Line Mat Weapon Template",
+      "description": "Mat-scale Line weapon clearance token (28mm x 140mm = 0.2u x 1.0u). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+      "gm_notes": "template:Line\nscale:mat (1 tile = 140mm)\ndimensions:0.2u x 1.0u\nsize:28x140mm\nweapons:Vertical Spinner, Single Tooth Disc, Four-Bar Lifter, Crushing Claw, Hammer Saw",
+      "tags": {
+        "1": "Token",
+        "2": "Template",
+        "3": "Weapon",
+        "4": "Mat",
+        "5": "Line"
+      },
+      "lua_script": "",
+      "face": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_line.png",
+      "back": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_line.png",
+      "thickness": "0.1",
+      "merge_distance": "5.0",
+      "stackable": "false"
+    },
+    "10": {
+      "name": "Bar Mat Weapon Template",
+      "description": "Mat-scale Bar weapon clearance token (280mm x 28mm = 2.0u x 0.2u). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+      "gm_notes": "template:Bar\nscale:mat (1 tile = 140mm)\ndimensions:2.0u x 0.2u\nsize:280x28mm\nweapons:Beater Bar, Scarab Drum",
+      "tags": {
+        "1": "Token",
+        "2": "Template",
+        "3": "Weapon",
+        "4": "Mat",
+        "5": "Bar"
+      },
+      "lua_script": "",
+      "face": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_bar.png",
+      "back": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_bar.png",
+      "thickness": "0.1",
+      "merge_distance": "5.0",
+      "stackable": "false"
+    },
+    "11": {
+      "name": "Prongs Mat Weapon Template",
+      "description": "Mat-scale Prongs weapon clearance token (168mm x 140mm: two 28x140mm prongs spaced 140mm apart). Center on weapon card to check template overlap and invertible-drive / self-right clearance.",
+      "gm_notes": "template:Prongs\nscale:mat (1 tile = 140mm)\ndimensions:two 0.2u x 1.0u prongs spaced 1.0u (140mm) apart\nsize:168x140mm\nweapons:Cronos Scythe, Lifter Claw",
+      "tags": {
+        "1": "Token",
+        "2": "Template",
+        "3": "Weapon",
+        "4": "Mat",
+        "5": "Prongs"
+      },
+      "lua_script": "",
+      "face": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_prongs.png",
+      "back": "https://raw.githubusercontent.com/thesilencelies/RobotBattles/refs/heads/main/tts_assets/mat_weapon_template_prongs.png",
+      "thickness": "0.1",
+      "merge_distance": "5.0",
       "stackable": "false"
     }
   },
