@@ -495,13 +495,16 @@ class TestPlaytestEngine(unittest.TestCase):
     def test_start_of_turn_spin_up(self):
         csv_text = read_saved_robot("Beater_wide.csv")
         match = create_match(csv_text, "Vyper_flipper", "Player")
-        # In Round 1 initialization, start_of_turn_spin_up already fired
-        # Beater Bar has Spin up (3), starts at 1 spin counter (0 + 1)
+        # Round 1: Beater Bar has a 3-stage damage bar [2, 3, 4], starting at Stage 1
         player_bot = match.player_robot
-        spin_weapons = [c for c in player_bot.components.values() if "spin up" in c.keywords.lower()]
-        self.assertGreater(len(spin_weapons), 0)
-        w = spin_weapons[0]
-        self.assertGreaterEqual(w.spin_counters, 1)
+        multi_stage_weapons = [c for c in player_bot.components.values() if len(c.damage_stages) > 1]
+        self.assertGreater(len(multi_stage_weapons), 0)
+        w = multi_stage_weapons[0]
+        self.assertEqual(w.spin_counters, 1)
+        # Advancing at start of Turn 2 moves marker to Stage 2
+        logs = start_of_turn_spin_up(player_bot)
+        self.assertGreater(len(logs), 0)
+        self.assertEqual(w.spin_counters, 2)
 
     def test_pushing_match_resolution(self):
         from playtest.engine.combat import resolve_collision_combat
@@ -584,10 +587,11 @@ class TestPlaytestEngine(unittest.TestCase):
         # Standard spinner weapon with 6 base damage and 0 bonus throw
         auto_weapon = [c for c in a_bot.components.values() if c.card_type == "weapon"][0]
         auto_weapon.is_wedge = False
-        auto_weapon.outputs = "6W"
+        auto_weapon.damage_stages = [6]
+        auto_weapon.outputs = ""
         auto_weapon.text = ""
         auto_weapon.keywords = "Trigger;Self-right;Reset"
-        a_bot.weapon_spin_counters[auto_weapon.id] = 4
+        a_bot.weapon_spin_counters[auto_weapon.id] = 1
 
         col = CollisionEvent(
             time_t=0.5,
@@ -672,10 +676,11 @@ class TestPlaytestEngine(unittest.TestCase):
 
         auto_weapon = [c for c in a_bot.components.values() if c.card_type == "weapon"][0]
         auto_weapon.is_wedge = False
-        auto_weapon.outputs = "6W"
+        auto_weapon.damage_stages = [6]
+        auto_weapon.outputs = ""
         auto_weapon.text = ""
         auto_weapon.keywords = "Trigger;Self-right;Reset"
-        a_bot.weapon_spin_counters[auto_weapon.id] = 4
+        a_bot.weapon_spin_counters[auto_weapon.id] = 1
 
         col = CollisionEvent(
             time_t=0.5,
@@ -1108,7 +1113,8 @@ class TestPlaytestEngine(unittest.TestCase):
         weapon_comps = [c for c in p_bot.components.values() if c.card_type == "weapon"]
         self.assertGreater(len(weapon_comps), 0)
         w_comp = weapon_comps[0]
-        w_comp.outputs = "5W"
+        w_comp.damage_stages = [5]
+        w_comp.outputs = ""
         w_comp.text = "Deals no damage."
         w_comp.is_active = True
 
@@ -1442,47 +1448,47 @@ class TestPlaytestEngine(unittest.TestCase):
         self.assertEqual(match.round, 1)
 
     def test_spin_up_counters_removed_when_weapon_becomes_inactive(self):
-        """Rule: If the weapon becomes inactive all counters are removed."""
+        """Rule: If a weapon becomes inactive, its damage marker resets to Stage 1 and does not advance."""
         csv_text = read_saved_robot("Beater_wide.csv")
         match = create_match(csv_text, "Vyper_flipper", "Player Bot")
         bot = match.player_robot
 
-        # Find spinner weapon
-        spin_weapons = [c for c in bot.components.values() if "spin up" in c.keywords.lower()]
-        self.assertTrue(len(spin_weapons) > 0)
-        weapon = spin_weapons[0]
+        # Find multi-stage weapon (Beater Bar: [2, 3, 4])
+        multi_weapons = [c for c in bot.components.values() if len(c.damage_stages) > 1]
+        self.assertTrue(len(multi_weapons) > 0)
+        weapon = multi_weapons[0]
 
-        # Give the weapon 3 spin counters
+        # Set weapon to Stage 3
         bot.weapon_spin_counters[weapon.id] = 3
         weapon.spin_counters = 3
 
-        # Case 1: Weapon is active and powered -> counters preserved
+        # Case 1: Weapon is active and powered -> stage preserved
         refresh_robot_drive_and_power(bot)
         self.assertTrue(weapon.is_active)
         self.assertEqual(bot.weapon_spin_counters[weapon.id], 3)
         self.assertEqual(weapon.spin_counters, 3)
 
-        # Case 2: Upstream power is destroyed -> weapon becomes inactive -> counters removed!
+        # Case 2: Upstream power is destroyed -> weapon becomes inactive -> resets to Stage 1!
         suppliers = bot.supply_graph.get(weapon.id, [])
         for sid in suppliers:
             bot.components[sid].is_destroyed = True
 
         refresh_robot_drive_and_power(bot)
         self.assertFalse(weapon.is_active)
-        self.assertEqual(bot.weapon_spin_counters[weapon.id], 0)
-        self.assertEqual(weapon.spin_counters, 0)
+        self.assertEqual(bot.weapon_spin_counters[weapon.id], 1)
+        self.assertEqual(weapon.spin_counters, 1)
 
-        # Case 3: Start of turn spin up does not add counters to inactive weapon
+        # Case 3: Start of turn does not advance inactive weapon
         spin_logs = start_of_turn_spin_up(bot)
         self.assertEqual(len(spin_logs), 0)
-        self.assertEqual(bot.weapon_spin_counters[weapon.id], 0)
-        self.assertEqual(weapon.spin_counters, 0)
+        self.assertEqual(bot.weapon_spin_counters[weapon.id], 1)
+        self.assertEqual(weapon.spin_counters, 1)
 
-        # Case 4: Weapon itself destroyed -> counters removed
+        # Case 4: Weapon itself destroyed -> stays reset to Stage 1
         weapon.is_destroyed = True
         refresh_robot_drive_and_power(bot)
-        self.assertEqual(bot.weapon_spin_counters[weapon.id], 0)
-        self.assertEqual(weapon.spin_counters, 0)
+        self.assertEqual(bot.weapon_spin_counters[weapon.id], 1)
+        self.assertEqual(weapon.spin_counters, 1)
 
     def test_wedge_only_hit_if_component_being_hit(self):
         """Rule: A wedge is only hit if it is the component being hit (taking damage)."""
@@ -1605,8 +1611,9 @@ class TestPlaytestEngine(unittest.TestCase):
 
         # Configure automaton weapon with 20 attack strength
         a_w_comp = [c for c in a_bot.components.values() if c.card_type == "weapon"][0]
-        a_w_comp.outputs = "20W"
-        a_w_comp.keywords = "Spin up (2)"
+        a_w_comp.damage_stages = [20]
+        a_w_comp.outputs = ""
+        a_w_comp.keywords = ""
         a_w_comp.text = ""
         a_bot.weapon_spin_counters[a_w_comp.id] = 1
 
@@ -1660,8 +1667,9 @@ class TestPlaytestEngine(unittest.TestCase):
 
         # Configure player weapon with 4 attack strength and 'Throws (2)'
         w_comp = [c for c in p_bot.components.values() if c.card_type == "weapon"][0]
-        w_comp.outputs = "4W"
-        w_comp.keywords = "Spin up (2);Throws (2)"
+        w_comp.damage_stages = [4]
+        w_comp.outputs = ""
+        w_comp.keywords = "Throws (2)"
         w_comp.text = ""
         w_comp.is_active = True
         p_bot.weapon_spin_counters[w_comp.id] = 1
@@ -2175,7 +2183,8 @@ class TestPlaytestEngine(unittest.TestCase):
 
         # 2. Weapon deals full damage when raised, and base throw strength is not reduced
         wpn = next(c for c in p_bot.components.values() if c.card_type == "weapon")
-        wpn.outputs = "2XW"
+        wpn.damage_stages = [2, 4, 6]
+        wpn.outputs = ""
         wpn.is_active = True
         p_bot.weapon_spin_counters[wpn.id] = 3  # attack strength 6
 
@@ -2566,14 +2575,14 @@ class TestPlaytestEngine(unittest.TestCase):
         logs = resolve_inert_contact(col, spinner, opp, round_num=1)
 
         # Horizontal Spinner touches wall:
-        # 1. Lost all spin counters
-        self.assertEqual(spinner.weapon_spin_counters[w_id], 0)
-        self.assertEqual(w_comp.spin_counters, 0)
+        # 1. Damage marker resets to Stage 1
+        self.assertEqual(spinner.weapon_spin_counters[w_id], 1)
+        self.assertEqual(w_comp.spin_counters, 1)
 
         # 2. No feedback damage from wall (Rule: 'Remove feedback when we touch a wall')
         wall_fb_logs = [e.message for e in logs if "contacted the wall" in e.message]
         self.assertTrue(len(wall_fb_logs) > 0, "Should log weapon contacting the wall")
-        self.assertTrue(any("Lost all spin counters" in msg for msg in wall_fb_logs))
+        self.assertTrue(any("reset to Stage 1" in msg for msg in wall_fb_logs))
         self.assertTrue(any("no feedback damage from wall" in msg for msg in wall_fb_logs))
 
     def test_weapon_wall_contact_when_driving_into_wall(self):
@@ -2608,13 +2617,13 @@ class TestPlaytestEngine(unittest.TestCase):
         # Verify robot stopped at the wall (clamped to perimeter and snapped to discrete 40mm grid = 120)
         self.assertAlmostEqual(p_bot.pose.x, 120.0, places=1)
 
-        # Verify weapon contacted wall: lost all spin counters and suffered feedback
+        # Verify weapon contacted wall: damage marker reset to Stage 1
         wall_logs = [e.message for e in match.log if "contacted the wall" in e.message]
-        self.assertTrue(len(wall_logs) > 0, "Driving weapon into wall should log contact and feedback")
-        self.assertTrue(any("Lost all spin counters (was 4)" in msg for msg in wall_logs))
-        # At start of round 2, undamaged active weapon spins up 1 counter
-        self.assertEqual(p_bot.weapon_spin_counters[w_id], 1)
-        self.assertEqual(w_comp.spin_counters, 1)
+        self.assertTrue(len(wall_logs) > 0, "Driving weapon into wall should log contact and reset")
+        self.assertTrue(any("reset to Stage 1 (was 4)" in msg for msg in wall_logs))
+        # At start of round 2, undamaged active weapon advances from Stage 1 to Stage 2
+        self.assertEqual(p_bot.weapon_spin_counters[w_id], 2)
+        self.assertEqual(w_comp.spin_counters, 2)
 
     def test_physical_curve_templates_trajectory(self):
         """Tests that discrete grid movement steps generate 45-degree snapped trajectories."""
@@ -3960,9 +3969,9 @@ class TestPlaytestEngine(unittest.TestCase):
         logs = resolve_weapon_wall_contact(bot, throw_strength=5, round_num=1)
         log_msgs = [e.message for e in logs]
 
-        # Loses all spin counters, but takes 0 feedback damage
-        self.assertEqual(bot.weapon_spin_counters[w_id], 0)
-        self.assertEqual(w_comp.spin_counters, 0)
+        # Resets damage marker to Stage 1, takes 0 feedback damage
+        self.assertEqual(bot.weapon_spin_counters[w_id], 1)
+        self.assertEqual(w_comp.spin_counters, 1)
         self.assertEqual(w_comp.current_durability, orig_durability)
         self.assertTrue(any("no feedback damage from wall" in m for m in log_msgs))
 
@@ -4426,14 +4435,16 @@ class TestPlaytestEngine(unittest.TestCase):
             self.assertEqual((by_name[wname].get("text") or "").strip(), "")
             self.assertEqual(int(by_name[wname]["weight"]), wt, f"{wname} weight mismatch")
 
-        # Verify updated weapon stats
-        self.assertIn("Spin up (2)", by_name["Titanium Spinner Blade"].get("keywords", ""))
+        # Verify updated weapon stats (damage bar stages & Spin up keyword removed)
+        self.assertEqual(by_name["Titanium Spinner Blade"].get("damage_stages"), [3, 6])
+        self.assertNotIn("spin up", by_name["Titanium Spinner Blade"].get("keywords", "").lower())
         self.assertEqual(by_name["Chonk Key Blade"].get("requirements", "").strip(), "SSSSSSSS")
-        self.assertEqual(by_name["Chonk Key Blade"].get("outputs", "").strip(), "XXWW")
-        self.assertIn("Spin up (3)", by_name["Chonk Key Blade"].get("keywords", ""))
-        self.assertEqual(by_name["Crushing Claw"].get("outputs", "").strip(), "WWWWWW")
-        self.assertEqual(by_name["Bloodsport Bar"].get("outputs", "").strip(), "2XWW")
-        self.assertIn("Spin up (3)", by_name["Vertical Spinner"].get("keywords", ""))
+        self.assertEqual(by_name["Chonk Key Blade"].get("damage_stages"), [2, 5, 10])
+        self.assertNotIn("spin up", by_name["Chonk Key Blade"].get("keywords", "").lower())
+        self.assertEqual(by_name["Crushing Claw"].get("damage_stages"), [6])
+        self.assertEqual(by_name["Bloodsport Bar"].get("damage_stages"), [3, 5, 7, 9])
+        self.assertEqual(by_name["Vertical Spinner"].get("damage_stages"), [2, 4, 6])
+        self.assertNotIn("spin up", by_name["Vertical Spinner"].get("keywords", "").lower())
         self.assertIn("Throws (2)", by_name["Scarab Drum"].get("keywords", ""))
 
         # Verify vert (+2) vs non-vert/overhead durabilities
@@ -4503,7 +4514,8 @@ class TestPlaytestEngine(unittest.TestCase):
         col = detect_collision(attacker, traj_atk, defender, traj_def)
         self.assertIsNotNone(col)
         self.assertEqual(col.r1_weapon_targets.get("2"), ["2"], "Weapon-on-weapon collision must target defender's weapon")
-        resolve_collision_combat(col, attacker, defender, round_num=1)
+        with patch("playtest.engine.combat.simulate_dropping_card", return_value=[]):
+            resolve_collision_combat(col, attacker, defender, round_num=1)
         self.assertTrue(
             defender.components["2"].is_damaged or defender.components["2"].is_destroyed,
             "Defender's weapon must take damage on weapon-on-weapon hit",
@@ -4776,7 +4788,8 @@ class TestPlaytestEngine(unittest.TestCase):
         a_bot.components["ar_wedge"].is_destroyed = False
         a_bot.components["ar_wedge"].current_durability = 7
         lifter.name = "Scarab Drum"
-        lifter.outputs = "WWW"
+        lifter.damage_stages = [3]
+        lifter.outputs = ""
         lifter.keywords = "Invertible;Throws (3)"
         lifter.text = ""
         lifter.is_wedge = False
@@ -4806,6 +4819,87 @@ class TestPlaytestEngine(unittest.TestCase):
         logs_scarab_ok = resolve_collision_combat(col_plain, p_bot, a_bot, round_num=4)
         self.assertFalse(p_bot.is_raised)
         self.assertTrue(any("Strength 6" in e.message for e in logs_scarab_ok))
+
+    def test_weapon_damage_bar_lifecycle_and_beater_bar_throws_x(self):
+        """
+        Verifies the full Damage Bar rules:
+        - All weapons load damage_stages from weapons.csv with no Spin up keyword.
+        - Active weapons start Turn 1 at Stage 1 (do not advance on Turn 1).
+        - Start of each subsequent turn advances the marker by +1 up to max power.
+        - Attacking deals damage equal to the current stage and resets marker to Stage 1.
+        - Beater Bar's Throws (X) adds the current damage bar stage (1, 2, or 3).
+        - Non-invertible weapons reset to Stage 1 when inverted and do not advance while inverted.
+        """
+        from builder.server.data import load_all_cards
+        from playtest.engine.types import CollisionEvent
+
+        by_name = load_all_cards()["by_name"]
+        expected_stages = {
+            "Horizontal Spinner": [3, 5, 7, 9],
+            "Bloodsport Bar": [3, 5, 7, 9],
+            "Titanium Spinner Blade": [3, 6],
+            "Vertical Spinner": [2, 4, 6],
+            "Single Tooth Disc": [3],
+            "NightWing AR500 Disc": [3, 5, 7],
+            "Beater Bar": [2, 3, 4],
+            "Cronos Scythe": [2, 4, 6],
+            "Chonk Key Blade": [2, 5, 10],
+            "Four-Bar Lifter": [0],
+            "Lifter Claw": [3],
+            "Scarab Drum": [3],
+            "Crushing Claw": [6],
+            "Hammer Saw": [5, 7, 9],
+        }
+        for wname, stages in expected_stages.items():
+            self.assertEqual(by_name[wname]["damage_stages"], stages, f"{wname} stages mismatch")
+            self.assertNotIn("spin up", by_name[wname]["keywords"].lower(), f"{wname} still has Spin up keyword")
+
+        # Turn 1 starts at Stage 1 on Beater Bar ([2, 3, 4], Throws (X))
+        csv_text = read_saved_robot("Beater_wide.csv")
+        match = create_match(csv_text, "Vyper_flipper", "Beater Tester")
+        p_bot = match.player_robot
+        a_bot = match.automaton_robot
+        beater = next(c for c in p_bot.components.values() if c.name == "Beater Bar")
+
+        self.assertEqual(beater.spin_counters, 1)
+        self.assertEqual(p_bot.weapon_spin_counters[beater.id], 1)
+
+        # Turn 2 -> Stage 2; Turn 3 -> Stage 3; Turn 4 -> capped at Stage 3 (max power)
+        start_of_turn_spin_up(p_bot)
+        self.assertEqual(beater.spin_counters, 2)
+        start_of_turn_spin_up(p_bot)
+        self.assertEqual(beater.spin_counters, 3)
+        start_of_turn_spin_up(p_bot)
+        self.assertEqual(beater.spin_counters, 3)
+
+        # Attack at Stage 3: Beater Bar deals 4 dmg + Throws (X=3) = Strength 7 vs 0-absorption non-wedge, then resets to Stage 1
+        a_bot.components["target_plate"] = ComponentHealth(
+            id="target_plate", name="Aluminum Plate", card_type="component",
+            max_durability=10, current_durability=10, absorption=0, requirements="",
+            outputs="", keywords="", text="", x=100, y=20, rotation=0,
+            box=(100, 20, 144, 84), is_wedge=False,
+        )
+        col = CollisionEvent(
+            time_t=0.5, contact_point=(400.0, 400.0),
+            robot1_octant="Front", robot2_octant="Front",
+            robot1_components=[beater.id], robot2_components=["target_plate"],
+            contact_type="ACTIVE", description="Beater Bar Stage 3 hit",
+            r1_active_hit=True, r2_active_hit=False,
+        )
+        logs = resolve_collision_combat(col, p_bot, a_bot, round_num=3)
+        self.assertTrue(any("dealing 4 dmg" in e.message for e in logs))
+        self.assertTrue(any("Strength 7" in e.message for e in logs))
+        self.assertEqual(beater.spin_counters, 1)
+        self.assertEqual(p_bot.weapon_spin_counters[beater.id], 1)
+
+        # Inverted non-invertible weapon resets to Stage 1 and does not advance
+        p_bot.weapon_spin_counters[beater.id] = 3
+        beater.spin_counters = 3
+        p_bot.is_inverted = True
+        refresh_robot_drive_and_power(p_bot)
+        self.assertEqual(beater.spin_counters, 1)
+        start_of_turn_spin_up(p_bot)
+        self.assertEqual(beater.spin_counters, 1)
 
 
 if __name__ == "__main__":

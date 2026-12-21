@@ -70,11 +70,30 @@ THROW_ROTATION_MAP: Dict[int, float] = {
 }
 
 
-def parse_weapon_spin_and_damage(outputs: str, keywords: str, text: str) -> Tuple[int, int, Dict[int, int], str]:
+def parse_weapon_spin_and_damage(
+    outputs: str,
+    keywords: str,
+    text: str,
+    damage_stages: Optional[List[int]] = None,
+) -> Tuple[int, int, Dict[int, int], str]:
     """
-    Parses weapon keywords and outputs into:
-    (spin_up_rate, max_spin, {spin_level: damage}, formula_description).
+    Parses weapon damage stages (or legacy outputs/keywords) into:
+    (advance_rate, max_stage, {stage: damage}, description).
     """
+    is_pure_throw = "deals no damage" in text.lower() or ("throws" in text.lower() and "no damage" in text.lower())
+
+    if damage_stages:
+        max_stage = len(damage_stages)
+        advance_rate = 1 if max_stage > 1 else 0
+        damage_map = {
+            idx + 1: (0 if is_pure_throw else int(val))
+            for idx, val in enumerate(damage_stages)
+        }
+        bar_desc = " / ".join(str(int(v)) for v in damage_stages)
+        if is_pure_throw:
+            bar_desc = f"{bar_desc} (Deals 0 weapon damage; Throws only)"
+        return advance_rate, max_stage, damage_map, bar_desc
+
     spin_match = re.search(r"Spin up\s*\(\s*(\d+)(?:\s*,\s*(\d+))?", keywords, re.IGNORECASE)
     if spin_match:
         if spin_match.group(2):
@@ -88,7 +107,6 @@ def parse_weapon_spin_and_damage(outputs: str, keywords: str, text: str) -> Tupl
         max_spin = 0
 
     damage_map: Dict[int, int] = {}
-    is_pure_throw = "deals no damage" in text.lower() or ("throws" in text.lower() and "no damage" in text.lower())
 
     formula_desc = outputs
     min_spin = 1 if max_spin > 0 else 0
@@ -126,20 +144,24 @@ def parse_weapon_spin_and_damage(outputs: str, keywords: str, text: str) -> Tupl
     return spin_rate, max_spin, damage_map, formula_desc
 
 
-def parse_throws_bonus(keywords: str, spin_level: int) -> Optional[int]:
+def parse_throws_bonus(keywords: str, stage_level: int) -> Optional[int]:
     """
     Parses the 'Throws (X)' / 'Throws X' keyword from a weapon's keywords string.
-    Returns the integer bonus throw strength (using spin_level when X is 'X'), or None if absent.
+    Returns the integer bonus throw strength (using current damage bar stage when X is 'X'), or None if absent.
     """
     m = re.search(r"\bthrows\s*\(?\s*(\d+|x)\s*\)?", keywords or "", re.IGNORECASE)
     if not m:
         return None
     val_str = m.group(1).lower()
-    return spin_level if val_str == "x" else int(val_str)
+    return stage_level if val_str == "x" else int(val_str)
 
 
 def get_weapon_attack_strength(comp: ComponentHealth, spin_level: int) -> int:
     """Returns total attack strength (for damage, throw strength, and feedback)."""
+    if comp.damage_stages:
+        eff_stage = max(1, min(int(spin_level or 1), len(comp.damage_stages)))
+        return int(comp.damage_stages[eff_stage - 1])
+
     text_lower = comp.text.lower()
     if "deals no damage" in text_lower:
         m = re.search(r"(\d+)W", comp.outputs.upper())
@@ -486,17 +508,18 @@ def resolve_weapon_wall_contact(
     for cid in contacting_cids:
         if cid in robot.components:
             w_comp = robot.components[cid]
-            spin = robot.weapon_spin_counters.get(cid, 0)
+            reset_stage = 1 if w_comp.damage_stages else 0
+            prev_stage = robot.weapon_spin_counters.get(cid, reset_stage)
 
-            # Reset spin counters
-            robot.weapon_spin_counters[cid] = 0
-            w_comp.spin_counters = 0
+            # Reset damage marker to first stage
+            robot.weapon_spin_counters[cid] = reset_stage
+            w_comp.spin_counters = reset_stage
 
             logs.append(CombatLogEntry(
                 round=round_num, phase=phase,
                 message=(
                     f"💥 {robot.name}'s weapon {w_comp.name} contacted the wall! "
-                    f"Lost all spin counters (was {spin}) (no feedback damage from wall)."
+                    f"Damage marker reset to Stage {reset_stage} (was {prev_stage}) (no feedback damage from wall)."
                 ),
             ))
     return logs
@@ -933,15 +956,26 @@ def refresh_robot_drive_and_power(
     right_drive = 0
 
     for cid, c in robot.components.items():
-        # Spin up keyword: if the weapon becomes inactive (or is destroyed), all counters are removed
-        is_spin_weapon = (c.card_type == "weapon" or cid in robot.weapon_spin_counters or "spin up" in c.keywords.lower())
-        if is_spin_weapon:
-            if not c.is_active or c.is_destroyed:
-                if cid in robot.weapon_spin_counters:
-                    robot.weapon_spin_counters[cid] = 0
-                c.spin_counters = 0
+        # Damage bar rule: if a weapon becomes inactive (unpowered, inverted without invertible,
+        # resetting, or destroyed), its damage marker resets to Stage 1 (or 0 for legacy).
+        is_weapon_comp = (
+            c.card_type == "weapon"
+            or bool(c.damage_stages)
+            or cid in robot.weapon_spin_counters
+            or "spin up" in c.keywords.lower()
+        )
+        if is_weapon_comp:
+            reset_stage = 1 if c.damage_stages else 0
+            is_inv_disabled = robot.is_inverted and not c.is_invertible
+            if not c.is_active or c.is_destroyed or is_inv_disabled:
+                robot.weapon_spin_counters[cid] = reset_stage
+                c.spin_counters = reset_stage
             else:
-                c.spin_counters = robot.weapon_spin_counters.get(cid, 0)
+                cur = robot.weapon_spin_counters.get(cid, reset_stage)
+                if c.damage_stages and cur < 1:
+                    cur = 1
+                    robot.weapon_spin_counters[cid] = 1
+                c.spin_counters = cur
         else:
             c.spin_counters = robot.weapon_spin_counters.get(cid, 0)
 
@@ -1009,26 +1043,48 @@ def detect_supply_shortfall(robot: RobotState) -> Tuple[bool, List[str]]:
 
 def start_of_turn_spin_up(robot: RobotState) -> List[str]:
     """
-    Executes Spin up (X, Y) keyword at the start of turn:
-    Add X spin counters up to max Y.
-    If the weapon becomes inactive, all counters are removed.
+    Advances each active weapon's damage marker up one stage on its damage bar
+    (up to max power) at the start of the turn.
+    If the weapon is inactive (unpowered, inverted without Invertible, resetting, or destroyed),
+    its damage marker is reset to Stage 1 and does not advance.
     """
     logs: List[str] = []
     for cid, comp in robot.components.items():
-        if comp.card_type != "weapon" or comp.is_destroyed or not comp.is_active:
-            if cid in robot.weapon_spin_counters:
-                robot.weapon_spin_counters[cid] = 0
-            comp.spin_counters = 0
+        if comp.card_type != "weapon":
             continue
-        spin_rate, max_spin, _, _ = parse_weapon_spin_and_damage(comp.outputs, comp.keywords, comp.text)
-        if max_spin > 0:
-            curr = robot.weapon_spin_counters.get(cid, 0)
-            if curr < max_spin:
-                new_val = min(max_spin, curr + spin_rate)
+        reset_stage = 1 if comp.damage_stages else 0
+        is_inv_disabled = robot.is_inverted and not comp.is_invertible
+        if comp.is_destroyed or not comp.is_active or is_inv_disabled:
+            robot.weapon_spin_counters[cid] = reset_stage
+            comp.spin_counters = reset_stage
+            continue
+        advance_rate, max_stage, _, _ = parse_weapon_spin_and_damage(
+            comp.outputs, comp.keywords, comp.text, comp.damage_stages
+        )
+        if comp.damage_stages:
+            curr = max(1, robot.weapon_spin_counters.get(cid, 1))
+            if max_stage > 1 and curr < max_stage:
+                new_val = min(max_stage, curr + max(1, advance_rate))
                 robot.weapon_spin_counters[cid] = new_val
                 comp.spin_counters = new_val
-                logs.append(f"🌀 {robot.name}'s {comp.name} spins up (+{spin_rate} -> {new_val}/{max_spin} spin counters)")
+                dmg_val = comp.damage_stages[new_val - 1]
+                logs.append(
+                    f"⚡ {robot.name}'s {comp.name} advances on damage bar (Stage {new_val}/{max_stage} -> {dmg_val} dmg)"
+                )
+            else:
+                robot.weapon_spin_counters[cid] = curr
+                comp.spin_counters = curr
+        elif max_stage > 0:
+            curr = robot.weapon_spin_counters.get(cid, 0)
+            if curr < max_stage:
+                new_val = min(max_stage, curr + advance_rate)
+                robot.weapon_spin_counters[cid] = new_val
+                comp.spin_counters = new_val
+                logs.append(f"🌀 {robot.name}'s {comp.name} spins up (+{advance_rate} -> {new_val}/{max_stage} spin counters)")
     return logs
+
+
+start_of_turn_damage_advance = start_of_turn_spin_up
 
 
 def separate_robots_full_unit(
@@ -1580,12 +1636,16 @@ def _resolve_single_weapon_attack(
         return (0, 0)
 
     weapon.was_used_this_turn = True
-    spin = attacker.weapon_spin_counters.get(weapon.id, 0)
+    default_stage = 1 if weapon.damage_stages else 0
+    spin = attacker.weapon_spin_counters.get(weapon.id, default_stage)
+    if weapon.damage_stages and spin < 1:
+        spin = 1
     atk_str = get_weapon_attack_strength(weapon, spin)
     dmg = 0 if "deals no damage" in weapon.text.lower() else atk_str
+    stage_label = f"Stage {spin}/{len(weapon.damage_stages)}" if weapon.damage_stages else f"Spin {spin}"
     logs.append(CombatLogEntry(
         round=round_num, phase="collision",
-        message=f"💥 {attacker.name} attacks with {weapon.name} at Spin {spin} dealing {dmg} dmg (Attack Strength {atk_str})!",
+        message=f"💥 {attacker.name} attacks with {weapon.name} at {stage_label} dealing {dmg} dmg (Attack Strength {atk_str})!",
     ))
 
     # Target Selection
@@ -1764,9 +1824,10 @@ def _resolve_single_weapon_attack(
             message=f"🗜️ {attacker.name}'s Crushing Claw grabs {defender.name}! Next turn {defender.name} will move with {attacker.name} as if raised.",
         ))
 
-    # Consume spin counters
-    attacker.weapon_spin_counters[weapon.id] = 0
-    weapon.spin_counters = 0
+    # Reset damage marker back to first stage after attacking
+    reset_stage = 1 if weapon.damage_stages else 0
+    attacker.weapon_spin_counters[weapon.id] = reset_stage
+    weapon.spin_counters = reset_stage
 
     return atk_str, throw_str
 

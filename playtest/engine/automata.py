@@ -300,8 +300,8 @@ def is_robot_facing_target(observer_pose: Pose, target_pose: Pose, threshold_deg
 
 def is_automaton_at_full_spin(automaton: RobotState) -> bool:
     """
-    Automata consider themselves at full spin unless they have an active weapon
-    with spin up that is not at max spin.
+    Automata consider themselves at max power unless they have an active multi-stage weapon
+    whose damage marker is not at the final stage of its damage bar.
     """
     if not automaton.components:
         total_spin = sum(automaton.weapon_spin_counters.values())
@@ -311,15 +311,54 @@ def is_automaton_at_full_spin(automaton: RobotState) -> bool:
         if comp.card_type == "weapon" and not comp.is_destroyed and comp.is_active:
             if automaton.is_inverted and not comp.is_invertible:
                 continue
-            _, max_spin, _, _ = parse_weapon_spin_and_damage(comp.outputs, comp.keywords, comp.text)
-            if max_spin > 0:
+            _, max_stage, _, _ = parse_weapon_spin_and_damage(
+                comp.outputs, comp.keywords, comp.text, comp.damage_stages
+            )
+            if comp.damage_stages:
+                if max_stage > 1:
+                    current_stage = automaton.weapon_spin_counters.get(cid, 1)
+                    if current_stage < max_stage:
+                        return False
+            elif max_stage > 0:
                 current_spin = automaton.weapon_spin_counters.get(cid, 0)
-                if current_spin < max_spin:
+                if current_spin < max_stage:
                     return False
     return True
 
 
 is_weapon_at_full_spin = is_automaton_at_full_spin
+
+
+def _is_automaton_charged(automaton: RobotState) -> bool:
+    """
+    Returns True if the automaton has a weapon on damage bar stage 2 or higher,
+    or if it has no active multi-stage weapons (e.g., weapons down or 1-stage weapons).
+    """
+    if not automaton.components:
+        return sum(automaton.weapon_spin_counters.values()) >= 2
+
+    has_multi_stage = False
+    any_stage_2_plus = False
+    for cid, comp in automaton.components.items():
+        if comp.card_type == "weapon" and not comp.is_destroyed and comp.is_active:
+            if automaton.is_inverted and not comp.is_invertible:
+                continue
+            _, max_stage, _, _ = parse_weapon_spin_and_damage(
+                comp.outputs, comp.keywords, comp.text, comp.damage_stages
+            )
+            if comp.damage_stages:
+                if max_stage > 1:
+                    has_multi_stage = True
+                    if automaton.weapon_spin_counters.get(cid, 1) >= 2:
+                        any_stage_2_plus = True
+            elif max_stage > 0:
+                has_multi_stage = True
+                if automaton.weapon_spin_counters.get(cid, 0) >= 2:
+                    any_stage_2_plus = True
+
+    if not has_multi_stage:
+        return True
+    return any_stage_2_plus
 
 
 def get_automaton_action(
@@ -329,10 +368,10 @@ def get_automaton_action(
     opponent: Optional[RobotState] = None,
 ) -> str:
     """
-    Looks up action based on automaton archetype, weapon spin state, and d6 roll.
+    Looks up action based on automaton archetype, weapon damage bar stage, and d6 roll.
     For Flank archetype, evaluates whether the opposing robot is facing toward it (+/- 45 deg).
-    Automata consider themselves at full spin unless they have an active weapon
-    with spin up that is not at max spin.
+    Automata consider themselves at max power unless they have an active multi-stage weapon
+    whose damage marker is not at the final stage of its damage bar.
     """
     archetype = get_automaton_archetype(automaton_name)
     total_spin = sum(automaton.weapon_spin_counters.values())
@@ -341,7 +380,7 @@ def get_automaton_action(
     if archetype in ("Full Rush", "Fast Rammer", "Grapple & Grind", "Flipper Pin"):
         table = ARCHETYPE_TABLES.get(archetype, ARCHETYPE_TABLES["Full Rush"])["default"]
     elif archetype in ("Spin Up", "Spin Strike", "Kinetic Dominator"):
-        is_charged = (is_automaton_at_full_spin(automaton) if automaton.components else (total_spin >= 2)) or (total_spin >= 2)
+        is_charged = _is_automaton_charged(automaton)
         arch_dict = ARCHETYPE_TABLES.get(archetype, ARCHETYPE_TABLES["Spin Up"])
         table = arch_dict["charged"] if is_charged else arch_dict["uncharged"]
     elif archetype in ("Balanced", "Adaptive Balanced", "Wide Sweep"):

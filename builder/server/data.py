@@ -87,6 +87,12 @@ def load_card_csv(
                 card["template"] = (row.get("Template") or "").strip()
                 card["requirements"] = (row.get("Requirements") or "").strip()
                 card["outputs"] = (row.get("Outputs") or "").strip()
+                damage_stages: List[int] = []
+                for idx in range(1, 5):
+                    raw_stage = (row.get(f"Damage Stage {idx}") or "").strip()
+                    if raw_stage != "":
+                        damage_stages.append(safe_int(raw_stage))
+                card["damage_stages"] = damage_stages
                 card["durability"] = safe_int(row.get("Durability"))
                 card["absorption"] = safe_int(row.get("Absorption"))
 

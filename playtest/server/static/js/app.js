@@ -605,11 +605,21 @@ class PlaytestApp {
     if (this.hudAspecs) this.hudAspecs.textContent = `⚖️ ${aBot.total_weight || 0} Wt • 💰 $${aBot.total_cost || 0}`;
     if (this.hudAinverted) this.hudAinverted.style.display = aBot.is_inverted ? "inline-block" : "none";
 
-    // Spin summary in banner
-    const pSpin = Object.values(pBot.weapon_spin_counters || {}).reduce((a, b) => a + b, 0);
-    const aSpin = Object.values(aBot.weapon_spin_counters || {}).reduce((a, b) => a + b, 0);
-    const pSpinBadge = pSpin > 0 ? ` <span class="badge badge-cyan">🌀 ${pSpin} Spin</span>` : "";
-    const aSpinBadge = aSpin > 0 ? ` <span class="badge badge-cyan">🌀 ${aSpin} Spin</span>` : "";
+    // Weapon damage bar summary in banner
+    const formatBotStageBadge = (bot) => {
+      const comps = Object.values(bot.components || {}).filter(
+        (c) => c.card_type === "weapon" && !c.is_destroyed && c.is_active && Array.isArray(c.damage_stages) && c.damage_stages.length > 1
+      );
+      if (comps.length > 0) {
+        const parts = comps.map((c) => {
+          const st = Math.max(1, Math.min((bot.weapon_spin_counters && bot.weapon_spin_counters[c.id]) || 1, c.damage_stages.length));
+          return `Stg ${st}/${c.damage_stages.length}`;
+        });
+        return ` <span class="badge badge-cyan">💥 ${parts.join(", ")}</span>`;
+      }
+      return "";
+    };
+    const aSpinBadge = formatBotStageBadge(aBot);
 
     // Opponent header banner (rolling is executed after player choices and kept strictly to the combat log)
     this.hudAutoBanner.innerHTML = `<span>Opponent: <strong>${aBot.name}</strong>${aSpinBadge}</span>`;

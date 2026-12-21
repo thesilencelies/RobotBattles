@@ -199,7 +199,7 @@ The anatomy of each card consists of the following key attributes:
 \end{description}
 
 \vspace{2pt}
-\noindent\textbf{Weapon Cards:} Weapon cards will have weapon damage \inlineIcon{\resourceW} in their output zone, and a template marker indicating which template the component uses and where it attacks (Figure~\ref{fig:card_weapon}).
+\noindent\textbf{Weapon Cards:} Instead of an output chevron, weapon cards display a \textbf{Damage Bar} of 1 to 4 stages (each showing a damage number and weapon damage symbol \inlineIcon{\resourceW}) in their output zone, along with a template marker indicating which template the component uses and where it attacks (Figure~\ref{fig:card_weapon}). Active weapons start Turn~1 on Stage~1; at the start of each subsequent turn, move the damage marker up one stage on the bar until it is at max power (the final stage). When a weapon hits, it deals damage equal to the value of its current stage and its marker is moved back to Stage~1; the marker also moves back to Stage~1 on wall contact or if the weapon becomes inactive (and does not advance while inactive).
 
 \clearpage
 
@@ -244,7 +244,6 @@ Components may have keywords that define specific mechanical rules and interacti
   \textbf{Keyword} & \textbf{Summary} \\
   \midrule
   \keywordbadge{kw_fragile}{Fragile} & If this component takes weapon damage \inlineIcon{\resourceW} it is destroyed as if it had a durability of 1 \\
-  \keywordbadge{kw_spin_up}{Spin up X} & Add a spin counter at turn start (max X); cleared on attack, hitting a wall or becoming inactive. \\
   \keywordbadge{kw_forks}{Forks} & If the opposing robot is in line with the forks during contact, they become raised for this contact; forks always raise wedges (does not work while inverted)  \\
   \keywordbadge{kw_wedge}{Wedge} & If this component makes contact, the opponent becomes raised for this contact and base throw strength against this component is reduced to 0 (does not work while inverted) \\
   \keywordbadge{kw_invertible}{Invertible} & Component functions normally while inverted. \\
@@ -252,7 +251,7 @@ Components may have keywords that define specific mechanical rules and interacti
   \keywordbadge{kw_reset}{Reset} & This weapon is inactive the turn after it is used. (this does not cause the robot to be considered knocked out if it is also a self righter) \\
   \keywordbadge{kw_overhead}{Overhead} & This weapon hits a random component along the contact line instead of the outermost. Does not cause a throw. \\
   \keywordbadge{kw_trigger}{Trigger} & If an opposing weapon makes contact, this weapon only attacks if the contact has not been removed by a throw. Its template does not count for weapon-on-weapon contact assignment (assumed kept out of the way when not triggered). \\
-  \keywordbadge{kw_throws}{Throws X} & Unless raised, add X to this attack's throw strength. \\
+  \keywordbadge{kw_throws}{Throws X} & Unless raised, add X to this attack's throw strength (if shown as \textbf{X}, use the weapon's current damage bar stage). \\
   \keywordbadge{kw_side}{Side} & This component is considered to extend across the full side it is on. \\
   \bottomrule
 \end{tabularx}
@@ -431,7 +430,7 @@ Each round follows a sequence of 3 steps:
   \toprule
   \textbf{Step} & \textbf{Summary} \\
   \midrule
-  \textbf{1. Planning} & Players secretly choose 2 movement Action Cards in an order of their choice and allocate power to components. \\
+  \textbf{1. Planning} & At the start of each turn (from Turn~2 onwards), move each active weapon's damage marker up one stage on its damage bar (up to max power). Players secretly choose 2 movement Action Cards in an order of their choice and allocate power to components. \\
   \textbf{2. Movement} & Choices are revealed; Action Cards are resolved alternating between robots, one tile step or rotation at a time, starting with higher total active drive (tie-break: youngest player). \\
   \textbf{3. Collision} & Collisions occur if templates overlap after a movement step. If a weapon template overlaps an opposing robot, active contact occurs at that point and the rest of that action does not occur; otherwise it is an inert collision. \\
   \bottomrule
@@ -1101,7 +1100,7 @@ Inert contact occurs when non-weapon chassis templates overlap after a movement 
   \item Movement is done one step at a time (each tile move or rotation), checking for template overlap after each step. An inert collision occurs if chassis templates overlap without weapon template overlap. (If a weapon template overlaps an opposing robot, active contact occurs at that point and the rest of the movement for that action does not occur.)
   \item The passive (stationary) robot is pushed in the direction the active (moving) robot is moving for the remaining steps of that action card. \textbf{Robots are not rotated by pushing, only deflected} (the passive robot keeps its current facing unchanged).
   \item \textbf{Moving Out of Contact:} Robots cannot end contact overlapping each other. After contact resolution (if no throw occurs), the \textbf{passive robot} is moved back out of contact until the templates no longer overlap---unless the \textbf{active robot} is raised, or moving the passive robot back would result in it colliding with a wall, in which case the \textbf{active robot} is moved back out of contact instead.
-  \item \textbf{Wall Boundaries:} When a robot's template would extend past a wall (for example, due to rotating), it is pushed back into the arena tile-by-tile until completely inside. If an active weapon touches a wall, all spin counters are removed.
+  \item \textbf{Wall Boundaries:} When a robot's template would extend past a wall (for example, due to rotating), it is pushed back into the arena tile-by-tile until completely inside. If an active weapon touches a wall, its damage marker is moved back to the first stage.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -1191,7 +1190,7 @@ Inert contact occurs when non-weapon chassis templates overlap after a movement 
 
 When weapons collide with an opponent:
 \begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
-  \item All weapons involved in the contact are assumed to hit, and they deal weapon damage \inlineIcon{\resourceW} according to their damage level to the single outermost component contacted (damage does not penetrate inwards), unless a weapon has \textbf{Overhead} (which hits a random component along the contact line instead of the outermost and causes no throw) or \textbf{Trigger} (which only attacks if the contact has not been removed by a throw).
+  \item All weapons involved in the contact are assumed to hit, and they deal weapon damage \inlineIcon{\resourceW} equal to the value of the current stage on their damage bar to the single outermost component contacted (damage does not penetrate inwards), then move their damage marker back to Stage~1---unless a weapon has \textbf{Overhead} (which hits a random component along the contact line instead of the outermost and causes no throw) or \textbf{Trigger} (which only attacks if the contact has not been removed by a throw).
   \item Then both robots are thrown away from the contact. Base throw strength is equal to weapon damage \inlineIcon{\resourceW} minus the absorption of the hit component (minimum 0), or 0 if hitting an upright wedge. Any bonuses to throw strength (such as \textbf{Throws X}) are then added on top; attacks whose base throw is reduced to 0 by absorption or a wedge still throw if their total throw strength is greater than 0.
   \item Thrown distance is the roll of a six-sided die or the throw strength, whichever is lower (measured in grid squares away from contact).
   \item \textbf{Random Rotation After a Throw:} Thrown robot orientation is determined by rolling a six-sided die (d6):
@@ -1248,7 +1247,7 @@ Robot orientation after a throw is decided by rolling a d6 on the random rotatio
 If the throw strength minus the thrown distance is greater than the flip value of the chassis, the robot is \textbf{inverted} (lower rolled distances represent high-arching vertical throws rather than horizontal displacement).
 After the throw, flip a card onto the mat from at least 30cm above. Drop it again if it doesn't land on the mat. At most one component is hit: if the card touches one component, that component experiences feedback equal to the throw strength; if it touches more than one component, the opponent chooses which single touched component is hit. (If the card touches no components, no throw shock occurs.)
 If the robot is pushed or thrown into a marked \textbf{Hazard Wall}, it is \textbf{immediately knocked out}.
-If an active weapon touches a wall, any spin counters it has are removed.
+If an active weapon touches a wall, its damage marker is moved back to the first stage.
 
 \begin{figure}[H]
   \centering
@@ -1434,7 +1433,7 @@ Feedback represents components over-straining themselves under combat loads. It 
   \item \textbf{Damage Conditions:} A component is \textbf{Damaged} if it takes damage equal to or greater than its durability, and \textbf{Destroyed} if it takes damage equal to or greater than twice its durability. Absorption on destruction is equal to its durability. Absorption reduces base throw strength received during attacks (applied before bonuses to throw strength; upright wedges reduce base throw to 0).
   \item \textbf{Throw Distance \& Shock:} Thrown distance in grid squares is the lower of a die roll (d6) or the throw strength. Thrown robot orientation is determined by the d6 random rotation table ($45^\circ$, $90^\circ$, $180^\circ$, or none). Flip a card onto the mat from at least 30cm above (drop it again if it doesn't land on the mat); at most one touched component experiences feedback equal to the throw strength (opponent chooses if multiple are touched).
   \item \textbf{Ending Positions:} After contact resolution (without a throw), the passive robot is moved back out of overlap (unless the active robot is raised or moving the passive robot back would hit a wall, in which case the active robot is moved back instead). Pushing never rotates a robot, only deflects it.
-  \item \textbf{Wall Collisions:} Driving into a wall stops the robot. When a robot's template would extend past a wall (e.g. from rotating), it is pushed back into the arena tile-by-tile until completely inside. If moving the passive robot back out of contact would hit a wall, the active robot is moved back instead. If an active weapon touches a wall, all spin counters are removed.
+  \item \textbf{Wall Collisions:} Driving into a wall stops the robot. When a robot's template would extend past a wall (e.g. from rotating), it is pushed back into the arena tile-by-tile until completely inside. If moving the passive robot back out of contact would hit a wall, the active robot is moved back instead. If an active weapon touches a wall, its damage marker is moved back to the first stage.
   \item \textbf{Feedback Backward Propagation:} Reverse flow from component back down the supply tree until absorbed; at any branch with multiple suppliers, the owning player chooses one supplier to take the full remaining feedback.
 \end{itemize}
 \end{summarybox}
@@ -1528,7 +1527,7 @@ Shuffle the automata sheets and play against them one at a time, with destroyed 
 There are some automaton robots which come with a pre-built setup printed on their A3 sheet. You can use dry-erase markers to write on this damage during a fight.
 
 They will take actions according to the table written on the right-hand side of their sheet.
-First check the chart to see which table to roll on based on the current state of the robot. Automata consider themselves at full spin unless they have an active weapon with spin up that is not at max spin (e.g. if their weapons are down or at max spin, they roll on the full spin / charged table).
+First check the chart to see which table to roll on based on the current state of the robot. Automata consider themselves at max power unless they have an active multi-stage weapon whose damage marker is not at the final stage of its damage bar (e.g. if their weapons are down or at max power, they roll on the max power / charged table).
 Then roll a d6 to see which action they take.
 The possible actions are as follows:
 \begin{itemize}[itemsep=1pt, topsep=0.5pt, parsep=0pt]

@@ -10,7 +10,7 @@ Produces two publication-ready PDF documents:
    - Page 12: Core Movement Templates (Straight, Spin Disc, Pivot Fan, 50mm scale bar).
    - Page 13: Forward Curves 1 (Medium Curve, Sharp Curve, 50mm scale bar).
    - Page 14: Forward Curves 2 & Arena Weapon Templates (Gentle Curve, Circle, Large Circle, Line, Bar, Prongs).
-   - Page 15: Arena Miniatures & Tokens (P1 & P2 Triangle, Square, Wide robots; Spin & Damage tokens).
+   - Page 15: Arena Miniatures & Tokens (P1 & P2 Triangle, Square, Wide robots; Weapon Damage Bar Markers & Status tokens).
    - Page 16: Mat-Scale Linear Weapon Clearance Templates (1 Tile = 140mm: Bar, Prongs, Line, 1u Radius Ruler).
 
 2. build/robot_battles_pnp_a3.pdf (12 pages A3 / Half-A2 Landscape, 1:1 True Scale):
@@ -406,12 +406,18 @@ TEMPLATES_LATEX_SOURCE = r"""\documentclass{article}
   % Tokens Section (Bottom Right)
   \node[anchor=north west] at (190, 48) {\sffamily\bfseries\small GAME COUNTERS \& TOKENS};
 
-  % Spin counters (4 tokens)
-  \foreach \i/\val in {0/1, 1/2, 2/3, 3/4} {
+  % Weapon Damage Bar Markers (4 tokens)
+  \foreach \i/\label in {0/P1, 1/P1, 2/P2, 3/P2} {
     \begin{scope}[shift={(198 + \i*22, 34)}]
-      \draw[fill=yellow!20, draw=orange!90!black, line width=1.2pt] (0, 0) circle (8mm);
-      \node[anchor=center] at (0, 1.5) {\sffamily\scriptsize\bfseries SPIN};
-      \node[anchor=center] at (0, -3) {\sffamily\bfseries\small +\val};
+      \ifnum \i < 2
+        \draw[fill=accentBlue!20, draw=accentBlue, line width=1.2pt] (0, 0) circle (6.5mm);
+        \node[anchor=center, accentBlue] at (0, 1.5) {\sffamily\tiny\bfseries DMG};
+        \node[anchor=center, accentBlue] at (0, -2.2) {\sffamily\tiny\bfseries \label};
+      \else
+        \draw[fill=arenaRed!20, draw=arenaRed, line width=1.2pt] (0, 0) circle (6.5mm);
+        \node[anchor=center, arenaRed] at (0, 1.5) {\sffamily\tiny\bfseries DMG};
+        \node[anchor=center, arenaRed] at (0, -2.2) {\sffamily\tiny\bfseries \label};
+      \fi
     \end{scope}
   }
 

@@ -65,10 +65,11 @@ class TestCombatSimulation(unittest.TestCase):
         self.assertEqual(d_map[2], 5)
         self.assertEqual(d_map[3], 10)
 
-        # Four-Bar Lifter: 10W, deals 0 direct damage
+        # Four-Bar Lifter: 1-stage [0], deals 0 direct damage
         lifter = by_name["Four-Bar Lifter"]
         max_s, d_map, _ = parse_weapon_spin_and_damage(lifter)
-        self.assertEqual(d_map[0], 0)
+        self.assertEqual(max_s, 1)
+        self.assertEqual(d_map[1], 0)
 
     def test_damage_resolution_rules(self):
         # Component: Durability 10, Absorption 4

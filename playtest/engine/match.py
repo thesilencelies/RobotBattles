@@ -144,6 +144,9 @@ def build_robot_state(
         dur = int(cdata.get("durability", 5))
         absorb = int(cdata.get("absorption", 0))
 
+        damage_stages = list(cdata.get("damage_stages", []))
+        init_stage = 1 if damage_stages else 0
+
         comp = ComponentHealth(
             id=cid,
             name=cname,
@@ -171,7 +174,8 @@ def build_robot_state(
             is_trigger="trigger" in kw,
             is_side="side" in kw_tokens,
             template=str(cdata.get("template", "")),
-            spin_counters=0,
+            spin_counters=init_stage,
+            damage_stages=damage_stages,
         )
         components[cid] = comp
 
@@ -204,11 +208,11 @@ def build_robot_state(
                     supply_graph[cid].append(nid)
                     reverse_supply[nid].append(cid)
 
-    # Weapons start at 0 spin counters
+    # Weapons with damage bars start Turn 1 on Stage 1 (legacy spin-up weapons start at 0)
     spin_counters: Dict[str, int] = {}
     for cid, comp in components.items():
         if comp.card_type == "weapon":
-            spin_counters[cid] = 0
+            spin_counters[cid] = 1 if comp.damage_stages else 0
 
     total_weight = int(chassis.get("weight", 0))
     total_cost = int(chassis.get("cost", 0))
@@ -290,9 +294,18 @@ def create_match(
             f"Invalid automaton '{auto_robot.name}': " + "; ".join(v["message"] for v in a_violations)
         )
 
-    # Start of Turn (Round 1) Spin Up
-    p_spin_logs = start_of_turn_spin_up(player_robot)
-    a_spin_logs = start_of_turn_spin_up(auto_robot)
+    # Round 1: Active weapons start on Stage 1 of their damage bar (first advance occurs at Turn 2).
+    # For any legacy weapons without damage_stages, run legacy spin-up initialization.
+    p_spin_logs = (
+        start_of_turn_spin_up(player_robot)
+        if any(c.card_type == "weapon" and not c.damage_stages for c in player_robot.components.values())
+        else []
+    )
+    a_spin_logs = (
+        start_of_turn_spin_up(auto_robot)
+        if any(c.card_type == "weapon" and not c.damage_stages for c in auto_robot.components.values())
+        else []
+    )
 
     logs: List[CombatLogEntry] = [
         CombatLogEntry(

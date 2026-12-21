@@ -69,18 +69,25 @@ class RobotModel:
 
 def parse_weapon_spin_and_damage(weapon: Dict[str, Any]) -> Tuple[int, Dict[int, int], str]:
     r"""
-    Parses weapon keywords and outputs into max spin and a map of {spin_level: damage}.
-    Returns (max_spin, damage_map, notation_desc).
-    Rules:
-      - kXW -> k * X
-      - kXWW -> k*X + 1 (X*W + W)
-      - XXW -> X^2 * W = X^2
-      - W+ -> count of W's
-      - (\d+)W with lifter/flipper text -> deals 0 direct component damage, but has throw strength
+    Parses weapon damage_stages (or legacy keywords/outputs) into max stage and a map of {stage: damage}.
+    Returns (max_stage, damage_map, notation_desc).
     """
     keywords = weapon.get("keywords", "")
     outputs = weapon.get("outputs", "").strip().upper()
     text = weapon.get("text", "")
+    damage_stages = weapon.get("damage_stages") or []
+    is_pure_throw = "deals no damage" in text.lower() or ("throws" in text.lower() and "no damage" in text.lower())
+
+    if damage_stages:
+        max_stage = len(damage_stages)
+        damage_map = {
+            idx + 1: (0 if is_pure_throw else int(val))
+            for idx, val in enumerate(damage_stages)
+        }
+        bar_desc = " / ".join(str(int(v)) for v in damage_stages)
+        if is_pure_throw:
+            bar_desc = f"{bar_desc} (Deals 0 weapon damage; Throws only)"
+        return max_stage, damage_map, bar_desc
 
     spin_match = re.search(r"Spin up\s*\(\s*(\d+)", keywords, re.IGNORECASE)
     if spin_match:
@@ -89,7 +96,6 @@ def parse_weapon_spin_and_damage(weapon: Dict[str, Any]) -> Tuple[int, Dict[int,
         max_spin = 0
 
     damage_map: Dict[int, int] = {}
-    is_pure_throw = "deals no damage" in text.lower() or ("throws" in text.lower() and "no damage" in text.lower())
 
     formula_desc = outputs
     min_spin = 1 if max_spin > 0 else 0
@@ -132,6 +138,11 @@ def parse_weapon_spin_and_damage(weapon: Dict[str, Any]) -> Tuple[int, Dict[int,
 
 def get_weapon_attack_strength(weapon: Dict[str, Any], spin_level: int) -> int:
     """Returns the attack strength (used for throw strength and feedback)."""
+    damage_stages = weapon.get("damage_stages") or []
+    if damage_stages:
+        eff_stage = max(1, min(int(spin_level or 1), len(damage_stages)))
+        return int(damage_stages[eff_stage - 1])
+
     outputs = weapon.get("outputs", "").strip().upper()
     text = weapon.get("text", "").lower()
 
@@ -1241,13 +1252,13 @@ def generate_html_report(robots: List[RobotModel], catalog: Dict[str, Any]) -> s
     robot_tabs_nav = []
     robot_tabs_content = []
 
-    # Compile list of all weapon attack configurations (Weapon Name @ Spin Level)
+    # Compile list of all weapon attack configurations (Weapon Name @ Damage Bar Stage)
     attack_configs = []
     for w in weapons:
         max_s, d_map, formula = parse_weapon_spin_and_damage(w)
         for s, dmg in d_map.items():
-            spin_label = f"Spin {s}" if max_s > 0 else "Base"
-            label = f"{w['name']} ({spin_label}: {dmg} Dmg)"
+            stage_label = f"Stage {s}/{max_s}" if max_s > 1 else "Stage 1"
+            label = f"{w['name']} ({stage_label}: {dmg} Dmg)"
             attack_configs.append({
                 "weapon_name": w["name"],
                 "spin": s,

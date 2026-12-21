@@ -182,13 +182,19 @@ class CardTradeoffData:
     keywords: str = ""
     text: str = ""
     picture: str = ""
+    damage_stages: List[int] = field(default_factory=list)
 
     @property
     def output_qty_max(self) -> float:
+        if self.damage_stages:
+            return float(self.damage_stages[-1])
         return self.output_at_x(self.max_spinup)
 
     def output_at_x(self, x: int) -> float:
-        """Computes output quantity at spinup counter x."""
+        """Computes output quantity at damage stage x (or spinup counter x)."""
+        if self.damage_stages:
+            stage_idx = max(1, min(int(x or 1), len(self.damage_stages)))
+            return float(self.damage_stages[stage_idx - 1])
         if self.max_spinup == 0 or self.spinup_multiplier == 0.0:
             return self.output_qty_base
         val_x = min(x, self.max_spinup)
@@ -377,13 +383,28 @@ def load_all_tradeoff_cards() -> List[CardTradeoffData]:
 
                 req_raw = (row.get("Requirements") or "").strip()
                 out_raw = (row.get("Outputs") or "").strip()
+                damage_stages: List[int] = []
+                for idx in range(1, 5):
+                    raw_stage = (row.get(f"Damage Stage {idx}") or "").strip()
+                    if raw_stage != "":
+                        try:
+                            damage_stages.append(int(raw_stage))
+                        except ValueError:
+                            pass
                 keywords = (row.get("Keywords") or "").strip()
                 text = (row.get("Text") or "").strip()
                 picture = (row.get("Picture") or "").strip()
 
                 in_res, in_qty = parse_resource_string(req_raw)
-                base_w, mult_w, quad_w = parse_weapon_spinup(out_raw)
-                max_spinup = extract_max_spinup(keywords)
+                if damage_stages:
+                    out_raw = " / ".join(str(v) for v in damage_stages)
+                    base_w = float(damage_stages[0])
+                    mult_w = 0.0
+                    quad_w = False
+                    max_spinup = len(damage_stages)
+                else:
+                    base_w, mult_w, quad_w = parse_weapon_spinup(out_raw)
+                    max_spinup = extract_max_spinup(keywords)
 
                 card = CardTradeoffData(
                     name=name,
@@ -406,6 +427,7 @@ def load_all_tradeoff_cards() -> List[CardTradeoffData]:
                     keywords=keywords,
                     text=text,
                     picture=picture,
+                    damage_stages=damage_stages,
                 )
                 cards.append(card)
 

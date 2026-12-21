@@ -77,12 +77,18 @@ export class RobotViewRenderer {
       statusBadges.push(`<span class="badge badge-danger">☠️ KNOCKED OUT</span>`);
     }
 
-    // Spin counters summary
+    // Weapon Damage Bar summary
     const spinCounters = Object.entries(robot.weapon_spin_counters || {})
-      .map(([cid, count]) => {
+      .map(([cid, stage]) => {
         const comp = robot.components[cid];
         const name = comp ? comp.name : "Weapon";
-        return `<span class="badge badge-cyan">🌀 ${name}: ${count} Spin</span>`;
+        const stages = comp && Array.isArray(comp.damage_stages) && comp.damage_stages.length > 0 ? comp.damage_stages : null;
+        if (stages) {
+          const effStage = Math.max(1, Math.min(stage || 1, stages.length));
+          const dmgVal = stages[effStage - 1];
+          return `<span class="badge badge-cyan">💥 ${name}: Stage ${effStage}/${stages.length} (${dmgVal})</span>`;
+        }
+        return `<span class="badge badge-cyan">💥 ${name}: Stage ${stage}</span>`;
       })
       .join(" ");
 
@@ -463,13 +469,18 @@ export class RobotViewRenderer {
          <line x1="${w - 2}" y1="2" x2="2" y2="${h - 2}" stroke="#ef4444" stroke-width="2.2" opacity="0.8"/>`
       : "";
 
-    // Spin counter badge in card
+    // Damage bar stage badge in card
     let spinBadgeSvg = "";
-    if (isWeapon && (comp.spin_counters > 0 || (comp.keywords && comp.keywords.toLowerCase().includes("spin up")))) {
+    const stages = Array.isArray(comp.damage_stages) && comp.damage_stages.length > 0 ? comp.damage_stages : null;
+    if (isWeapon && (stages || comp.spin_counters > 0)) {
+      const stageIdx = stages ? Math.max(1, Math.min(comp.spin_counters || 1, stages.length)) : (comp.spin_counters || 0);
+      const badgeLabel = stages
+        ? `💥 Stg ${stageIdx}/${stages.length} (${stages[stageIdx - 1]})`
+        : `💥 Stg ${stageIdx}`;
       spinBadgeSvg = `
-        <rect x="2" y="${h - 13}" width="${w - 4}" height="10" rx="2" fill="#0284c7" />
-        <text x="${w / 2}" y="${h - 5.5}" fill="#ffffff" font-size="6.5" font-weight="bold" text-anchor="middle">
-          🌀 ${comp.spin_counters || 0} Spin
+        <rect x="2" y="${h - 13}" width="${w - 4}" height="10" rx="2" fill="#b91c1c" />
+        <text x="${w / 2}" y="${h - 5.5}" fill="#ffffff" font-size="6.0" font-weight="bold" text-anchor="middle">
+          ${badgeLabel}
         </text>
       `;
     }
@@ -504,7 +515,7 @@ export class RobotViewRenderer {
           ${comp.requirements ? `In: ${comp.requirements}` : "Root Power"}
         </text>
         <text x="4" y="42" fill="#38bdf8" font-size="5.5" font-family="monospace">
-          ${comp.outputs ? `Out: ${comp.outputs}` : ""}
+          ${stages ? `Dmg: ${stages.join("/")}` : (comp.outputs ? `Out: ${comp.outputs}` : "")}
         </text>
 
         ${spinBadgeSvg}
@@ -533,11 +544,17 @@ export class RobotViewRenderer {
     }
 
     const isDrive = comp.outputs && (comp.outputs.includes("D") || comp.outputs.includes("M"));
-    const isWeapon = comp.card_type === "weapon" || (comp.outputs && comp.outputs.includes("W"));
+    const stages = Array.isArray(comp.damage_stages) && comp.damage_stages.length > 0 ? comp.damage_stages : null;
+    const isWeapon = comp.card_type === "weapon" || Boolean(stages) || (comp.outputs && comp.outputs.includes("W"));
 
     let spinTag = "";
     if (isWeapon) {
-      spinTag = `<span class="badge badge-cyan">🌀 Spin Level: ${comp.spin_counters || 0}</span>`;
+      if (stages) {
+        const curStage = Math.max(1, Math.min(comp.spin_counters || 1, stages.length));
+        spinTag = `<span class="badge badge-cyan">💥 Stage ${curStage}/${stages.length} (${stages[curStage - 1]} dmg)</span>`;
+      } else {
+        spinTag = `<span class="badge badge-cyan">💥 Stage: ${comp.spin_counters || 1}</span>`;
+      }
     }
 
     const driveTag = isDrive ? `<span class="badge badge-blue">🛞 Motive Drive Component</span>` : "";
@@ -597,8 +614,8 @@ export class RobotViewRenderer {
             <span class="cell-val text-cyan">${comp.requirements || "None"}</span>
           </div>
           <div class="stat-cell">
-            <span class="cell-label">Outputs</span>
-            <span class="cell-val text-green">${comp.outputs || "None"}</span>
+            <span class="cell-label">${stages ? "Damage Bar" : "Outputs"}</span>
+            <span class="cell-val text-green">${stages ? stages.join(" | ") : (comp.outputs || "None")}</span>
           </div>
         </div>
 
@@ -635,9 +652,15 @@ export class RobotViewRenderer {
       statusTag = `<span class="badge badge-gray">NO POWER</span>`;
     }
 
+    const stages = Array.isArray(comp.damage_stages) && comp.damage_stages.length > 0 ? comp.damage_stages : null;
     let spinTag = "";
-    if (comp.card_type === "weapon" && (comp.spin_counters !== undefined || (comp.keywords && comp.keywords.toLowerCase().includes("spin up")))) {
-      spinTag = `<span class="badge badge-cyan" style="background:#0284c7;color:#fff;font-weight:bold;">🌀 Spin: ${comp.spin_counters || 0}</span>`;
+    if (comp.card_type === "weapon" && (stages || comp.spin_counters !== undefined)) {
+      if (stages) {
+        const curStage = Math.max(1, Math.min(comp.spin_counters || 1, stages.length));
+        spinTag = `<span class="badge badge-cyan" style="background:#b91c1c;color:#fff;font-weight:bold;">💥 Stage ${curStage}/${stages.length} (${stages[curStage - 1]})</span>`;
+      } else {
+        spinTag = `<span class="badge badge-cyan" style="background:#b91c1c;color:#fff;font-weight:bold;">💥 Stage ${comp.spin_counters || 1}</span>`;
+      }
     }
 
     const isDrive = comp.outputs && (comp.outputs.includes("D") || comp.outputs.includes("M"));
@@ -668,7 +691,7 @@ export class RobotViewRenderer {
         </div>
         <div class="comp-specs">
           ${comp.requirements ? `<span class="spec-tag req">Req: ${comp.requirements}</span>` : ""}
-          ${comp.outputs ? `<span class="spec-tag out">Out: ${comp.outputs}</span>` : ""}
+          ${stages ? `<span class="spec-tag out">Dmg Bar: ${stages.join(" | ")}</span>` : (comp.outputs ? `<span class="spec-tag out">Out: ${comp.outputs}</span>` : "")}
           ${comp.keywords ? `<span class="spec-tag kw">${comp.keywords}</span>` : ""}
         </div>
         ${comp.text ? `<div class="comp-text">${comp.text}</div>` : ""}
@@ -1092,15 +1115,35 @@ export class RobotViewRenderer {
         ];
       }
     } else if (archetype === "Spin Up") {
-      if (spinCount >= 2) {
-        tableNote = `Spin Up (Charged: Spin counters >= 2, Currently ${spinCount})`;
+      let hasMultiStage = false;
+      let anyStage2Plus = false;
+      let maxCurrentStage = 0;
+      if (robot.components) {
+        for (const [cid, comp] of Object.entries(robot.components)) {
+          if (comp.card_type === "weapon" && !comp.is_destroyed && comp.is_active) {
+            if (robot.is_inverted && !comp.is_invertible) continue;
+            const st = Array.isArray(comp.damage_stages) ? comp.damage_stages.length : 0;
+            if (st > 1) {
+              hasMultiStage = true;
+              const curStage = (robot.weapon_spin_counters && robot.weapon_spin_counters[cid]) || 1;
+              maxCurrentStage = Math.max(maxCurrentStage, curStage);
+              if (curStage >= 2) anyStage2Plus = true;
+            }
+          }
+        }
+      }
+      const isCharged = (!hasMultiStage) || anyStage2Plus;
+      if (isCharged) {
+        tableNote = hasMultiStage
+          ? `Spin Up (Charged: Stage >= 2, Currently Stage ${maxCurrentStage})`
+          : `Spin Up (Charged: No multi-stage weapon charging)`;
         rows = [
           { roll: "1", action: "Face", desc: "Rotate on spot to face opponent" },
           { roll: "2", action: "Evade", desc: "Move forwards perpendicular to opponent" },
           { roll: "3–6", action: "Rush", desc: "Drive at opponent at full speed" },
         ];
       } else {
-        tableNote = `Spin Up (Uncharged: Spin counters < 2, Currently ${spinCount})`;
+        tableNote = `Spin Up (Charging: Stage < 2, Currently Stage ${maxCurrentStage || 1})`;
         rows = [
           { roll: "1–2", action: "Retreat", desc: "Face opponent and move back 1 step" },
           { roll: "3", action: "Face", desc: "Rotate on spot to face opponent" },
@@ -1110,32 +1153,31 @@ export class RobotViewRenderer {
       }
     } else if (archetype === "Balanced") {
       let isFull = true;
-      let totalMaxSpin = 0;
-      let hasSpinWeapon = false;
+      let totalMaxStage = 0;
+      let totalCurStage = 0;
+      let hasMultiStage = false;
       if (robot.components) {
         for (const [cid, comp] of Object.entries(robot.components)) {
           if (comp.card_type === "weapon" && !comp.is_destroyed && comp.is_active) {
             if (robot.is_inverted && !comp.is_invertible) continue;
-            let weaponMax = 0;
-            if (comp.keywords) {
-              const m = comp.keywords.match(/Spin up\s*\(\s*(\d+)/i);
-              if (m) weaponMax = parseInt(m[1], 10);
-            }
-            if (weaponMax > 0) {
-              hasSpinWeapon = true;
-              totalMaxSpin += weaponMax;
-              const curSpin = (robot.weapon_spin_counters && robot.weapon_spin_counters[cid]) || 0;
-              if (curSpin < weaponMax) {
+            const weaponMax = Array.isArray(comp.damage_stages) ? comp.damage_stages.length : 0;
+            if (weaponMax > 1) {
+              hasMultiStage = true;
+              totalMaxStage += weaponMax;
+              const curStage = (robot.weapon_spin_counters && robot.weapon_spin_counters[cid]) || 1;
+              totalCurStage += curStage;
+              if (curStage < weaponMax) {
                 isFull = false;
               }
             }
           }
         }
       }
-      if (!hasSpinWeapon) isFull = true;
-      const displayMax = totalMaxSpin > 0 ? totalMaxSpin : 3;
+      if (!hasMultiStage) isFull = true;
+      const displayMax = totalMaxStage > 0 ? totalMaxStage : 3;
+      const displayCur = hasMultiStage ? totalCurStage : spinCount;
       if (isFull) {
-        tableNote = `Balanced (Full Spin: ${spinCount}/${displayMax})`;
+        tableNote = `Balanced (Max Power: Stage ${displayCur}/${displayMax})`;
         rows = [
           { roll: "1", action: "Retreat", desc: "Face opponent and move back 1 step" },
           { roll: "2", action: "Face", desc: "Rotate on spot to face opponent" },
@@ -1143,7 +1185,7 @@ export class RobotViewRenderer {
           { roll: "4–6", action: "Rush", desc: "Drive at opponent at full speed" },
         ];
       } else {
-        tableNote = `Balanced (Spinning Up: ${spinCount}/${displayMax})`;
+        tableNote = `Balanced (Charging: Stage ${displayCur}/${displayMax})`;
         rows = [
           { roll: "1", action: "Retreat", desc: "Face opponent and move back 1 step" },
           { roll: "2–3", action: "Evade", desc: "Move forwards perpendicular to opponent" },

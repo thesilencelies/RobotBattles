@@ -77,6 +77,7 @@ export class CardCatalogue {
           card.template,
           card.requirements,
           card.outputs,
+          Array.isArray(card.damage_stages) ? card.damage_stages.join(" ") : "",
         ].filter(Boolean).join(" ").toLowerCase();
         if (!textToSearch.includes(this.searchQuery)) {
           return false;

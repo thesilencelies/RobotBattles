@@ -7,7 +7,7 @@ The actions available to the automata are:
 
 There are several archetypes, from which automata normally choose.
 
-*Note on weapon spin:* Automata consider themselves at full spin unless they have an active weapon with spin up that is not at max spin (e.g. if their weapons are down they use the full spin action tables).
+*Note on weapon power:* Automata consider themselves at max power unless they have an active multi-stage weapon whose damage marker is not at the final stage of its damage bar (e.g. if their weapons are down they use the max power action tables).
 
 ## Full rush
 No flow chart - always same table
@@ -18,7 +18,7 @@ No flow chart - always same table
 | 4-6 | Rush  |
 
 ## Spin up
-If there are 2 or more spin counters on the weapon:
+If the weapon's damage marker is on stage 2 or higher:
 | Roll | Action |
 | 1 | Face |
 | 2 | Evade |
@@ -31,7 +31,7 @@ else:
 | 6 | Rush  |
 
 ## Balanced
-If weapon is at full spin
+If weapon is at max power (final stage of its damage bar):
 | Roll | Action |
 | 1 | Retreat |
 | 2 | Face |
@@ -83,7 +83,7 @@ else:
 
 ## Spin Strike
 Patient kinetic weapon archetype that charges up before striking:
-If there are 2 or more spin counters on the weapon:
+If the weapon's damage marker is on stage 2 or higher:
 | Roll | Action |
 | 1 | Face |
 | 2 | Evade |
@@ -97,7 +97,7 @@ else:
 
 ## Kinetic Dominator
 Aggressive heavyweight spinner archetype:
-If weapon is charged (>=2 spin counters):
+If weapon is charged (damage marker on stage 2 or higher):
 | Roll | Action |
 | 1 | Evade |
 | 2-6 | Rush |
@@ -133,7 +133,7 @@ else:
 
 ## Adaptive Balanced
 Full-spectrum hybrid combatant:
-If weapon is at full spin:
+If weapon is at max power (final stage of its damage bar):
 | Roll | Action |
 | 1 | Retreat |
 | 2 | Face |
@@ -148,7 +148,7 @@ else:
 
 ## Wide Sweep
 Wide drum/disc sweeping engagement:
-If weapon is at full spin:
+If weapon is at max power (final stage of its damage bar):
 | Roll | Action |
 | 1 | Face |
 | 2-3 | Evade |

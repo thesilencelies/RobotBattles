@@ -53,7 +53,7 @@ The game provides two complete, publication-ready Print and Play packages:
 - **Core Movement Templates (Page 7):** Straight Template (220×85mm), Spin Disc Template (90×90mm), and Pivot Fan Template (150×85mm).
 - **Forward Curves 1 (Page 8):** Medium Curve Template (159×150mm) and Sharp Curve Template (195×108mm).
 - **Forward Curves 2 & Weapons (Page 9):** Gentle Curve Template (145×205mm) plus all 5 Weapon Active Area Templates (Circle 44mm, Large Circle 60mm, Bar 48×18mm, Line 8×32mm, Prongs 48×32mm).
-- **Arena Miniatures & Tokens (Page 10):** 6 Robot Miniatures (Player 1 Blue & Player 2 Red for Triangle, Square, and Wide chassis) with forward heading arrows, plus 4 Spin Counters (+1 to +4) and 4 Damage/Destroyed tokens.
+- **Arena Miniatures & Tokens (Page 10):** 6 Robot Miniatures (Player 1 Blue & Player 2 Red for Triangle, Square, and Wide chassis) with forward heading arrows, plus 4 Weapon Damage Markers and 4 Damage/Destroyed tokens.
 - **True Scale:** All templates and miniatures are strictly 1:1 true scale (65mm wheelbase, 40mm drive units) with a **50mm calibration scale bar** on every page.
 
 ### 2. A3 Package (`build/robot_battles_pnp_a3.pdf` - 8 Pages Landscape)

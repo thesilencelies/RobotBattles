@@ -464,8 +464,8 @@
     },
     "34": {
       "name": "Horizontal Spinner",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks\nInvertible: this component works inverted",
-      "gm_notes": "weight:7\ncost:$3\ntemplate:Circle\nreq:SSSSS\nout:2XWW\ndurability:6\nabsorption:1",
+      "description": "Invertible: this component works inverted",
+      "gm_notes": "weight:7\ncost:$3\ntemplate:Circle\nreq:SSSSS\ndamage_bar:3/5/7/9\ndurability:6\nabsorption:1",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -479,8 +479,8 @@
     },
     "35": {
       "name": "Bloodsport Bar",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks",
-      "gm_notes": "weight:10\ncost:$4\ntemplate:Large Circle\nreq:SSSSSS\nout:2XWW\ndurability:6\nabsorption:1",
+      "description": "",
+      "gm_notes": "weight:10\ncost:$4\ntemplate:Large Circle\nreq:SSSSSS\ndamage_bar:3/5/7/9\ndurability:6\nabsorption:1",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -494,8 +494,8 @@
     },
     "36": {
       "name": "Titanium Spinner Blade",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks\nInvertible: this component works inverted",
-      "gm_notes": "weight:5\ncost:$4\ntemplate:Circle\nreq:SSSS\nout:3XW\ndurability:7\nabsorption:1",
+      "description": "Invertible: this component works inverted",
+      "gm_notes": "weight:5\ncost:$4\ntemplate:Circle\nreq:SSSS\ndamage_bar:3/6\ndurability:7\nabsorption:1",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -509,8 +509,8 @@
     },
     "37": {
       "name": "Vertical Spinner",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks\nThrows (X): unless raised, add X to this attack's throw strength",
-      "gm_notes": "weight:3\ncost:$3\ntemplate:Line\nreq:SSS\nout:2XW\ndurability:6\nabsorption:2",
+      "description": "Throws (X): unless raised, add X to this attack's throw strength (if X is shown, use the weapon's current damage bar stage)",
+      "gm_notes": "weight:3\ncost:$3\ntemplate:Line\nreq:SSS\ndamage_bar:2/4/6\ndurability:6\nabsorption:2",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -524,8 +524,8 @@
     },
     "38": {
       "name": "Single Tooth Disc",
-      "description": "Self-right: if a turn ends without contact and this robot is inverted, invert it\nReset: this weapon is inactive the turn after it is used. (this does not cause the robot to be considered stuck if it is also a self righter)\nThrows (X): unless raised, add X to this attack's throw strength",
-      "gm_notes": "weight:2\ncost:$3\ntemplate:Line\nreq:SSS\nout:WWW\ndurability:6\nabsorption:2",
+      "description": "Self-right: if a turn ends without contact and this robot is inverted, invert it\nReset: this weapon is inactive the turn after it is used. (this does not cause the robot to be considered stuck if it is also a self righter)\nThrows (X): unless raised, add X to this attack's throw strength (if X is shown, use the weapon's current damage bar stage)",
+      "gm_notes": "weight:2\ncost:$3\ntemplate:Line\nreq:SSS\ndamage_bar:3\ndurability:6\nabsorption:2",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -539,8 +539,8 @@
     },
     "39": {
       "name": "NightWing AR500 Disc",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks\nInvertible: this component works inverted\nWedge: if this component is hit this robot is not thrown",
-      "gm_notes": "weight:4\ncost:$4\ntemplate:Circle\nreq:SSSSS\nout:2XWW\ndurability:5\nabsorption:1\nUnless inverted, this component's attacks skip past components without wedge, fork or drive",
+      "description": "Invertible: this component works inverted\nWedge: if this component is hit this robot is not thrown",
+      "gm_notes": "weight:4\ncost:$4\ntemplate:Circle\nreq:SSSSS\ndamage_bar:3/5/7\ndurability:5\nabsorption:1\nUnless inverted, this component's attacks skip past components without wedge, fork or drive",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -554,8 +554,8 @@
     },
     "40": {
       "name": "Beater Bar",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks\nSelf-right: if a turn ends without contact and this robot is inverted, invert it\nThrows (X): unless raised, add X to this attack's throw strength",
-      "gm_notes": "weight:5\ncost:$4\ntemplate:Bar\nreq:SSSS\nout:XWW\ndurability:6\nabsorption:2",
+      "description": "Self-right: if a turn ends without contact and this robot is inverted, invert it\nThrows (X): unless raised, add X to this attack's throw strength (if X is shown, use the weapon's current damage bar stage)",
+      "gm_notes": "weight:5\ncost:$4\ntemplate:Bar\nreq:SSSS\ndamage_bar:2/3/4\ndurability:6\nabsorption:2",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -569,8 +569,8 @@
     },
     "41": {
       "name": "Cronos Scythe",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks\nSelf-right: if a turn ends without contact and this robot is inverted, invert it\nThrows (X): unless raised, add X to this attack's throw strength",
-      "gm_notes": "weight:4\ncost:$3\ntemplate:Prongs\nreq:SSSS\nout:2XW\ndurability:5\nabsorption:1",
+      "description": "Self-right: if a turn ends without contact and this robot is inverted, invert it\nThrows (X): unless raised, add X to this attack's throw strength (if X is shown, use the weapon's current damage bar stage)",
+      "gm_notes": "weight:4\ncost:$3\ntemplate:Prongs\nreq:SSSS\ndamage_bar:2/4/6\ndurability:5\nabsorption:1",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -584,8 +584,8 @@
     },
     "42": {
       "name": "Chonk Key Blade",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks",
-      "gm_notes": "weight:8\ncost:$3\ntemplate:Circle\nreq:SSSSSSSS\nout:XXWW\ndurability:5\nabsorption:1",
+      "description": "",
+      "gm_notes": "weight:8\ncost:$3\ntemplate:Circle\nreq:SSSSSSSS\ndamage_bar:2/5/10\ndurability:5\nabsorption:1",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -599,8 +599,8 @@
     },
     "43": {
       "name": "Four-Bar Lifter",
-      "description": "Self-right: if a turn ends without contact and this robot is inverted, invert it\nReset: this weapon is inactive the turn after it is used. (this does not cause the robot to be considered stuck if it is also a self righter)\nWedge: if this component is hit this robot is not thrown\nThrows (X): unless raised, add X to this attack's throw strength",
-      "gm_notes": "weight:6\ncost:$4\ntemplate:Line\nreq:PPPPP\ndurability:7\nabsorption:2\nDeals no damage.",
+      "description": "Self-right: if a turn ends without contact and this robot is inverted, invert it\nReset: this weapon is inactive the turn after it is used. (this does not cause the robot to be considered stuck if it is also a self righter)\nWedge: if this component is hit this robot is not thrown\nThrows (X): unless raised, add X to this attack's throw strength (if X is shown, use the weapon's current damage bar stage)",
+      "gm_notes": "weight:6\ncost:$4\ntemplate:Line\nreq:PPPPP\ndamage_bar:0\ndurability:7\nabsorption:2\nDeals no damage.",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -615,7 +615,7 @@
     "44": {
       "name": "Lifter Claw",
       "description": "Forks: if component with forks makes contact and the opponents forks do not make contact, the opponent becomes lifted\nSelf-right: if a turn ends without contact and this robot is inverted, invert it",
-      "gm_notes": "weight:3\ncost:$3\ntemplate:Prongs\nreq:PPP\nout:WWW\ndurability:6\nabsorption:2\nDeals no damage. Always inverts.",
+      "gm_notes": "weight:3\ncost:$3\ntemplate:Prongs\nreq:PPP\ndamage_bar:3\ndurability:6\nabsorption:2\nDeals no damage. Always inverts.",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -629,8 +629,8 @@
     },
     "45": {
       "name": "Scarab Drum",
-      "description": "Invertible: this component works inverted\nThrows (X): unless raised, add X to this attack's throw strength",
-      "gm_notes": "weight:5\ncost:$3\ntemplate:Bar\nreq:SSSSS\nout:WWW\ndurability:8\nabsorption:3",
+      "description": "Invertible: this component works inverted\nThrows (X): unless raised, add X to this attack's throw strength (if X is shown, use the weapon's current damage bar stage)",
+      "gm_notes": "weight:5\ncost:$3\ntemplate:Bar\nreq:SSSSS\ndamage_bar:3\ndurability:8\nabsorption:3",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -645,7 +645,7 @@
     "46": {
       "name": "Crushing Claw",
       "description": "",
-      "gm_notes": "weight:2\ncost:$3\ntemplate:Line\nreq:PPPPPP\nout:WWWWWW\ndurability:6\nabsorption:1\nNext turn target moves with this robot instead",
+      "gm_notes": "weight:2\ncost:$3\ntemplate:Line\nreq:PPPPPP\ndamage_bar:6\ndurability:6\nabsorption:1\nNext turn target moves with this robot instead",
       "tags": {
         "1": "Card",
         "2": "Weapon",
@@ -659,8 +659,8 @@
     },
     "47": {
       "name": "Hammer Saw",
-      "description": "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks\nSelf-right: if a turn ends without contact and this robot is inverted, invert it",
-      "gm_notes": "weight:3\ncost:$4\ntemplate:Line\nreq:SSPP\nout:WWW2XW\ndurability:4\nabsorption:1\ndoes not get hit by weapons",
+      "description": "Self-right: if a turn ends without contact and this robot is inverted, invert it",
+      "gm_notes": "weight:3\ncost:$4\ntemplate:Line\nreq:SSPP\ndamage_bar:5/7/9\ndurability:4\nabsorption:1\ndoes not get hit by weapons",
       "tags": {
         "1": "Card",
         "2": "Weapon",

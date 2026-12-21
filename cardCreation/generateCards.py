@@ -39,7 +39,6 @@ CARD_OUTER_H_CM = CARD_SAFE_H_CM + 2.0 * BLEED_OFFSET_Y  # 9.20 cm
 KEYWORD_PALETTE = {
     "fragile": (208, 48, 48),       # Crimson Red
     "forks": (46, 125, 50),         # Forest Green
-    "spin up": (230, 81, 0),        # Amber Orange
     "invertible": (21, 101, 192),   # Cobalt Blue
     "armor": (84, 110, 122),        # Slate Gray
     "lifter": (123, 31, 162),       # Deep Purple
@@ -490,6 +489,86 @@ def create_macros(extra_colors: dict = None):
     print(f"Wrote {macros_file}")
 
 
+def extract_damage_stages(card: dict) -> list[str]:
+    """
+    Extracts non-empty weapon damage stage values from a card dict.
+    Supports CSV columns 'Damage Stage 1'..'Damage Stage 4' or a 'damage_stages' list.
+    """
+    if isinstance(card.get("damage_stages"), (list, tuple)):
+        return [str(v).strip() for v in card["damage_stages"] if str(v).strip() != ""]
+
+    stages = []
+    for idx in range(1, 5):
+        val = card.get(f"Damage Stage {idx}")
+        if val is not None and str(val).strip() != "":
+            stages.append(str(val).strip())
+    return stages
+
+
+def generate_damage_bar_tikz(stages: list[str]) -> list[str]:
+    """
+    Generates TikZ code for the weapon Damage Bar table in the right output area
+    (without an output chevron). Renders a 1-to-4 column table where each column
+    displays the stage damage number and a weapon damage icon.
+    """
+    n = len(stages)
+    if n == 0:
+        return []
+
+    cx = 4.05
+    cy = 4.40
+    col_widths = {1: 1.12, 2: 0.92, 3: 0.78, 4: 0.68}
+    col_w = col_widths.get(n, 0.68)
+    total_w = col_w * n
+    bar_h = 1.32
+    x0 = cx - total_w / 2.0
+    y0 = cy - bar_h / 2.0
+    y1 = cy + bar_h / 2.0
+
+    # Subtle progressive warm fills across stages (all high-contrast for black text + damage icon)
+    if n == 1:
+        fills = ["white"]
+    elif n == 2:
+        fills = ["white", "red!10"]
+    elif n == 3:
+        fills = ["white", "red!8", "red!18"]
+    else:
+        fills = ["white", "red!6", "red!14", "red!22"]
+
+    icon_sz = "[0.44cm]" if n >= 4 else "[0.48cm]"
+
+    lines = [
+        r"    % Weapon Damage Bar (replaces output chevron & resource math)",
+    ]
+    for i, val in enumerate(stages):
+        cell_x0 = x0 + i * col_w
+        cell_x1 = cell_x0 + col_w
+        cell_cx = (cell_x0 + cell_x1) / 2.0
+        fill_col = fills[min(i, len(fills) - 1)]
+        lines.append(
+            rf"    \fill [{fill_col}] ({cell_x0:.3f}, {y0:.3f}) rectangle ({cell_x1:.3f}, {y1:.3f});"
+        )
+        esc_val = escape_latex(val)
+        font_cmd = r"\fontsize{12pt}{13pt}\selectfont" if (n >= 4 or len(val) >= 2) else r"\fontsize{13.5pt}{14.5pt}\selectfont"
+        lines.append(
+            rf"    \node [anchor=center, text=textdark] at ({cell_cx:.3f}, {cy + 0.30:.3f}) {{{font_cmd}\sffamily\bfseries {esc_val}}};"
+        )
+        lines.append(
+            rf"    \node [anchor=center] at ({cell_cx:.3f}, {cy - 0.27:.3f}) {{\resourceW{icon_sz}}};"
+        )
+
+    # Outer table border and vertical column dividers
+    lines.append(
+        rf"    \draw [draw=textdark, line width=0.85pt] ({x0:.3f}, {y0:.3f}) rectangle ({x0 + total_w:.3f}, {y1:.3f});"
+    )
+    for i in range(1, n):
+        div_x = x0 + i * col_w
+        lines.append(
+            rf"    \draw [draw=textdark, line width=0.70pt] ({div_x:.3f}, {y0:.3f}) -- ({div_x:.3f}, {y1:.3f});"
+        )
+    return lines
+
+
 def generate_card_tex(
     card: dict,
     weight_mode: str = "number",
@@ -515,7 +594,8 @@ def generate_card_tex(
     rules_text = (card.get("Text") or "").strip()
 
     req_markup = parse_resources(card.get("Requirements") or "", resource_math=resource_math)
-    out_markup = parse_resources(card.get("Outputs") or "", resource_math=resource_math)
+    damage_stages = extract_damage_stages(card)
+    out_markup = "" if damage_stages else parse_resources(card.get("Outputs") or "", resource_math=resource_math)
 
     img_rel_path = find_component_image(card.get("Picture") or "")
 
@@ -526,6 +606,7 @@ def generate_card_tex(
         card.get("_source_csv") == "weapons.csv"
         or bool(card.get("Template"))
         or card.get("type") == "weapon"
+        or bool(damage_stages)
     )
 
     outputs = (card.get("Outputs") or "").upper()
@@ -663,7 +744,9 @@ def generate_card_tex(
             rf"    \node [anchor=center, text width=2.2cm, align=center] at (1.65, 4.40) {{{req_markup}}};"
         )
 
-    if out_markup:
+    if damage_stages:
+        lines.extend(generate_damage_bar_tikz(damage_stages))
+    elif out_markup:
         lines.append(
             rf"    \fill [chevronpurple] ({CARD_SAFE_W_CM - 0.75:.2f}, 5.15) -- ({CARD_SAFE_W_CM:.2f}, 4.40) -- ({CARD_SAFE_W_CM - 0.75:.2f}, 3.65) -- ({CARD_SAFE_W_CM - 0.75:.2f}, 3.97) -- ({CARD_SAFE_W_CM - 0.45:.2f}, 4.40) -- ({CARD_SAFE_W_CM - 0.75:.2f}, 4.83) -- cycle;"
         )

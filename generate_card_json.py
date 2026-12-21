@@ -107,10 +107,6 @@ GLOSSARY: dict[str, tuple[tuple[str, ...], str]] = {
         ("fragile",),
         "Fragile: if this component takes weapon damage it is destroyed as if it had a durability of 1",
     ),
-    "Spin up": (
-        ("spin up",),
-        "Spin up (X): at the start of each turn add X spin counters and remove them all if the weapon attacks",
-    ),
     "Forks": (
         ("forks",),
         "Forks: if component with forks makes contact and the opponents forks do not make contact, the opponent becomes lifted",
@@ -133,7 +129,7 @@ GLOSSARY: dict[str, tuple[tuple[str, ...], str]] = {
     ),
     "Throws": (
         ("throws",),
-        "Throws (X): unless raised, add X to this attack's throw strength",
+        "Throws (X): unless raised, add X to this attack's throw strength (if X is shown, use the weapon's current damage bar stage)",
     ),
     "Side": (
         ("side",),
@@ -461,9 +457,14 @@ def component_gm_notes(row: dict) -> str:
     req = _cell(row, "Requirements")
     if req:
         lines.append(f"req:{req}")
-    out = _cell(row, "Outputs")
-    if out:
-        lines.append(f"out:{out}")
+    stages = [_cell(row, f"Damage Stage {i}") for i in range(1, 5)]
+    stages = [s for s in stages if s != ""]
+    if stages:
+        lines.append(f"damage_bar:{'/'.join(stages)}")
+    else:
+        out = _cell(row, "Outputs")
+        if out:
+            lines.append(f"out:{out}")
     dur = _cell(row, "Durability")
     if dur and dur != "0":
         lines.append(f"durability:{dur}")
@@ -490,9 +491,14 @@ def weapon_gm_notes(row: dict) -> str:
     req = _cell(row, "Requirements")
     if req:
         lines.append(f"req:{req}")
-    out = _cell(row, "Outputs")
-    if out:
-        lines.append(f"out:{out}")
+    stages = [_cell(row, f"Damage Stage {i}") for i in range(1, 5)]
+    stages = [s for s in stages if s != ""]
+    if stages:
+        lines.append(f"damage_bar:{'/'.join(stages)}")
+    else:
+        out = _cell(row, "Outputs")
+        if out:
+            lines.append(f"out:{out}")
     dur = _cell(row, "Durability")
     if dur and dur != "0":
         lines.append(f"durability:{dur}")

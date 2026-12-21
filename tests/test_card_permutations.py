@@ -231,6 +231,51 @@ class TestCardPermutations(unittest.TestCase):
         motor_tex = generate_card_tex(motor_card)
         self.assertNotIn(r"\shade", motor_tex)
 
+    def test_weapon_damage_bar_rendering(self):
+        right_chevron_sub = r"\fill [chevronpurple] (4.85, 5.15)"
+
+        # 4-stage weapon renders 4 columns and NO output chevron
+        h_spinner = {
+            "Name": "Horizontal Spinner",
+            "Weight": "7",
+            "Cost": "3",
+            "Template": "Circle",
+            "Requirements": "SSSSS",
+            "Damage Stage 1": "3",
+            "Damage Stage 2": "5",
+            "Damage Stage 3": "7",
+            "Damage Stage 4": "9",
+            "Durability": "6",
+            "Absorption": "1",
+            "Keywords": "Invertible",
+            "_source_csv": "weapons.csv",
+        }
+        tex4 = generate_card_tex(h_spinner)
+        self.assertNotIn(right_chevron_sub, tex4, "Weapon with damage bar must not draw output chevron")
+        self.assertIn("Weapon Damage Bar", tex4)
+        self.assertEqual(tex4.count(r"\resourceW[0.44cm]"), 4)
+        for val in ("3", "5", "7", "9"):
+            self.assertIn(rf"\sffamily\bfseries {val}}}", tex4)
+
+        # 1-stage weapon (Four-Bar Lifter: 0) renders 1 column and NO output chevron
+        lifter = {
+            "Name": "Four-Bar Lifter",
+            "Weight": "6",
+            "Cost": "4",
+            "Template": "Line",
+            "Requirements": "PPPPP",
+            "Damage Stage 1": "0",
+            "Durability": "7",
+            "Absorption": "2",
+            "Keywords": "Trigger;Self-right;Reset;Wedge;Throws (5)",
+            "Text": "Deals no damage.",
+            "_source_csv": "weapons.csv",
+        }
+        tex1 = generate_card_tex(lifter)
+        self.assertNotIn(right_chevron_sub, tex1)
+        self.assertEqual(tex1.count(r"\resourceW[0.48cm]"), 1)
+        self.assertIn(r"\sffamily\bfseries 0}", tex1)
+
 
 if __name__ == "__main__":
     unittest.main()

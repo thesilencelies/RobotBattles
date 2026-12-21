@@ -74,6 +74,7 @@ class ComponentHealth:
     is_side: bool = False
     template: str = ""
     spin_counters: int = 0
+    damage_stages: List[int] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -106,6 +107,8 @@ class ComponentHealth:
             "is_side": self.is_side,
             "template": self.template,
             "spin_counters": self.spin_counters,
+            "damage_stage": self.spin_counters,
+            "damage_stages": list(self.damage_stages),
         }
 
 
