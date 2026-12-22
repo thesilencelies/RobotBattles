@@ -254,9 +254,10 @@ def box_inside_chassis_strict(
     if is_weapon and point_in_polygon(cx, cy + 28.0, poly):
         return True
     # Allow perimeter cards whose inner half/bottom edge lies solidly inside the polygon
+    mid_x = tpl["bounds"]["x"] + tpl["bounds"]["width"] * 0.5
     if (
         point_in_polygon(cx, box[3] - 4.0, poly)
-        and point_in_polygon(max(box[0] + 4.0, min(box[2] - 4.0, 210.0)), box[3] - 4.0, poly)
+        and point_in_polygon(max(box[0] + 4.0, min(box[2] - 4.0, mid_x)), box[3] - 4.0, poly)
     ):
         return True
     return False
@@ -315,7 +316,9 @@ def find_touching_slot(
                                 elif prefer_side == "right":
                                     score -= cx * 0.005
                                 elif prefer_side == "center":
-                                    score += abs(cx - 210.0) * 0.006
+                                    tpl_b = CHASSIS_TEMPLATES.get(chassis_tpl, CHASSIS_TEMPLATES["Square"])["bounds"]
+                                    mid_x = tpl_b["x"] + tpl_b["width"] * 0.5
+                                    score += abs(cx - mid_x) * 0.006
                                 candidates.append((score, x, y, rot))
                 x += GRID_STEP_MM
             y += GRID_STEP_MM
@@ -1699,6 +1702,7 @@ def evaluate_population(
     max_rounds: int,
     seed: int,
     workers: int,
+    executor: Optional[concurrent.futures.ProcessPoolExecutor] = None,
 ) -> None:
     """Evaluates every genome in `population` against `opponents` in parallel."""
     tasks = []
@@ -1728,6 +1732,20 @@ def evaluate_population(
     if workers <= 1:
         results_iter = map(_simulate_pair_worker, tasks)
         for (pi, _), pair_res in zip(task_meta, results_iter):
+            gname = population[pi].name
+            st = acc[pi]
+            for res in pair_res:
+                st["matches"] += 1
+                st["dd"] += res.destruction_dealt_a
+                st["dt"] += res.destruction_dealt_b
+                if res.winner == gname:
+                    st["wins"] += 1.0
+                    if res.is_ko:
+                        st["ko"] += 1
+                elif res.winner is None:
+                    st["draws"] += 1.0
+    elif executor is not None:
+        for (pi, _), pair_res in zip(task_meta, executor.map(_simulate_pair_worker, tasks, chunksize=4)):
             gname = population[pi].name
             st = acc[pi]
             for res in pair_res:
@@ -1863,10 +1881,13 @@ def run_ga_for_weight_class(
 
     print(
         f"\n[Structural GA | {weight_class}kg] Starting: pop={len(population)}, "
-        f"gens={generations}, bouts/opp={bouts_per_opp}, workers={workers}"
+        f"gens={generations}, bouts/opp={bouts_per_opp}, workers={workers}",
+        flush=True,
     )
 
-    for gen in range(generations):
+    pool_exec = concurrent.futures.ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
+    try:
+      for gen in range(generations):
         gt0 = time.time()
 
         # Opponent pool: 7 baselines + 5 top elites from prior gen (or seeds on gen 0) + 4 random peers
@@ -1891,6 +1912,7 @@ def run_ga_for_weight_class(
             max_rounds=max_rounds,
             seed=seed + gen * 100003,
             workers=workers,
+            executor=pool_exec,
         )
 
         population.sort(key=lambda g: g.fitness, reverse=True)
@@ -1931,11 +1953,12 @@ def run_ga_for_weight_class(
         }
         gen_history.append(gen_record)
         print(
-            f"  Gen {gen:2d} ({gen_record['elapsed_s']:4.1f}s): "
+            f"  Gen {gen:3d} ({gen_record['elapsed_s']:4.1f}s): "
             f"best={best.name} [{best.primary_weapon}] {best.win_pct:.1f}% "
             f"| mean={mean_win:.1f}% | forks={gen_record['pct_forks']:.0f}% "
             f"topPlate={gen_record['pct_top_plate']:.0f}% redunWpn={gen_record['pct_redundant_weapon']:.0f}% "
-            f"relays={gen_record['pct_relays']:.0f}% 1Wedge={gen_record['pct_single_wedge']:.0f}%"
+            f"relays={gen_record['pct_relays']:.0f}% 1Wedge={gen_record['pct_single_wedge']:.0f}%",
+            flush=True,
         )
 
         if gen == generations - 1:
@@ -1993,33 +2016,38 @@ def run_ga_for_weight_class(
 
         population = next_pop
 
-    # Final apples-to-apples benchmark:
-    # Evaluate all original seeds + overall_hof + per-weapon archive champions against
-    # the full fixed benchmark suite (all original seeds + all 7 human baselines)!
-    benchmark_opps = list(baseline_opps) + list(seed_opps)
-    eval_candidates_map: Dict[str, Genome] = {}
-    for s in seeds:
-        eval_candidates_map[s.structural_hash()] = copy.deepcopy(s)
-    for g in overall_hof[:6]:
-        eval_candidates_map[g.structural_hash()] = copy.deepcopy(g)
-    for g in weapon_archive.values():
-        h = g.structural_hash()
-        if h not in eval_candidates_map:
-            eval_candidates_map[h] = copy.deepcopy(g)
+      # Final apples-to-apples benchmark:
+      # Evaluate all original seeds + overall_hof + per-weapon archive champions against
+      # the full fixed benchmark suite (all original seeds + all 7 human baselines)!
+      benchmark_opps = list(baseline_opps) + list(seed_opps)
+      eval_candidates_map: Dict[str, Genome] = {}
+      for s in seeds:
+          eval_candidates_map[s.structural_hash()] = copy.deepcopy(s)
+      for g in overall_hof[:6]:
+          eval_candidates_map[g.structural_hash()] = copy.deepcopy(g)
+      for g in weapon_archive.values():
+          h = g.structural_hash()
+          if h not in eval_candidates_map:
+              eval_candidates_map[h] = copy.deepcopy(g)
 
-    final_list = list(eval_candidates_map.values())
-    print(
-        f"  [Final Benchmark | {weight_class}kg] Evaluating {len(final_list)} seed+evolved candidates "
-        f"vs {len(benchmark_opps)} benchmark opponents ({final_bouts} bouts/opp)..."
-    )
-    evaluate_population(
-        final_list,
-        benchmark_opps,
-        bouts_per_opp=final_bouts,
-        max_rounds=max_rounds,
-        seed=seed + 999999,
-        workers=workers,
-    )
+      final_list = list(eval_candidates_map.values())
+      print(
+          f"  [Final Benchmark | {weight_class}kg] Evaluating {len(final_list)} seed+evolved candidates "
+          f"vs {len(benchmark_opps)} benchmark opponents ({final_bouts} bouts/opp)...",
+          flush=True,
+      )
+      evaluate_population(
+          final_list,
+          benchmark_opps,
+          bouts_per_opp=final_bouts,
+          max_rounds=max_rounds,
+          seed=seed + 999999,
+          workers=workers,
+          executor=pool_exec,
+      )
+    finally:
+        if pool_exec is not None:
+            pool_exec.shutdown(wait=True)
 
     seed_names = {s.name for s in seeds}
     final_seeds = [g for g in final_list if g.name in seed_names]
@@ -2121,9 +2149,11 @@ def _render_progression_svg(gen_history: List[Dict[str, Any]]) -> str:
         grid.append(f'<line x1="{pad_l}" y1="{y:.1f}" x2="{W-pad_r}" y2="{y:.1f}" stroke="#2d3748" stroke-width="1"/>')
         grid.append(f'<text x="{pad_l-6}" y="{y+3:.1f}" text-anchor="end" fill="#94a3b8" font-size="9">{pct}%</text>')
 
+    step = max(1, (len(gen_history) - 1) // 10) if len(gen_history) > 12 else 1
     xlabels = [
         f'<text x="{px(i):.1f}" y="{H-8}" text-anchor="middle" fill="#94a3b8" font-size="9">G{g["generation"]}</text>'
         for i, g in enumerate(gen_history)
+        if i % step == 0 or i == len(gen_history) - 1
     ]
 
     return (

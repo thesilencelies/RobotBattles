@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import collections
 import copy
+import functools
 import math
 import random
 import re
@@ -599,16 +600,14 @@ def simulate_dropping_card(
 simulate_dropping_dice = simulate_dropping_card
 
 
-def parse_resource_counts(res_str: str) -> Dict[str, int]:
-    """
-    Parses a requirements or outputs string like 'EE', '6E', 'SSS', '4P', 'DD'
-    into resource counts, e.g. {'E': 2}, {'E': 6}, {'S': 3}, {'P': 4}.
-    XE or XS represents pass-through capacity (-1).
-    """
+@functools.lru_cache(maxsize=512)
+def _parse_resource_counts_items(res_str: str) -> Tuple[Tuple[str, int], ...]:
     counts: Dict[str, int] = {}
     if not res_str:
-        return counts
+        return ()
     res_str = res_str.strip().upper()
+    if not res_str:
+        return ()
     tokens = res_str.split() if " " in res_str else [res_str]
     for token in tokens:
         m_num = re.match(r"^(\d+)([ESP])$", token)
@@ -625,7 +624,18 @@ def parse_resource_counts(res_str: str) -> Dict[str, int]:
             c = token.count(ch)
             if c > 0:
                 counts[ch] = counts.get(ch, 0) + c
-    return counts
+    return tuple(counts.items())
+
+
+def parse_resource_counts(res_str: str) -> Dict[str, int]:
+    """
+    Parses a requirements or outputs string like 'EE', '6E', 'SSS', '4P', 'DD'
+    into resource counts, e.g. {'E': 2}, {'E': 6}, {'S': 3}, {'P': 4}.
+    XE or XS represents pass-through capacity (-1).
+    """
+    if not res_str:
+        return {}
+    return dict(_parse_resource_counts_items(res_str))
 
 
 def _get_downstream_endpoints(cid: str, robot: RobotState) -> Set[str]:
@@ -909,19 +919,25 @@ def refresh_robot_drive_and_power(
                 total_flow, flow_map = _edmonds_karp(capacities, adj, SRC, DST)
                 return (total_flow == target), total_flow, flow_map
 
-            # 5. Best-effort greedy selection using max-flow feasibility:
-            # A component is supplied unless doing so would make a higher-priority component inactive
-            selected_consumers: List[str] = []
-            for cand in sorted_candidates:
-                feasible, _, _ = solve_flow_network(selected_consumers + [cand])
-                if feasible:
-                    selected_consumers.append(cand)
+            # 5. Fast path: if all candidates are simultaneously feasible, every prefix
+            # is feasible by max-flow monotonicity, so greedy accepts all of them.
+            all_feasible, _, all_flows = solve_flow_network(sorted_candidates)
+            if all_feasible:
+                selected_consumers = sorted_candidates
+                final_flows = all_flows
+            else:
+                # Best-effort greedy selection using max-flow feasibility:
+                # A component is supplied unless doing so would make a higher-priority component inactive
+                selected_consumers = []
+                final_flows = {}
+                for cand in sorted_candidates:
+                    feasible, _, flows = solve_flow_network(selected_consumers + [cand])
+                    if feasible:
+                        selected_consumers.append(cand)
+                        final_flows = flows
 
-            if not selected_consumers:
-                continue
-
-            # 6. Extract exact flows for the accepted consumer set
-            _, _, final_flows = solve_flow_network(selected_consumers)
+                if not selected_consumers:
+                    continue
 
             # Deduct flows from suppliers
             for sid in suppliers:
@@ -1002,11 +1018,46 @@ def refresh_robot_drive_and_power(
     robot.right_drive_max = right_drive
     robot.chosen_components = list(chosen_components) if chosen_components is not None else None
     if check_shortfall:
-        has_shortfall, _ = detect_supply_shortfall(robot)
+        has_shortfall, _ = detect_supply_shortfall(
+            robot,
+            _baseline_ready=(current_move is None and chosen_components is None),
+            _after_refresh=True,
+        )
         robot.has_supply_shortfall = has_shortfall
 
 
-def detect_supply_shortfall(robot: RobotState) -> Tuple[bool, List[str]]:
+def _snapshot_power_state(robot: RobotState):
+    return (
+        robot.left_drive_max,
+        robot.right_drive_max,
+        robot.chosen_components,
+        dict(robot.weapon_spin_counters),
+        {
+            cid: (c.is_active, c.reset_supplied, c.spin_counters, c.damage_reset_this_turn)
+            for cid, c in robot.components.items()
+        },
+    )
+
+
+def _restore_power_state(robot: RobotState, snap) -> None:
+    left_d, right_d, chosen, spin_map, comp_map = snap
+    robot.left_drive_max = left_d
+    robot.right_drive_max = right_d
+    robot.chosen_components = chosen
+    robot.weapon_spin_counters = spin_map
+    for cid, (is_act, rst_sup, sp_cnt, dmg_rst) in comp_map.items():
+        c = robot.components[cid]
+        c.is_active = is_act
+        c.reset_supplied = rst_sup
+        c.spin_counters = sp_cnt
+        c.damage_reset_this_turn = dmg_rst
+
+
+def detect_supply_shortfall(
+    robot: RobotState,
+    _baseline_ready: bool = False,
+    _after_refresh: bool = False,
+) -> Tuple[bool, List[str]]:
     """
     Checks if there is a supply shortfall where not all connected, non-destroyed
     components with requirements can be supplied simultaneously.
@@ -1019,25 +1070,43 @@ def detect_supply_shortfall(robot: RobotState) -> Tuple[bool, List[str]]:
     if not consumers:
         return False, []
 
-    # Run baseline supply propagation without any user priority choices
-    baseline_robot = copy.deepcopy(robot)
-    refresh_robot_drive_and_power(baseline_robot, chosen_components=None, check_shortfall=False)
-
-    # Inactive consumers in baseline allocation
-    inactive = [
-        cid for cid in consumers
-        if not baseline_robot.components[cid].is_active and not baseline_robot.components[cid].is_resetting
-    ]
-    if not inactive:
+    if _after_refresh and all(
+        robot.components[cid].is_active or robot.components[cid].is_resetting
+        for cid in consumers
+    ):
         return False, []
+
+    if _baseline_ready:
+        inactive = [
+            cid for cid in consumers
+            if not robot.components[cid].is_active and not robot.components[cid].is_resetting
+        ]
+        if not inactive:
+            return False, []
+        snap = _snapshot_power_state(robot)
+    else:
+        snap = _snapshot_power_state(robot)
+        try:
+            refresh_robot_drive_and_power(robot, chosen_components=None, check_shortfall=False)
+            inactive = [
+                cid for cid in consumers
+                if not robot.components[cid].is_active and not robot.components[cid].is_resetting
+            ]
+        finally:
+            _restore_power_state(robot, snap)
+        if not inactive:
+            return False, []
 
     # Check if any inactive component CAN be powered if prioritized alone
     competing = []
-    for cid in inactive:
-        test_robot = copy.deepcopy(robot)
-        refresh_robot_drive_and_power(test_robot, chosen_components=[cid], check_shortfall=False)
-        if test_robot.components[cid].is_active or test_robot.components[cid].reset_supplied:
-            competing.append(cid)
+    try:
+        for cid in inactive:
+            refresh_robot_drive_and_power(robot, chosen_components=[cid], check_shortfall=False)
+            if robot.components[cid].is_active or robot.components[cid].reset_supplied:
+                competing.append(cid)
+            _restore_power_state(robot, snap)
+    finally:
+        _restore_power_state(robot, snap)
 
     if competing:
         return True, competing
